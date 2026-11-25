@@ -40,7 +40,7 @@ void sym_0() { sym_1(); sym_2(); }
   \begin{itemize}
     \item One Juliet\sref{sardjuliet13} CWE-401\sref{mitrecwe401} unit (C or C++) $\to$ leak / no leak
     \item 1,658 bad/good groups, 42 families, 48 flow variants
-    \item C 868 / C++ 790 groups; 3,316 units per layer
+    \item C 868 / C++ 790 groups; 3,316 units per dataset
     \item Debiased G2B / B2G good units $\approx$ 50/50 per flow category
     \item Dev 330 groups (9 variants); eval 1,328 groups (39 variants)
   \end{itemize}
@@ -60,21 +60,15 @@ void sym_0() { sym_1(); sym_2(); }
 %   (Debiased latency300, quiet re-measure); L4-D (opt.) Debiased 0.214 s: juliet_full/l4d_ft/REPORT_stage1.md:137
 %   (fallback kernel = prediction config)
 \begin{frame}{Backup: on Debiased, the unit-label LoRA passed the near-cloud test}
-  \begin{columns}[c]
-    \begin{column}{0.58\textwidth}
-      \includegraphics[width=\linewidth]{figures/nearllm.pdf}
-    \end{column}
-    \begin{column}{0.40\textwidth}
-      \small
-      \begin{itemize}
-        \item LoRA L1 \res{lora_L1-layer1}{macro} vs DeepSeek L1 \res{deepseek_L1-layer1}{macro}: $\Delta$ $-0.011$ $[-0.014, -0.008]$
-        \item Debiased latency: 0.105\,s vs 0.715\,s ($\approx$7$\times$)
-        \item Same model on DeadFree: \res{df-lora_L1}{macro}
-      \end{itemize}
-      \vspace{4pt}
-      {\scriptsize Debiased latencies (concurrency 1): Clang\sref{clangsa} 0.018, LoRA L1 0.105, Intern\sref{zhu2026interndecision} 0.132, L4-D (opt.) 0.214, Qwen\sref{qwen35card} 0.333, DeepSeek 0.715, Jev 0.907\,s.\par}
-    \end{column}
-  \end{columns}
+  % v4.9 (review b): v3 chart figures/nearllm.pdf dropped (unreadable at slide scale); bullets carry its numbers
+  \Large
+  \begin{itemize}
+    \item FT L1 (unit labels) \res{lora_L1-layer1}{macro} vs DeepSeek L1 \res{deepseek_L1-layer1}{macro}: $\Delta$ $-0.011$ $[-0.014, -0.008]$
+    \item Debiased latency: 0.105\,s vs 0.715\,s ($\approx$7$\times$ faster)
+    \item Same model on DeadFree: \alert{\res{df-lora_L1}{macro}}
+  \end{itemize}
+  \vfill
+  {\scriptsize Debiased latencies (concurrency 1, v3 measurements): Clang\sref{clangsa} 0.018, FT L1 0.105, Intern\sref{zhu2026interndecision} 0.132, FT L4-D (opt.) 0.214, Qwen\sref{qwen35card} 0.333, DeepSeek 0.715, Jev 0.907\,s.\par}
 \end{frame}
 
 % ------------------------------------------------------------------------------
@@ -348,7 +342,7 @@ void sym_0() { sym_1(); sym_2(); }
     \item \textbf{Questions} = exactly the model-supplied predicates in the rule bodies: \texttt{heap}, \texttt{exec\_any}, \texttt{exec\_all},
       \texttt{rel}, \texttt{realloc\_safe}. exec questions mask the target as \texttt{\_\_TARGET\_\_();}; \texttt{rel} for every
       (release or \texttt{realloc}, alloc or \texttt{realloc}) pair. Fixed templates, hashed
-    \item \textbf{Rules v1} written by the parent before any L4-D data existed (contract), from the leak definition the prompts use:
+    \item \textbf{Rules} written by us before any L4-D data existed, from the leak definition the prompts use:
       may be allocated, not must be freed, plus \texttt{realloc} failure
     \item \textbf{Gold facts:} dev \res{x}{l4d_oracle_dev} $\Rightarrow$ no rule change. Eval \res{df-x}{attr_layer3_all} on Debiased, DeadFree, Placebo;
       every miss is a variant-12 good with frees in complementary random branches. Rule errors are false positives only
@@ -358,6 +352,26 @@ void sym_0() { sym_1(); sym_2(); }
   \vfill
   {\scriptsize\textcolor{NeutDraw}{Frozen sha256: question templates \texttt{\res{x}{hash_l4d_templates}\dots}, prompt template \texttt{\res{x}{hash_l4d_prompt}\dots},
   rules \texttt{l4d.dl} \texttt{\res{x}{hash_l4d_rules}\dots}, \texttt{derive.py} \texttt{\res{x}{hash_l4d_derive}\dots}}\par}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% src (moved from main slides "Which facts?" and "L4-D rules" in v4.9, review #4/#5): leak definition phrases =
+%   juliet_full/llm/prompts/task.txt; facts = predicates in the rule bodies of juliet_full/l4d/README.md section 3;
+%   Python re-implementation = juliet_full/l4d/derive.py (same verdict as Souffle on every unit, l4d/README.md);
+%   oracle dev \res{x}{l4d_oracle_dev}, eval \res{df-x}{attr_layer3_all}; lectures L10 allocation-site, L11-12 Andersen.
+\begin{frame}{Backup: why these five L4-D facts (top-down)}
+  \small
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \textbf{Chosen top-down} from the prompts' leak definition: ``heap memory'' $\to$ \texttt{heap};
+      ``on some paths'' $\to$ \texttt{exec\_any} (may); ``released'' $\to$ \texttt{rel};
+      ``on every path'' $\to$ \texttt{exec\_all} (must); ``a reallocation fails'' $\to$ \texttt{realloc\_safe}
+    \item \textbf{Each fact replaces several L4 facts:} \texttt{rel} $\approx$ \texttt{assign}+\texttt{pass}+\texttt{ret}+points-to;
+      \texttt{exec\_*} $\approx$ \texttt{call}+\texttt{dead}+branches. Sites come from the parser (allocation-site abstraction, L10)
+    \item \textbf{Why:} a yes/no model cannot write names or lines, so it answers few high-level questions;
+      the model answers small local questions, not the whole verdict
+    \item \textbf{Checked, not tuned:} true facts give dev \res{x}{l4d_oracle_dev}, eval \res{df-x}{attr_layer3_all}
+    \item \textbf{Two engines:} the rules run in Souffl\'e\sref{jordan2016souffle}; we also re-implemented them in Python, which gives the same verdict as Souffl\'e on every unit
+  \end{itemize}
 \end{frame}
 
 % ------------------------------------------------------------------------------
@@ -415,6 +429,43 @@ freed(o) :- free(v, f, l), reach(f), !dead(l),
   \end{columns}
   \vfill
   {\scriptsize Paired on nested25 (664 units). A dead \code{free} is dropped by \code{!dead(l)}, so the leak survives.\par}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% src (moved from main slides "L4" and "Which facts?" in v4.9, review #4): fact forms = juliet_full/llm/prompts/l4_system.txt
+%   (frozen v3c schema); rules = juliet_full/llm/l4/leak.dl; freeze = juliet_full/STATUS.md:64 +
+%   juliet_full/llm/l4/FREEZE_PROPOSAL.md (v1 -> v3c on dev only, frozen 2026-11-23 by prompt / leak.dl / l4.py hashes);
+%   SCHEMA.md history (v2 failures: identical facts for leaking/fixed realloc versions, one hallucinated free);
+%   lectures L9 call graph, L11 Andersen-style inclusion, L12 method calls.
+\begin{frame}{Backup: L4 fact forms and how the rule set was fixed}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      {\scriptsize\setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Fact the LLM writes & meaning (F function, L line) \\
+        \midrule
+        \texttt{alloc(Obj,Var,F,L)} & \texttt{Var} gets new block \texttt{Obj} \\
+        \texttt{realloc(Obj,Dst,Src,F,L)} & \texttt{Dst = realloc(Src,\dots)} \\
+        \texttt{free(Var,F,L)} & \texttt{free}/\texttt{delete Var} \\
+        \texttt{assign(Dst,Src,F,L)} & pointer copy \texttt{Dst = Src} \\
+        \texttt{pass(Callee,Param,Arg,F,L)} & \texttt{Arg} passed as \texttt{Param} \\
+        \texttt{retval(Dst,Callee,F,L)} & \texttt{Dst} = result of \texttt{Callee} \\
+        \texttt{ret(F,Var,L)} & \texttt{F} returns \texttt{Var} \\
+        \texttt{call(Caller,Callee,L)} & \texttt{Caller} calls \texttt{Callee} \\
+        \texttt{global(Var)} & global/static \texttt{Var} \\
+        \texttt{dead(L)} & line in a never-run branch \\
+        \bottomrule
+      \end{tabular}\par}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}\footnotesize\setlength{\itemsep}{2pt}
+        \item \textbf{Bottom-up:} Andersen-style pointer-analysis inputs (L11--12) + release, calls, dead lines
+        \item Rules: \texttt{reach} over the call graph (L9), \texttt{pts} inclusion points-to (L11)
+        \item \textbf{Fixed on dev only (v1 $\to$ v3c):} a fact must cite its line (removed an invented \texttt{free}); \texttt{realloc} became a fact. Frozen by hash
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 
@@ -521,7 +572,7 @@ freed(o) :- free(v, f, l), reach(f), !dead(l),
 \end{frame}
 
 % ------------------------------------------------------------------------------
-\begin{frame}{Backup: Debiased latency at concurrency 1 (v3 measurements)}
+\begin{frame}{Archive (do not show): Debiased latency at concurrency 1 (v3 measurements)}
   \centering
   {\tiny\renewcommand{\arraystretch}{0.92}\resizebox{\linewidth}{!}{\input{figures/latency.tex}}\par}
   \vfill
@@ -572,7 +623,8 @@ freed(o) :- free(v, f, l), reach(f), !dead(l),
   \centering
   {\footnotesize\input{figures/demo.tex}\par}
   \vfill
-  {\scriptsize Fallback: \texttt{demo.py --replay recordings/\res{x}{demo_file}}. Dry-run cost: \textyen\res{x}{demo_cny} DeepSeek, \$\res{x}{demo_usd} Jev.\par}
+  {\scriptsize ms = this one unit, incl.\ process start (the main slides show DeadFree medians).
+  Fallback: \texttt{demo.py --replay recordings/\res{x}{demo_file}}. Dry-run cost: \textyen\res{x}{demo_cny} DeepSeek, \$\res{x}{demo_usd} Jev.\par}
 \end{frame}
 
 % ------------------------------------------------------------------------------

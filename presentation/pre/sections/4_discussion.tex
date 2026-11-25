@@ -29,14 +29,17 @@
 \end{frame}
 
 % ------------------------------------------------------------------------------
-% src: deadfree_quality.json (macro_f1; readout_L1 / readout_l4d / lora_l4d_opt gap; paired_deltas); fact attribution
-%   juliet_full/analysis/l4d_peek/fact_error_attribution.out.txt
-\begin{frame}{Take-aways: the strategy does most of the work}
-  \begin{enumerate}
+% src: deadfree_quality.json (macro_f1; gap_closed_ds_l1 of qwen_L3 / readout_l4d / lora_l4d_opt; paired_deltas
+%   lora_l4d_opt - qwen_L3 = +0.067); fact attribution juliet_full/analysis/l4d_peek/fact_error_attribution.out.txt.
+%   v4.9 (review #2): "program-analysis guidance (Clang SA hints or fact questions)" replaces "facts + Datalog":
+%   untuned gen. L3 (Clang SA hints) closes 69 % and read-out L4-D 66 %, so facts alone are not the whole story.
+\begin{frame}{Take-aways: program-analysis guidance does most of the work}
+  \small
+  \begin{enumerate}\setlength{\itemsep}{2pt}
     \item \textbf{Check the benchmark first.} On Original Juliet\sref{sardjuliet13}, grep scores \res{df-x}{probe_grep_v0_original}; on DeadFree \res{df-x}{probe_grep_v0_layer3}.
-    \item \textbf{Facts + Datalog do most of the work.} Same untuned Qwen: L1 \res{df-readout_L1}{macro} $\to$ L4-D \res{df-readout_l4d}{macro} (\res{df-x}{pd_readout_l4d__readout_L1}), \res{df-readout_l4d}{gap1} of the gap.
+    \item \textbf{Program-analysis guidance does most of the work.} Untuned Qwen closes about two thirds of the gap with Clang SA hints (gen.\ L3, \res{df-qwen_L3}{gap1}) or fact questions (read-out L4-D, \res{df-readout_l4d}{gap1}). For a yes/no model, facts are what make it work: L1 \res{df-readout_L1}{macro} $\to$ L4-D \res{df-readout_l4d}{macro}.
     \item \textbf{Unit labels teach shortcuts.} FT L1: Debiased \res{lora_L1-layer1}{macro}, DeadFree \res{df-lora_L1}{macro} (below untuned Qwen gen.\ L1 \res{df-qwen_L1}{macro}).
-    \item \textbf{Fine-tuning on facts adds a little more.} \res{df-x}{pd_lora_l4d_opt__readout_l4d} $\to$ \res{df-lora_l4d_opt}{macro}, \res{df-lora_l4d_opt}{gap1} of the gap, \res{df-x}{speedup_ds_l1}$\times$ faster than DeepSeek L1.
+    \item \textbf{Fine-tuning on facts beats every untuned form.} \res{df-lora_l4d_opt}{macro} (\res{df-x}{pd_lora_l4d_opt__qwen_L3} over gen.\ L3), \res{df-lora_l4d_opt}{gap1} of the gap, \res{df-x}{speedup_ds_l1}$\times$ faster than DeepSeek L1.
     \item \textbf{Ask only what the rules read.} \res{df-x}{q_full_layer3} $\to$ \res{df-x}{q_pruned_layer3} questions, same verdicts.
     \item \textbf{Remaining gap = path feasibility.} Correct \code{exec\_all} alone gives \res{df-x}{attr_layer3_exec_all}.
   \end{enumerate}
@@ -44,15 +47,15 @@
 
 % ------------------------------------------------------------------------------
 % src: Clang SA DeadFree quality deadfree_quality.json clang_sa (macro, delta_vs_ds_l1); latency latency_deadfree.csv;
-%   Intern L4-D threshold switch: deadfree_quality.json notes[0]
+%   Intern L4-D threshold switch: deadfree_quality.json notes[0] (frozen dev tau 0.182426 -> "0.18")
 \begin{frame}{Limitations}
   \begin{itemize}
     \item \textbf{Clang SA\sref{clangsa} beats every local LM}: \res{df-clang_sa}{macro} at \res{df-clang_sa}{lat}, no GPU. Path-sensitive analysis still matters
     \item \textbf{Synthetic data}: Juliet is public and templated; constant-guard dead frees are one kind of edit
-    \item \textbf{Post-hoc pruning}: chosen after the full run; verdicts identical, approved 2026-11-24
+    \item \textbf{Post-hoc pruning}: decided after the full run; verdicts identical
     \item \textbf{$\tau$ and checkpoints}: dev is near-saturated, so selection is weakly informed
     \item \textbf{One local device}: one RTX 3090; other hardware will shift latency
-    \item \textbf{Intern L4-D threshold}: $\tau=0.5$ (as for Intern L1--L3) was chosen after seeing eval; it favours the baseline (dev $\tau$: \res{df-intern_l4d_devtau}{macro})
+    \item \textbf{Intern L4-D threshold}: $\tau=0.5$ (as for Intern L1--L3) was chosen after seeing eval; it favours the baseline (with the frozen dev $\tau = 0.18$ it scores \res{df-intern_l4d_devtau}{macro})
   \end{itemize}
 \end{frame}
 
@@ -76,7 +79,7 @@
 % ------------------------------------------------------------------------------
 \begin{frame}[standout]
   Near-cloud quality on a local device?\\[6pt]
-  \textbf{Not yet: L4-D closes \res{df-lora_l4d_opt}{gap1} of the gap,\\ \res{df-x}{speedup_ds_l1}$\times$ faster than the cloud.}\\[14pt]
-  {\normalsize Program-analysis facts do most of the work;\\ fine-tune on facts, not on verdicts.}\\[18pt]
+  \textbf{Not yet: FT L4-D closes \res{df-lora_l4d_opt}{gap1} of the gap,\\ \res{df-x}{speedup_ds_l1}$\times$ faster than the cloud.}\\[14pt]
+  {\normalsize Program-analysis guidance does most of the work;\\ fine-tune on facts, not on verdicts.}\\[18pt]
   Questions?
 \end{frame}

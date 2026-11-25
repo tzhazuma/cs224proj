@@ -582,19 +582,19 @@ def plot_hook_original(results: list[dict]) -> None:
             ("no free/delete → leak", ok(get(results, "grep"), "original")["macro"], VERMIL)]
     rows += [(get(results, k)["label"], ok(get(results, k), "original")["macro"], BLUE)
              for k in ("clang_sa", "codeql", "infer")]
-    fig, ax = plt.subplots(figsize=(4.4, 1.95), layout="constrained")
+    fig, ax = plt.subplots(figsize=(5.6, 2.1), layout="constrained")
     ys = list(range(len(rows)))
     ax.barh(ys, [r[1] for r in rows], 0.62, color=[r[2] for r in rows], alpha=0.88)
-    bar_labels(ax, ys, [r[1] for r in rows], [r[2] for r in rows], fmt=lambda v: f"{v:.3f}", fontsize=9.5)
+    bar_labels(ax, ys, [r[1] for r in rows], [r[2] for r in rows], fmt=lambda v: f"{v:.3f}", fontsize=10)
     ax.set_yticks(ys, [r[0] for r in rows], fontsize=10)
     ax.set_ylim(len(rows) - 0.5, -0.5)
     ax.set_xlim(0, 1.13)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0], ["0", ".25", ".5", ".75", "1"])
-    ax.set_xlabel("macro-F1 on Original Juliet (eval, 2,656 units)", fontsize=9)
+    ax.set_xlabel("macro-F1 on Original Juliet (eval, 2,656 units)", fontsize=9.5)
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0)
     ax.legend(handles=[Patch(color=VERMIL, label="one-line shortcut rule"), Patch(color=BLUE, label="static analyzer")],
-              loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=8.5)
+              loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, frameon=False, fontsize=9.5)
     save(fig, "hook_original.pdf")
 
 
@@ -891,7 +891,10 @@ def plot_df_intro_time(df: dict, cfg: dict) -> list[str]:
         ax.barh(y, lat - xmin, 0.6, left=xmin, color=color, alpha=0.9)
         ax.text(lat * 1.12, y, fmt_s(lat), va="center", fontsize=8.5, color=color, fontweight="semibold")
     where = ["cloud" if (df.get(k) or {}).get("group", "").startswith("cloud") else "local" for k in keys]
-    ax.set_yticks(ys, [f"{(df.get(k) or {}).get('short', k)} ({w})" for k, w in zip(keys, where)], fontsize=9)
+    # first content slide: name our model in words, the strategy names come later (v4.9 review #8)
+    label = {**{k: f"{(df.get(k) or {}).get('short', k)} ({w})" for k, w in zip(keys, where)},
+             **cfg.get("intro_time_labels", {})}
+    ax.set_yticks(ys, [label[k] for k in keys], fontsize=9)
     ax.set_ylim(len(keys) - 0.5, -0.5)
     ax.set_xscale("log")
     ax.set_xlim(xmin, xmax)
@@ -1093,7 +1096,7 @@ def plot_df_pareto(df: dict, cfg: dict, full: bool = False) -> list[str]:
         pts.append((full_q["lat"], full_q["macro_f1"], "all questions", GREEN, True))
         ax.annotate("", (opt["lat"], opt["macro_f1"]), (full_q["lat"], full_q["macro_f1"]),
                     arrowprops=dict(arrowstyle="-|>", color=GREEN, lw=0.8))
-    for kind, (tx, ty) in (("jev", (2.0, 0.972)), ("deepseek", (2.0, 0.875))):
+    for kind, (tx, ty) in (("jev", (2.4, 0.922)), ("deepseek", (2.4, 0.845))):  # below the 0.95 front line
         if kind in cloud_pts:  # text right of the cloud cluster, thin arrows to each labelled point
             name = {"jev": "Jev", "deepseek": "DeepSeek"}[kind]
             label = f"{name} " + ", ".join(sorted(st for *_, st in cloud_pts[kind]))
@@ -1224,25 +1227,25 @@ def read_fact_attribution() -> dict[str, dict[str, tuple[float, int, int]]]:
 def plot_df_attribution(attr: dict) -> None:
     """Methods: replace one fact type by its gold (dynamic-analysis) value; DeadFree eval macro-F1, rules frozen."""
     rows = attr.get("layer3")
-    fig, ax = plt.subplots(figsize=(4.6, 2.05), layout="constrained")
+    fig, ax = plt.subplots(figsize=(3.9, 2.45), layout="constrained")
     if not rows:
         ax.text(0.5, 0.5, "fact attribution pending", ha="center", color=GREY, transform=ax.transAxes)
         save(fig, "df_attribution.pdf")
         return
-    order = [("none", "model facts (FT L4-D)"), ("heap", "+ gold heap"), ("exec_any", "+ gold exec_any"),
-             ("realloc_safe", "+ gold realloc_safe"), ("rel", "+ gold rel"), ("exec_all", "+ gold exec_all"),
-             ("all", "all facts gold (oracle)")]
+    order = [("none", "FT L4-D facts"), ("heap", "+ heap"), ("exec_any", "+ exec_any"),
+             ("realloc_safe", "+ realloc_safe"), ("rel", "+ rel"), ("exec_all", "+ exec_all"),
+             ("all", "all true (oracle)")]
     order = [(k, lab) for k, lab in order if k in rows]
     ys = list(range(len(order)))
     vals = [rows[k][0] for k, _ in order]
     colors = [GREEN if k == "none" else VERMIL if k == "exec_all" else GREY if k == "all" else SKY for k, _ in order]
     ax.barh(ys, [v - 0.7 for v in vals], 0.62, left=0.7, color=colors, alpha=0.88)
-    bar_labels(ax, ys, vals, [INK] * len(vals), fontsize=8.5, dx=0.006)
-    ax.set_yticks(ys, [lab for _, lab in order], fontsize=8.5)
+    bar_labels(ax, ys, vals, [INK] * len(vals), fontsize=10, dx=0.006)
+    ax.set_yticks(ys, [lab for _, lab in order], fontsize=10)
     ax.set_ylim(len(order) - 0.5, -0.5)
-    ax.set_xlim(0.7, 1.04)
-    ax.set_xticks([0.7, 0.8, 0.9, 1.0], [".7", ".8", ".9", "1"])
-    ax.set_xlabel("DeadFree macro-F1 (eval), rules unchanged", fontsize=8.5)
+    ax.set_xlim(0.7, 1.05)
+    ax.set_xticks([0.7, 0.8, 0.9, 1.0], [".7", ".8", ".9", "1"], fontsize=9.5)
+    ax.set_xlabel("DeadFree macro-F1 (eval)", fontsize=10)
     ax.spines["left"].set_visible(False)
     ax.tick_params(axis="y", length=0)
     save(fig, "df_attribution.pdf")
@@ -1493,7 +1496,7 @@ def write_demo_table() -> dict[str, str]:
         (HERE / "demo.tex").write_text("\\textit{demo recording pending}\n")
         return {}
     rec = json.loads(path.read_text())
-    names = {"grep": "grep", "clang": "Clang SA", "ft": "old LoRA L1 (unit labels)", "ft_l3": "old LoRA L3 (unit labels)",
+    names = {"grep": "grep", "clang": "Clang SA", "ft": "FT L1 (unit labels)", "ft_l3": "FT L3 (unit labels)",
              "l4d": "FT L4-D (opt.)", "ds_l1": "DeepSeek L1", "ds_l3": "DeepSeek L3", "jev": "Jev L1"}
     truth = {c["key"]: c["truth"] for c in rec["cases"]}
     lines = [f"% generated by figures/make_figures.py from presentation/demo/recordings/{path.name}",
@@ -1688,6 +1691,9 @@ L4D_EXAMPLE_SHORT = {  # (qtype, site kind) -> short question; the full template
     ("exec_all", "stmt"): "{c} runs on every run?", ("exec_any", "release"): "{c} can run?",
     ("exec_all", "release"): "{c} runs on every run?", ("rel", "release"): "{c} frees the L{a} block?"}
 L4D_EXAMPLE_SKIP_LINES = {26, 28}  # srand(...) and return 0 in the driver main
+# main slide shows only the guard constant, the function head and the three site lines (+ guard), so the listing can
+# be set at >= 8.5 pt (v4.9 review #9); omitted code lines become one "..." row
+L4D_EXAMPLE_KEEP_LINES = {4, 6, 13, 15, 18, 20}
 
 
 def _jsonl(path: Path) -> list[dict]:
@@ -1733,6 +1739,7 @@ def write_l4d_example() -> dict[str, str]:
         v = derive.evaluate_unit(derive.unit_inputs(kept), p, tau)
         assert v["pred"] == stored[u["unit_id"]]["pred"] and v["pred"] == u["truth"], (tag, v)
         out[f"ex_{tag}_kept"], out[f"ex_{tag}_total"] = str(len(kept)), str(len(qs[u["unit_id"]]))
+        out[f"ex_{tag}_skipped"] = str(len(qs[u["unit_id"]]) - len(kept))
         out[f"ex_{tag}_verdict"] = "leak" if v["pred"] else "no leak"
         free = next(q for q in kept if q["qtype"] == "exec_all" and q["site_kinds"][0] == "release")
         out[f"ex_{tag}_p_execall_free"] = _p_text(p_yes[free["qid"]])
@@ -1777,16 +1784,25 @@ def write_l4d_example() -> dict[str, str]:
     dead = {i["line"] for i in _transform(bad)["inserted"]}
     marked = {si["line"] for si in s.values()}
     code = [f"% generated by figures/make_figures.py: model_text of {bad['unit_id']} (juliet_full/data/build/layer3.jsonl)"]
+    gap = False
     for n, src in enumerate(text, 1):
         if not src.strip() or src.lstrip()[0] in "/#{}" or n in L4D_EXAMPLE_SKIP_LINES:
             continue
-        indent = (len(src) - len(src.lstrip(" "))) // 2  # half indentation to save width
+        if n not in L4D_EXAMPLE_KEEP_LINES:
+            gap = True
+            continue
+        if gap:
+            code.append("\\makebox[1.3em][r]{}\\enspace{}{\\color{NeutDraw}\\dots}\\\\")
+            gap = False
+        indent = (len(src) - len(src.lstrip(" "))) // 4  # quarter indentation: keeps the 8.6 pt listing unwrapped
         body = src.strip().replace("\\", "\\textbackslash{}").replace("{", "\\{").replace("}", "\\}")
         body = "\\ " * indent + tex_escape(body)
         if n in dead:
             body = f"\\alert{{\\textbf{{{body}}}}}"
         num = f"\\textbf{{{n}}}" if n in marked else str(n)
         code.append(f"\\makebox[1.3em][r]{{\\color{{NeutDraw}}{num}}}\\enspace{{}}{body}\\\\")
+    if gap:
+        code.append("\\makebox[1.3em][r]{}\\enspace{}{\\color{NeutDraw}\\dots}\\\\")
     (HERE / "l4d_example_code.tex").write_text("\n".join(code) + "\n")
     return out
 

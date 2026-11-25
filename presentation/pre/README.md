@@ -13,6 +13,8 @@ make check      # errors / overfull boxes / missing fonts in build/main.log
                 # + tools/check_citations.py: one global number per source in page order, its footer line only on
                 #   the page of its first citation (never repeated), every superscript resolves, References frame
                 #   lists all, footer at most two lines
+                # + tools/count_say.py (warning only, never fails): SAY words per slide of notes.md, total and
+                #   implied wpm; flags a slide above ~2 words/s of its time budget or a total above 18:00
 make pngs       # page previews in build/pages/ (pdftoppm -r 50)
 make clean
 ```
@@ -84,10 +86,17 @@ non-citation notes. Course lectures, DeepSeek and Jev are not cited (user, 2026-
   gen. = generative format) to show strategy and fine-tuning gains. Intern-Decision is a horizontal baseline only
   (model table, slide 18 decision panel, Pareto, backup), never used to explain our gains.
 
-- Fact sets (v4.8): the "Which facts?" slide (main 12) is the one place that explains how the L4 facts (bottom-up,
-  pointer-analysis inputs, revised v1 → v3c on dev) and the L4-D facts (top-down from the prompts' leak definition,
-  one fact per rule-body predicate) were chosen. Slide 10 only names the five L4-D predicates with one example
-  question; slide 11 gives the L4 forms and rules. Keep them consistent when one changes.
+- Fact sets (v4.9): the "Which facts?" slide (main 12) says in one table how the L4 facts (bottom-up, pointer-analysis
+  inputs) and the L4-D facts (top-down from the leak definition) were chosen; slide 10 names the five L4-D predicates
+  with one example question; slide 11 gives the L4 forms in three groups plus the weak point. The detail (version
+  history v1 → v3c, "Fixed on dev" lessons, Python re-implementation, oracle check) lives only in the backups
+  "L4 fact forms and how the rule set was fixed", "how L4-D was designed" and "why these five L4-D facts". No version
+  tags on main slides. Keep them consistent when one changes.
+- Wording (v4.9, review round 1): main line = "program-analysis guidance (Clang SA hints or fact questions) does most
+  of the work; fine-tuning on facts beats every untuned form". Never write "user-approved", "old LoRA", "per layer",
+  "parent", "contract" on slides; say "decided after the eval run", "unit-label LoRA" / "FT L1", "dataset", "we".
+- Notes: every slide section in notes.md has **SAY:** (spoken, ≤ about 2 words per second of its budget) and
+  **IF ASKED:**; `tools/count_say.py` parses headers `## <n>. <title> (<m:ss>)`.
 - A frame body must not start with a brace group: beamer reads `{...}` right after the frame title as the subtitle,
   which metropolis does not print (the content silently disappears). Start with `\vspace*{0pt}` or a command.
 
@@ -132,3 +141,50 @@ cd presentation/pre && make && make check && make pngs
 ## Pending
 
 See `REPORT_v4.md` → "Pending placeholders".
+
+## v4.9 update (2026-11-25, review round 1: `review/round1_decisions.md`)
+
+Build: `make && make check && make pngs` clean ("clean: no errors, overfull boxes or missing fonts"; "citations: ok
+(28 sources numbered 1..28 in page order; footer entry only on the first-citation page (12 pages); 88 superscripts
+resolve; References lists all)"). main.pdf **72 pages**, 30 numbered main frames + standout; Privacy and Team frames
+kept. Notes: **2,082 SAY words in 17:55 → 116 wpm** (`tools/count_say.py`, no slide above ~2 words/s). Only
+ACCEPT / PARTIAL rows were implemented; s7 and s22 (REJECT) were not.
+
+Page map (main): 1/30 p3 · 2 p4 · 3 p5 · 4 p6 · 5 p8 · 6 p9 · 7 p10 · 8 p11 · 9 p12 · 10 p13 · 11 p14 · 12 p15 ·
+13 rules p16 · 14 worked example p17 · 15 course ideas p18 · 16 pruning p19 · 17 fine-tuning p20 · 18 shortcuts p22 ·
+19 models p23 · 20 facts lift p24 · 21 key slide p25 · 22 Pareto p26 · 23 cost p27 · 24 gap p28 · 25 remaining gap
+p29 · 26 demo p30 · 27 privacy p32 · 28 take-aways p33 · 29 limitations p34 · 30 team p35 · standout p36. Backups
+p37–71, References p72.
+
+| Row | Decision | Done / how |
+|-----|----------|------------|
+| 1 | ACCEPT notes SAY / IF ASKED | notes.md rewritten: every section has **SAY:** (≤ ~2 words/s of its budget) and **IF ASKED:**; total 2,082 SAY words, timing 17:55 (≤ 18:00). New `tools/count_say.py` (per-slide words, w/s, total, implied wpm; warns above 2 w/s + 5 % or total > 18:00, exit 0); Makefile `check` runs it with `-` (warning only). The cap of 2 w/s × 1,075 s = 2,150 words bounds the total, so 2,082 is at the low end of the 2,100–2,300 target. |
+| 2 | ACCEPT reword main line | Gap slide (24) title "Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 %", new grey row "Qwen gen. L3 (untuned)" −0.103, 69 % via `\res{df-qwen_L3}{gap1}` / `\res{df-x}{pd_qwen_L3__deepseek_L1}` (no new results); take-aways retitled "program-analysis guidance does most of the work" (gen. L3 69 %, read-out L4-D 66 %, yes/no facts .351 → .752, FT on facts .826 / +.067 over gen. L3 / 89 % / 1.9×); closing "Program-analysis guidance does most of the work; fine-tune on facts, not on verdicts."; notes main line and Q&A reworded. "Not yet near-cloud" and "Clang SA dominates" kept. |
+| 3 | ACCEPT slide 4 defs | Boxes "accurate · network round-trip / code leaves the machine" vs "fast · private · weak"; lines "Near-cloud (fixed before L4-D ran): DeadFree macro-F1 ≥ DeepSeek L1 − 0.02" and "Gap = untuned Qwen L1 (0.533) → DeepSeek L1 (0.863)" (`% src: PLAN.md:224-226`). |
+| 4 | PARTIAL 11/12 halved | Both slides kept; about half the words; body ≥ 9 pt (measured with `pdftotext -bbox`); no version tags. Detail moved to backups: new "L4 fact forms and how the rule set was fixed" (p58, includes v1 → v3c) and new "why these five L4-D facts (top-down)" (p55); "how L4-D was designed" (p54). Weak-point line on 11 and orange bottom line on 12 kept. |
+| 5 | ACCEPT rules before example | Rules slide is now 13 (p16), worked example 14 (p17); example footnotes "Answers from our fine-tuned 4B model (slide 17, fold 0)", "4 further questions skipped: no rule reads them (slide 16)" via `\ref`; Python re-implementation sentence and third bullet moved to backup "why these five L4-D facts" and notes IF ASKED. Rules listing enlarged to footnotesize. |
+| 6 | ACCEPT attribution → results | Moved after the gap slide (25, p29), title "Where is the remaining gap? Fixing exec_all alone gives 0.957", figure 3.9 × 2.45 in with 10 pt ticks ("FT L4-D facts", "+ heap", …, "all true (oracle)"), duplicate bullet dropped. |
+| 7 | ACCEPT read-out defined on 9/30 | 9/30 decision column: "Qwen read-out = untuned Qwen3.5-4B read this way (LoRA start)"; models slide (19) 0:20. |
+| 8 | ACCEPT 1/2/8 labels | 1/30 bar label "ours (fine-tuned 4B, local)" (methods.json `deadfree.intro_time_labels`), budget tabular dropped; 2/30 caption "Macro-F1 = mean F1 of leak and no leak (always leak = 0.33). Dots = prompting strategies"; 8/30 Speed bullet dropped, 0:20. |
+| 9 | ACCEPT fonts | 3/30 full-width figure (fonts 9.5–10) and bullets repeating the bars removed; attribution figure enlarged; worked-example listing 8.6 pt (quarter indentation in `write_l4d_example` so no line wraps); 2/30 figure enlarged (0.66 width). |
+| 10 | ACCEPT 0.373 | Limitations: "(with the frozen dev τ = 0.18 it scores 0.373)" via `\res{df-intern_l4d_devtau}{macro}`. |
+| 11 | ACCEPT internal wording | Main slides and notes: "decided after the eval run; same trained models, same τ, identical verdicts", "unit-label LoRA" / "FT L1 (unit labels)", "dataset", "we"; limitation "Post-hoc pruning: decided after the full run; verdicts identical". grep for user-approved / old LoRA / per layer / parent / contract / v3c on main slides: none. |
+| 12 | ACCEPT drop cue table on 5/30 | Table dropped, bottom line kept; 5/30 0:30. |
+| s2 | ACCEPT | 2/30 says "prompting strategies". |
+| s7 | REJECT on slide | Slide unchanged; notes SAY "other good units get a dead free too". |
+| s10 | ACCEPT (notes) | Slide 10 SAY explains a / f / r / s aloud. |
+| s16 | ACCEPT | "Debiased bad 2 of 5" dropped; slide and notes both "DeadFree bad 4 of 8, good 4 of 8". |
+| s18 | ACCEPT | "classifier head initialised from the Yes/No token embeddings" (slide 17 and notes). |
+| s19 | ACCEPT | "All model comparisons are on DeadFree." |
+| s20 | ACCEPT | Retitled "Models: 2 cloud, 3 local baselines, ours". |
+| s21 | ACCEPT | Title "… the 4B generator writes them poorly"; notes SAY "Orange means facts". |
+| s22 | REJECT | Not done; the notes SAY that the dotted line in the L4-D group is gen. L4. |
+| s23 | ACCEPT if cheap | Done: Jev / DeepSeek label offsets in `plot_df_pareto` (below the 0.95 front line), checked at 200 dpi. |
+| s26 | ACCEPT | Demo title "Live: one dead free fools grep and the unit-label LoRA, not L4-D"; rows "FT L1 (unit labels)", "FT L3 (unit labels)", "FT L4-D (opt.)"; notes IF ASKED: pre-launch `demo.py --replay recordings/stage_final_v2.json` paused in a second terminal, mp4 as last resort. |
+| s27 | ACCEPT | Privacy SAY = header + orange line (plus one sentence on why code is sensitive). |
+| b | ACCEPT backups | p54 design backup: "Rules written by us before any L4-D data existed" (no parent / contract); p40 Debiased LoRA backup: chart dropped, larger bullets; naming "FT L1" / "FT L4-D (opt.)" in methods.json labels (p39, p65); p65 "ms = this one unit, incl. process start"; p62 retitled "Archive (do not show): Debiased latency at concurrency 1 (v3 measurements)". |
+| 7 (sync) | re-sync | Timing table, "if time runs short" list (cut 8 and 19 to one sentence, 11 weak-point line, 12 orange line, 15 two rows, 25 title, 23 one sentence, 27 orange line; never cut 14, 20, 21, 22, 24, 26) and all in-text slide numbers (slides use `\ref`; notes checked by grep). |
+
+Also: 9/30 layout (columns `[t]`, shorter decision-column and τ footnote) so the two columns no longer touch the table
+rule. Not done: nothing among ACCEPT/PARTIAL rows. Residual: SAY total 2,082 is just below the 2,100 floor because of
+the per-slide 2 words/s cap; the speaker should do one timed read-through.

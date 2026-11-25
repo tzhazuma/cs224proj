@@ -12,29 +12,13 @@ void bad()            {data = malloc(100);}             // leak
 (*\hlc{static void}*) goodG2B() {data = ALLOCA(100);}             // no heap
 (*\hlc{static void}*) goodB2G() {data = malloc(100); (*\hlc{free(data);}*)} // freed
 \end{lstlisting}
-  \vspace{10pt}
-  \begin{columns}[T]
-    \begin{column}{0.46\textwidth}
-      \begin{itemize}
-        \item Juliet C/C++ v1.3\sref{sardjuliet13,black2018juliet13}: \res{x}{juliet_cases} CWE-401\sref{mitrecwe401} cases
-        \item \res{x}{juliet_families} families $\times$ \res{x}{juliet_variants} flow variants
-        \item 1 bad + 1 good unit: \res{x}{juliet_units} units
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.50\textwidth}
-      \centering
-      \begin{tabular}{@{}lr@{}}
-        \toprule
-        One-line cue & macro-F1 \\
-        \midrule
-        no \code{free} $\Rightarrow$ leak & \res{df-x}{probe_grep_v0_original} \\
-        \code{static void} $\Rightarrow$ good & \res{x}{probe_static_void_original} \\
-        \midrule
-        \textcolor{NeutDraw}{Clang SA\sref{clangsa} (reference)} & \textcolor{NeutDraw}{\res{clang_sa-original}{macro}} \\
-        \bottomrule
-      \end{tabular}
-    \end{column}
-  \end{columns}
+  \vspace{12pt}
+  \begin{itemize}
+    \item Juliet C/C++ v1.3\sref{sardjuliet13,black2018juliet13}: \res{x}{juliet_cases} CWE-401\sref{mitrecwe401} cases
+    \item \res{x}{juliet_families} families $\times$ \res{x}{juliet_variants} flow variants
+    \item 1 bad + 1 good unit: \res{x}{juliet_units} units
+    \item The two one-line cues of slide 3 (\code{static void}, no \code{free}) are visible in every unit
+  \end{itemize}
   \vspace{14pt}
   \centering
   $\Rightarrow$ \textbf{Debiased} removes the structure cue, \textbf{DeadFree} the \code{free}-token cue.
@@ -95,7 +79,7 @@ if (sym_7 != 5) { printLine("..."); }
     \end{column}
   \end{columns}
   \vfill
-  {\scriptsize Dead frees in both labels; G2B goods get one too. All 3,316 units per layer compile (gcc, clang); labels re-checked by running them.\par}
+  {\scriptsize Dead frees in both labels; G2B goods get one too. All 3,316 units per dataset compile (gcc, clang); labels re-checked by running them.\par}
 \end{frame}
 
 % ------------------------------------------------------------------------------
@@ -123,7 +107,6 @@ if (sym_7 != 5) { printLine("..."); }
     \item Fine-tuning: train on two folds, predict the third
     \item Macro-F1 = mean of the F1 on ``leak'' and the F1 on ``no leak''; always answering ``leak'' scores 0.33
     \item 95\,\% CI: bootstrap\sref{efron1979} over the \res{x}{boot_families} families, \res{x}{boot_B} resamples. Units of one family are near-copies, so resampling units would make the CI too narrow
-    \item Speed: median latency per unit, one request at a time
   \end{itemize}
 \end{frame}
 
@@ -132,7 +115,7 @@ if (sym_7 != 5) { printLine("..."); }
 %   decision thresholds: deadfree_quality.md (Jev @0.5, Intern-Decision @0.5 primary; LoRA tau from dev, juliet_full/l4d/README.md)
 \begin{frame}{L1--L3: ask for the verdict, with more or less help}
   \centering
-  \renewcommand{\arraystretch}{1.05}
+  \renewcommand{\arraystretch}{1.0}
   \begin{tabular}{@{}lll@{}}
     \toprule
     & Prompt input (same for both kinds of model) & Question \\
@@ -141,28 +124,29 @@ if (sym_7 != 5) { printLine("..."); }
     \textbf{L2} few-shot & + fixed dev examples & leak? \\
     \textbf{L3} analysis-guided & + Clang SA\sref{clangsa} warnings as evidence & leak? \\
     \bottomrule
-  \end{tabular}
-  \vspace{10pt}
-  \begin{columns}[T]
-    \begin{column}{0.47\textwidth}
+  \end{tabular}\par
+  \vspace{5pt}
+  \begin{columns}[t]
+    \begin{column}{0.42\textwidth}
       \textbf{Generative} model: output = text\\
       {\small writes an answer that we parse:\\
-      {\scriptsize\code{\{"label": "vulnerable",}\\\code{\ "confidence": 0.99\}}}\\
+      {\scriptsize\code{\{"label": "vulnerable", \dots\}}}\\
       DeepSeek, Qwen3.5-4B\sref{qwen35card}, VulnLLM-R\sref{nie2025vulnllmr}}
     \end{column}
-    \begin{column}{0.47\textwidth}
+    \begin{column}{0.54\textwidth}
       \textbf{Decision} model: output = no text\\
-      {\small one forward pass; read P(Yes) vs P(No) at the answer position\sref{zhang2026anyjev};
-      \alert{leak if P(Yes) $\geq\tau$}\\
-      Jev, Intern-Decision-4B\sref{zhu2026interndecision}, ours}
+      {\small one forward pass, P(Yes) vs P(No)\sref{zhang2026anyjev};
+      \alert{\mbox{leak if P(Yes) $\geq\tau$}}\\
+      Jev, Intern-Decision-4B\sref{zhu2026interndecision}, ours;
+      \textbf{Qwen read-out} = untuned Qwen3.5-4B read this way (LoRA start)}
     \end{column}
   \end{columns}
   \vfill
-  {\scriptsize $\tau$: chosen on dev for our models; 0.5 for Jev and Intern-Decision. Same prompt text for every model (VulnLLM-R: its authors' prompt); temperature 0, thinking off; prompts frozen on dev.\par}
+  {\scriptsize $\tau$: dev-chosen for ours, 0.5 for Jev and Intern-Decision. One prompt text for all (VulnLLM-R: its authors'); temperature 0, no thinking; frozen on dev.\par}
 \end{frame}
 
 % ------------------------------------------------------------------------------
-% src: L4 = juliet_full/llm/l4/leak.dl (v3); L4-D = juliet_full/l4d/README.md (contract), juliet_full/l4d/l4d.dl,
+% src: L4 = juliet_full/llm/l4/leak.dl (v3); L4-D = juliet_full/l4d/README.md, juliet_full/l4d/l4d.dl,
 %   site kinds = juliet_full/l4d/parse_sites.py docstring (alloc / realloc / release / stmt, tree-sitter),
 %   question templates juliet_full/l4d/templates.py
 \begin{frame}{L4 and L4-D: the model supplies facts, Datalog decides}
@@ -181,7 +165,7 @@ if (sym_7 != 5) { printLine("..."); }
     \node[box, right=of c2] (sites) {parser\\{\scriptsize finds sites$^*$}};
     \node[data, right=of sites, align=left, font=\scriptsize] (q) {typed yes/no\\questions};
     \node[warn, right=of q] (dm) {decision\\model};
-    \node[hero, right=10mm of dm] (dl2) {Datalog\\{\scriptsize rules v1}};
+    \node[hero, right=10mm of dm] (dl2) {Datalog\\{\scriptsize 3 rules}};
     \node[box, right=of dl2] (o2) {leak?};
     \node[lbl, left=1mm of c2, font=\small\bfseries, text=Ink] {L4-D};
     \draw[arr] (c2) -- (sites); \draw[arr] (sites) -- (q); \draw[arr] (q) -- (dm);
@@ -204,43 +188,36 @@ if (sym_7 != 5) { printLine("..."); }
 %   "inclusion constraints ... Referred as Andersen-style analysis"; L10 Pointer Analysis allocation-site abstraction.
 %   parse / grounding shares \res{x}{l4_parse_*|l4_ground_*} <- llm/results/<model>/layer3/l3_eval_L4_r1.jsonl
 %   (extra.facts_strict_ok, extra.n_ungrounded / n_facts); the 70.3 % in STATUS.md is the Debiased (layer1) share.
+%   v4.9: full fact table and the v1 -> v3c schema history moved to the backup after the L4 rule set.
 \begin{frame}{L4: the LLM writes facts, a points-to program decides}
   \begin{columns}[T]
-    \begin{column}{0.57\textwidth}
-      {\fontsize{7}{8.6}\selectfont\setlength{\tabcolsep}{3pt}
+    \begin{column}{0.52\textwidth}
+      {\small The LLM writes 10 kinds of fact, each with function and line:\par}
+      \vspace{4pt}
+      {\small\renewcommand{\arraystretch}{1.2}
       \begin{tabular}{@{}ll@{}}
-        \toprule
-        Fact the LLM writes & meaning (F function, L line) \\
-        \midrule
-        \texttt{alloc(Obj,Var,F,L)} & \texttt{Var} gets new block \texttt{Obj} \\
-        \texttt{realloc(Obj,Dst,Src,F,L)} & \texttt{Dst = realloc(Src,\dots)} \\
-        \texttt{free(Var,F,L)} & \texttt{free}/\texttt{delete Var} \\
-        \texttt{assign(Dst,Src,F,L)} & pointer copy \texttt{Dst = Src} \\
-        \texttt{pass(Callee,Param,Arg,F,L)} & \texttt{Arg} passed as \texttt{Param} \\
-        \texttt{retval(Dst,Callee,F,L)} & \texttt{Dst} = result of \texttt{Callee} \\
-        \texttt{ret(F,Var,L)} & \texttt{F} returns \texttt{Var} \\
-        \texttt{call(Caller,Callee,L)} & \texttt{Caller} calls \texttt{Callee} \\
-        \texttt{global(Var)} & global/static \texttt{Var} \\
-        \texttt{dead(L)} & line in a never-run branch \\
-        \bottomrule
+        memory & \code{alloc}, \code{realloc}, \code{free} \\
+        pointer copies & \code{assign}, \code{pass}, \code{retval}, \code{ret} \\
+        what runs & \code{call}, \code{global}, \code{dead} \\
       \end{tabular}\par}
     \end{column}
-    \begin{column}{0.41\textwidth}
-      {\scriptsize Rules (\texttt{leak.dl}, Souffl\'e\sref{jordan2016souffle}):\par}
-      \begin{itemize}\scriptsize
-        \item \texttt{reach}: functions reachable from \texttt{main} over \texttt{call}/\texttt{pass}/\texttt{retval}, skipping dead lines (call graph, L9)
-        \item \texttt{pts}: Andersen-style inclusion points-to over (scope, variable) (L11)
-        \item \texttt{freed(o)}: a non-dead \texttt{free} of a variable that points to \texttt{o}
-        \item \texttt{leak(o)}: \texttt{o} allocated and never freed, or \texttt{p = realloc(p,\dots)} loses the old block on failure
+    \begin{column}{0.46\textwidth}
+      {\small Rules (\texttt{leak.dl}, Souffl\'e\sref{jordan2016souffle}):\par}
+      \begin{itemize}\small
+        \item call graph from \texttt{main}, skipping dead lines (L9)
+        \item Andersen-style points-to (L11)
+        \item leak: allocated, never freed by a live \code{free}
       \end{itemize}
     \end{column}
   \end{columns}
-  \vspace{2pt}
-  {\footnotesize
+  \vfill
+  {\small
   \alert{Weak point:} one wrong variable name, one missing pointer copy or one missed dead line flips the verdict.
   DeepSeek gets this right (\res{df-deepseek_L4}{macro} on DeadFree); Qwen3.5-4B does not (\res{df-qwen_L4}{macro},
   and only \res{x}{l4_parse_qwen} of its outputs are valid facts).\par}
+  \vspace{4pt}
 \end{frame}
+
 
 % ------------------------------------------------------------------------------
 % src (v4.8, which facts and why): L4 fact forms = juliet_full/llm/prompts/l4_system.txt, juliet_full/llm/l4/SCHEMA.md
@@ -249,7 +226,7 @@ if (sym_7 != 5) { printLine("..."); }
 %   cited line must contain the statement, llm/llmlane/l4.py), freeze = juliet_full/llm/l4/FREEZE_PROPOSAL.md +
 %   juliet_full/STATUS.md:64 (v3c, hashes); rules = juliet_full/llm/l4/leak.dl.
 %   L4-D: sites = juliet_full/l4d/parse_sites.py (lexical, ALLOCA in ALLOC_FUNCS); facts = predicates in the rule
-%   bodies of juliet_full/l4d/README.md section 3 (rules v1, parent 2026-11-23 22:30 PST, before any L4-D data);
+%   bodies of juliet_full/l4d/README.md section 3 (rules written 2026-11-23 22:30 PST, before any L4-D data);
 %   leak definition = juliet_full/llm/prompts/task.txt ("heap memory ... never released with free, delete ...",
 %   "leaks only on some paths, for example when a reallocation fails", "memory released on every path [is] not
 %   [a leak]"); oracle dev \res{x}{l4d_oracle_dev} (oracle_layer1.json sets.dev), eval \res{df-x}{attr_layer3_all};
@@ -257,37 +234,56 @@ if (sym_7 != 5) { printLine("..."); }
 %   Lectures (pdftotext): L10 Pointer Analysis "Allocation-site"; L11 Foundation 1 New/Assign/Store/Load,
 %   "Andersen-style"; L12 Foundation 2 "Pointer Analysis with Method Calls" (arguments a_j -> parameters m_pj,
 %   m_ret -> call result).
+%   v4.9: halved for >= 8.5 pt; the Fixed / Why detail moved to the backups (L4 fact forms; how L4-D was designed).
 \begin{frame}{Which facts? L4 builds them bottom-up, L4-D top-down}
   % (a brace group right after the title would be read as the frame subtitle)
-  \vspace*{0pt}{\fontsize{7}{8.1}\selectfont\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.0}
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.085\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.445\textwidth}@{}}
+  \vspace*{0pt}{\footnotesize\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.10\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}@{}}
     \toprule
     & \textbf{L4} (generative LLM) & \textbf{L4-D} (decision model) \\
     \midrule
-    \textbf{Facts} & 10 syntax facts, ``what a line says'': memory from \texttt{alloc}, \texttt{realloc};
-      released by \texttt{free}; shared via \texttt{assign}, \texttt{pass}, \texttt{retval}, \texttt{ret};
-      what runs: \texttt{call}, \texttt{dead}, \texttt{global}
-    & Parser sites (no model, lexical: \texttt{ALLOCA} is still an alloc; allocation-site abstraction, L10) + 5 run-time yes/no facts:
-      \texttt{heap}, \texttt{exec\_any}, \texttt{exec\_all}, \texttt{rel}, \texttt{realloc\_safe} \\
-    \textbf{Chosen} & \textbf{Bottom-up}: the inputs of Andersen-style pointer analysis (new, copy, parameter,
-      return; L11--12), plus release, call edges and dead branches
-    & \textbf{Top-down} from the prompts' leak definition: ``heap memory'' $\to$ \texttt{heap};
-      ``on some paths'' $\to$ \texttt{exec\_any} (may); ``released'' $\to$ \texttt{rel};
-      ``on every path'' $\to$ \texttt{exec\_all} (must); ``a reallocation fails'' $\to$ \texttt{realloc\_safe} \\
-    \textbf{Rules} & Recursive points-to and reachability (\texttt{leak.dl}) do the reasoning
-    & 3 non-recursive rules v1, written before any L4-D data. \texttt{rel} $\approx$ \texttt{assign}+\texttt{pass}+\texttt{ret}+points-to;
-      \texttt{exec\_*} $\approx$ \texttt{call}+\texttt{dead}+branches \\
-    \textbf{Fixed} & Dev only, v1 $\to$ v3c: a fact cites its line and is dropped if the line does not hold it
-      (removed an invented \texttt{free}); \texttt{realloc} became a fact (the LLM misjudged its failure). Frozen by hash
-    & Checked, not tuned: true facts give dev \res{x}{l4d_oracle_dev}, eval \res{df-x}{attr_layer3_all}.
-      Labels by dynamic analysis: coverage, alloc/free trace, \texttt{realloc} failure injection \\
-    \textbf{Why} & An LLM can write names and lines & Yes/No only, no names: few high-level questions \\
+    \textbf{Facts} & 10 syntax facts: what a line says
+    & 5 yes/no facts at parser sites \\
+    \textbf{Chosen} & \textbf{Bottom-up}: the inputs of Andersen-style pointer analysis
+      (new, copy, parameter, return; L11--12)
+    & \textbf{Top-down} from the leak definition: ``heap memory'' $\to$ \code{heap};
+      ``on some paths'' $\to$ \code{exec\_any}; ``released'' $\to$ \code{rel};
+      ``on every path'' $\to$ \code{exec\_all}; ``a reallocation fails'' $\to$ \code{realloc\_safe} \\
+    \textbf{Rules} & recursive points-to and reachability
+    & 3 short rules, fixed before any L4-D data \\
+    \textbf{Why} & an LLM can write names and lines & a Yes/No model cannot write names \\
     \bottomrule
   \end{tabular}\par}
-  \vspace{3pt}
-  \centering{\small\alert{L4: many small facts, smart rules. \quad L4-D: few semantic facts, simple rules.}\par}
+  \vfill
+  \centering{\alert{L4: many small facts, smart rules. \quad L4-D: few semantic facts, simple rules.}\par}
+  \vspace{6pt}
 \end{frame}
 
+
+% ------------------------------------------------------------------------------
+% src: juliet_full/l4d/l4d.dl (rules, verbatim modulo the unit argument); Python re-implementation note: backup + notes
+\begin{frame}[fragile]{Three rules turn the answers into a verdict}
+  \begin{columns}[c]
+    \begin{column}{0.61\textwidth}
+\begin{lstlisting}[style=dl, basicstyle=\ttfamily\footnotesize]
+freed(a) :- rel(f, a), exec_all(f).
+leak(a)  :- heap(a), exec_any(a), !freed(a).
+leak(a)  :- realloc(a), exec_any(a),
+            !realloc_safe(a).
+unit_leak :- leak(_).
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{itemize}
+        \item A leak: \emph{may} be allocated, \emph{not must} be freed
+        \item The dead free fails \code{exec\_all}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{8pt}
+  {\small Facts: \code{heap}, \code{exec\_any}, \code{exec\_all}, \code{rel}, \code{realloc\_safe} from the model;
+  site lists (\code{realloc}) from the parser. Run by the Datalog engine Souffl\'e\sref{jordan2016souffle}.\par}
+\end{frame}
 % ------------------------------------------------------------------------------
 % src: unit = juliet_full/data/build/layer3.jsonl (CWE401_Memory_Leak__strdup_char_01__bad / __good, fold 0);
 %   sites = juliet_full/l4d/build/sites_layer3.jsonl; questions = juliet_full/l4d/build/questions_layer3.jsonl;
@@ -296,16 +292,16 @@ if (sym_7 != 5) { printLine("..."); }
 %   asserted equal to juliet_full/l4d_ft/results/lora_l4d_opt/layer3/eval_r1_units.jsonl (write_l4d_example()).
 \begin{frame}{L4-D on one unit: sites $\to$ yes/no questions $\to$ facts $\to$ verdict}
   \begin{columns}[T]
-    \begin{column}{0.37\textwidth}
-      {\fontsize{7}{8.6}\selectfont DeadFree bad unit \texttt{strdup\_char\_01}:\par\vspace{2pt}
-      \ttfamily\input{figures/l4d_example_code.tex}\par}
-      \vspace{3pt}
-      {\scriptsize Parser sites: alloc L13, stmt L15, release L20\par}
+    \begin{column}{0.41\textwidth}
+      {\footnotesize DeadFree bad unit \texttt{strdup\_char\_01}:\par\vspace{2pt}}
+      {\fontsize{8.6}{10.2}\selectfont\ttfamily\input{figures/l4d_example_code.tex}\par}
+      \vspace{2pt}
+      {\footnotesize Sites: alloc L13, stmt L15, release L20\par}
     \end{column}
-    \begin{column}{0.61\textwidth}
-      {\scriptsize\setlength{\tabcolsep}{3pt}\input{figures/l4d_example_questions.tex}\par
-      \vspace{2pt}\textcolor{NeutDraw}{Not needed (no rule reads them): \res{x}{ex_bad_dropped}}\par}
-      \vspace{6pt}
+    \begin{column}{0.58\textwidth}
+      {\scriptsize\setlength{\tabcolsep}{2pt}\input{figures/l4d_example_questions.tex}\par
+      \vspace{2pt}\textcolor{NeutDraw}{\res{x}{ex_bad_skipped} further questions skipped: no rule reads them (slide \ref{slide:pruning})}\par}
+      \vspace{4pt}
       {\footnotesize
       \texttt{rel(L20,L13)} = Yes, but \texttt{exec\_all(L20)} = \alert{No} $\Rightarrow$ \texttt{freed(L13)} not derived\par\vspace{2pt}
       \texttt{heap(L13)} $\wedge$ \texttt{exec\_any(L13)} $\wedge$ $\neg$\texttt{freed(L13)} $\Rightarrow$ \textbf{\res{x}{ex_bad_verdict}} (correct)\par}
@@ -313,34 +309,9 @@ if (sym_7 != 5) { printLine("..."); }
   \end{columns}
   \vfill
   {\footnotesize Good twin, guard \texttt{\res{x}{ex_good_guard}}: \texttt{exec\_all(L20)} $p$ \res{x}{ex_good_p_execall_free} $\Rightarrow$ freed $\Rightarrow$ \res{x}{ex_good_verdict} (correct).\par}
-  {\scriptsize\textcolor{NeutDraw}{FT L4-D, fold \res{x}{ex_fold}, $\tau$ = \res{x}{ex_tau} (chosen on dev). Asked \res{x}{ex_bad_kept} of \res{x}{ex_bad_total} questions (bad), \res{x}{ex_good_kept} of \res{x}{ex_good_total} (good).}\par}
+  {\scriptsize\textcolor{NeutDraw}{Answers from our fine-tuned 4B model (slide \ref{slide:ft}, fold \res{x}{ex_fold}), $\tau$ = \res{x}{ex_tau} chosen on dev.}\par}
 \end{frame}
 
-% ------------------------------------------------------------------------------
-% src: juliet_full/l4d/l4d.dl (rules v1, verbatim modulo the unit argument)
-\begin{frame}[fragile]{Three rules turn the answers into a verdict}
-  \begin{columns}[c]
-    \begin{column}{0.56\textwidth}
-\begin{lstlisting}[style=dl]
-freed(a) :- rel(f, a), exec_all(f).
-leak(a)  :- heap(a), exec_any(a), !freed(a).
-leak(a)  :- realloc(a), exec_any(a),
-            !realloc_safe(a).
-unit_leak :- leak(_).
-\end{lstlisting}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \begin{itemize}
-        \item A leak: \emph{may} be allocated, \emph{not must} be freed
-        \item The dead free fails \code{exec\_all}
-        \item The model answers small local questions, not the whole verdict
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{8pt}
-  {\small Facts: \code{heap}, \code{exec\_any}, \code{exec\_all}, \code{rel}, \code{realloc\_safe} from the model;
-  site lists (\code{realloc}) from the parser. Run by the Datalog engine Souffl\'e\sref{jordan2016souffle}. We also re-implemented the rules in Python; it gives the same verdict as Souffl\'e on every unit.\par}
-\end{frame}
 
 % ------------------------------------------------------------------------------
 % src (lectures, verified with pdftotext 2026-11-24 in /home/barton/Documents/projects/cs224/slides/):
@@ -375,6 +346,7 @@ unit_leak :- leak(_).
 %   kept/dropped = prune.py needed(); unit counts \res{x}{ex_*} <- write_l4d_example() (questions_layer3/layer1.jsonl +
 %   needed()); they equal the demo recording's n_asked/n_questions (stage_final_v2.json: bad = Debiased 2/5, attacked = DeadFree 4/8)
 \begin{frame}{Asking only what the rules read halves the questions}
+  \slidelabel{slide:pruning}
   \begin{columns}[c]
     \begin{column}{0.30\textwidth}
       \centering
@@ -411,40 +383,19 @@ unit_leak :- leak(_).
   \vspace{6pt}
   \begin{itemize}
     \item Median questions per DeadFree unit: \res{df-x}{q_full_layer3} $\to$ \alert{\res{df-x}{q_pruned_layer3}};
-      verdict differences on all 4 layers: \res{df-x}{prune_diffs_total}
-    \item Unit \code{strdup\_char\_01}: DeadFree bad \res{x}{ex_bad_kept} of \res{x}{ex_bad_total} questions, good \res{x}{ex_good_kept} of \res{x}{ex_good_total};
-      Debiased bad (no \code{free}) \res{x}{ex_debiased_kept} of \res{x}{ex_debiased_total}
+      verdict differences on Original, Debiased, DeadFree and Placebo: \res{df-x}{prune_diffs_total}
+    \item Unit \code{strdup\_char\_01}: DeadFree bad \res{x}{ex_bad_kept} of \res{x}{ex_bad_total} questions, good \res{x}{ex_good_kept} of \res{x}{ex_good_total}
   \end{itemize}
   \vfill
-  {\scriptsize Optimized inference, post-hoc (user-approved 2026-11-24); same trained models, same $\tau$. ``L4-D (opt.)'' below.\par}
+  {\scriptsize Optimized inference, decided after the eval run; same trained models, same $\tau$, identical verdicts. ``L4-D (opt.)'' below.\par}
 \end{frame}
 
-% ------------------------------------------------------------------------------
-% src: oracle and attribution = juliet_full/analysis/l4d_peek/fact_error_attribution.out.txt (gold facts substituted per
-%   fact type, rules frozen, eval 2,656 units); oracle FP all variant-12 goods: juliet_full/l4d/REPORT_stage1.md
-\begin{frame}{Which wrong facts cost the most? Fix one fact type at a time}
-  \begin{columns}[c]
-    \begin{column}{0.54\textwidth}
-      \includegraphics[width=\linewidth]{figures/df_attribution.pdf}
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \footnotesize
-      \begin{itemize}
-        \item Start: FT L4-D's own answers, \res{df-x}{attr_layer3_none}
-        \item Each bar: one fact type replaced by the true answer (dynamic analysis); the model's other answers kept
-        \item \code{exec\_all} alone: \alert{\res{df-x}{attr_layer3_exec_all}}. \code{heap}, \code{exec\_any}: $\approx$ no change, the model already gets them right
-        \item All facts true: \res{df-x}{attr_layer3_all}: the rules are nearly perfect; errors are wrong path-feasibility answers
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vfill
-  {\scriptsize DeadFree eval, rules frozen. With all facts true: FN \res{df-x}{attr_layer3_all_fn}, FP \res{df-x}{attr_layer3_all_fp} (random-branch goods, flow variant 12, which path-insensitive rules cannot see).\par}
-\end{frame}
 
 % ------------------------------------------------------------------------------
-% src: juliet_full/l4d/README.md (training contract), juliet_full/l4d_ft/PROGRESS.md (~68 min/fold, 2x RTX 3090 DDP),
+% src: juliet_full/l4d/README.md (training spec), juliet_full/l4d_ft/PROGRESS.md (~68 min/fold, 2x RTX 3090 DDP),
 %   decision_ft lane report (LoRA r16, 32.5 M trainable = 0.70 %)
 \begin{frame}{Fine-tuning: one recipe, different labels per strategy}
+  \slidelabel{slide:ft}
   \centering
   \begin{tikzpicture}[node distance=4mm and 12mm]
     \node[box, align=center] (in) {prompt\\{\scriptsize L1 / L3 / L4-D question}};
@@ -466,7 +417,7 @@ unit_leak :- leak(_).
   \end{tabular}
   \vspace{2pt}
   \begin{itemize}\small
-    \item LoRA r16, $\alpha$32 on all LM linear layers: 32.5\,M weights (0.70\,\%); head from tied Yes/No rows\sref{zhao2026cyberjev}
+    \item LoRA r16, $\alpha$32 on all LM linear layers: 32.5\,M weights (0.70\,\%); classifier head initialised from the Yes/No token embeddings\sref{zhao2026cyberjev}
     \item Fact labels: gcov\sref{url-gcov} coverage, alloc/free trace, \code{realloc} failure injection; rules frozen
     \item 3-fold CV by flow variant; dev picks checkpoint and $\tau$; $\approx$68\,min/fold on 2$\times$ RTX 3090; L2 not trained
   \end{itemize}
