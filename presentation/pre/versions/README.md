@@ -7,3 +7,4 @@ Evaluator feedback and optimizer decisions for each round: `../review/round<N>_e
 |---|---|---|
 | v4.8 | slides-v4.8 | baseline before review round 1 (commit 882f1c6) |
 | v4.9 | slides-v4.9 | round-1 fixes: SAY/IF ASKED notes (2,082 SAY words, 17:55), main line "program-analysis guidance does most of the work", definitions on slide 4, rules before example, attribution moved to results, wording/fonts |
+| v4.10 | slides-v4.10 | round-2 fixes: timing cuts (SAY 1,986 raw / 2,195 effective words, 17:55), slide 4 wording without L1/L4-D, slide 7 notes corrected, slide 3 caption, models-slide read-out row, count_say.py effective words. Final version for the talk |

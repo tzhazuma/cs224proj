@@ -1,14 +1,17 @@
-# Speaker notes (v4.9): "Near-Cloud Quality on a Local Device?"
+# Speaker notes (v4.10): "Near-Cloud Quality on a Local Device?"
+
+Before the talk: one stopwatch read-through of SAY blocks; if > 18:30 use the cut list.
 
 Subtitle: Program-Analysis-Guided Decision Models for C/C++ Memory-Leak Detection.
 Talk: 17:55 for slides and live demo (must stay ≤ 18:00), then Q&A (course slot 15–20 min). Structure: Introduction →
 Methods → Results (ends with the live demo) → Discussion. Section divider pages take no time.
 
-**How to use these notes (v4.9, review round 1).** Every slide has two parts. **SAY:** is what you speak, at most
-about 2 words per second of the slide's time budget (≈ 120 wpm for the whole talk). **IF ASKED:** is everything
+**How to use these notes (v4.10, review rounds 1–2).** Every slide has two parts. **SAY:** is what you speak, at
+most about 2 words per second of the slide's time budget (≈ 120 wpm for the whole talk). **IF ASKED:** is everything
 else (CIs, sources, side results); do not read it aloud unless someone asks. `make check` runs
-`tools/count_say.py`, which prints the SAY words per slide, the total and the implied wpm, and warns when a slide is
-over budget. Do one timed read-through of the SAY blocks before the talk.
+`tools/count_say.py`, which prints the SAY words per slide, the total and the implied wpm, raw and "effective"
+(every spoken number counts as 3 words), and warns when a slide is over budget or the effective total is above
+2,250 words.
 
 All numbers on the slides come from `figures/numbers.tex`, written by `make figures` from the result files
 (DeadFree quality: `juliet_full/analysis/deadfree/deadfree_quality.json`; DeadFree latency:
@@ -112,9 +115,9 @@ gets only .822. The template gives the label away, so a learned model can simply
   are the other blue bars. Template and dataset shortcuts were reported before (Germano et al.; Risse & Böhme).
 
 ## 4. Question: near-cloud quality on a local device? (0:30)
-**SAY:** "So our questions are: which strategy helps a local model most, does fine-tuning help, and how close do we
-get, at what speed? We fixed the test before we ran L4-D: near-cloud means at most 0.02 below DeepSeek L1. And the gap
-we measure runs from untuned Qwen L1, .533, to DeepSeek L1, .863."
+**SAY:** "Our questions: which strategy helps a local model most, does fine-tuning help, and how close and how fast do
+we get? We fixed the test before our main runs: near-cloud means at most 0.02 below DeepSeek with a direct prompt — we
+call that prompt L1 later. The gap runs from untuned Qwen, .533, to DeepSeek, .863, both with the direct prompt."
 
 **IF ASKED:**
 - The test was pre-registered on 2026-11-23 before L4-D ran; it is on the point estimate. Reference = DeepSeek L1.
@@ -140,13 +143,15 @@ shape and length no longer reveal the label, and the static-void rule stops work
 
 ## 7. DeadFree adds a free that never runs (0:45)
 **SAY:** "DeadFree adds a free that never runs, under a constant guard that is always false, to bad and good units.
-The slide shows the bad one; other good units get a dead free too. The good unit's real free moves under an
-always-true guard. The labels do not change. Now both labels contain a free, and only path feasibility decides: does
-the free actually run? Placebo is our control: the same guard, with a print instead of a free, so only the branch
+The slide shows the bad one; good units get dead frees too, so both labels contain the same number of frees. The good
+unit's real free moves under an always-true guard. The labels do not change. Only path feasibility decides: does the
+free actually run? Placebo is our control: the same guard, with a print instead of a free, so only the branch
 changes."
 
 **IF ASKED:**
-- The example is the real strdup_char_01 good unit, which has no dead free of its own; G2B goods get one.
+- The slide is a schematic pair. Every real free is under an always-true guard; each flaw site becomes a dead free;
+  some groups get one extra dead free in both units; free counts are equal within every bad/good pair, so "has a
+  free" carries no information.
 - If a model drops on DeadFree but not on Placebo, the dead free, not the extra branch, fooled it (backup "Placebo").
 - All 3,316 units per dataset compile with gcc and clang; labels were re-checked by running them (backup).
 
@@ -206,8 +211,8 @@ every path exec_all. In short, L4: many small facts, smart rules. L4-D: few sema
 
 ## 13. Three rules turn the answers into a verdict (0:25)
 **SAY:** "Three rules turn the answers into a verdict. A block is freed only if a matching release runs on every path.
-A leak is a heap block that may be allocated and executed, and is not must-freed. The realloc rule is the same idea for a failing
-realloc."
+A leak is a heap block whose allocation may run and that is not freed on every path. The realloc rule is the same idea
+for a failing realloc."
 
 **IF ASKED:**
 - `freed(a) :- rel(f,a), exec_all(f).`  `leak(a) :- heap(a), exec_any(a), !freed(a).`
@@ -264,10 +269,9 @@ rules stay frozen. We use three folds by flow variant, about an hour per fold on
 - Dev picks checkpoint and τ; ≈68 min per fold on two RTX 3090s (DDP). L2 is not trained.
 
 ## 18. DeadFree removes the label shortcuts; one cue is left in G2B goods (0:35)
-**SAY:** "Did the fix work? grep falls from .935 to .333, the static-void rule from 1.0 to .333, and a bag-of-words
-regression from 1.0 to .752. One honest residual: good-to-bad goods still use ALLOCA or new instead of malloc, so a
-lexical model can still separate them. Clang SA is the reference row, at .855. From here on, all model comparisons are on
-DeadFree."
+**SAY:** "Did the fix work? grep falls from .935 to .333, and the static-void rule from 1.0 to .333. One honest
+residual: good-to-bad goods still use ALLOCA or new instead of malloc, so a lexical model can still separate them.
+Clang SA is the reference row, at .855. From here on, all model comparisons are on DeadFree."
 
 **IF ASKED:**
 - Bag-of-words logistic regression: 1.000 → .979 → .752; AUROC for G2B goods .986, for B2G goods .609.
@@ -280,10 +284,9 @@ VulnLLM-R. And ours, Qwen with LoRA. Qwen read-out is the same untuned Qwen weig
 - Static and dynamic tools are references, not competitors. Sources are in the slide footnotes.
 
 ## 20. Facts lift every local decision model; the 4B generator writes them poorly (0:40)
-**SAY:** "Left panel: models that write text. Right panel: models that answer yes or no. Orange means facts. L4-D is
-the best strategy for every local decision model: read-out from .351 to .752, Intern from .664 to .799, and ours to
-.826. On the left, DeepSeek gains from writing facts, up to .900; the 4B generator writes them poorly and drops from
-.760 with Clang SA hints to .706. Asking for facts works better than having them written."
+**SAY:** "Left: models that write text; right: models that answer yes or no. Orange means facts. The same Qwen weights
+as a yes/no model: read-out rises from .351 to .752 with fact questions, and ours reaches .826. Qwen writing facts
+gets only .706, below its L3 with Clang SA hints, .760."
 
 **IF ASKED:**
 - Colour = strategy (light → dark blue L1 → L3, orange L4 / L4-D), hatched = cloud, green bold = ours, "–†" =
@@ -366,14 +369,11 @@ is path feasibility: does the free run on every path? That is where a better loc
 
 ## 26. Live: one dead free fools grep and the unit-label LoRA, not L4-D (1:30)
 **SAY:** "Now live, on the same unit as the worked example. Each row is one detector, each column one version of the
-unit. First the original bad unit: every detector says leak. Then the good twin: every detector says no leak. So far,
-everything agrees, and the benchmark looks easy. Now the attack: we add the dead free, the free under sym 61 greater
-than 4 that never runs. The label is still leak. Watch the table. grep flips to no leak, because it only looks for a
-free. The two unit-label LoRAs, L1 and L3, flip too: they learned that a free means no leak. Clang SA, our fact model
-L4-D, DeepSeek and Jev stay correct: still a leak. And L4-D can say why: the free does not run on every path, so the
-block is not freed. That is exactly the question our fact model was trained to answer, and the final verdict comes
-from the three rules, not from the model. One dead line is enough to separate the detectors that check paths from
-those that match patterns."
+unit. Bad and good twin: everyone is right. Now the attack: we add the dead free, under sym 61 greater than 4, that
+never runs. The label is still leak. grep flips to no leak: it only looks for a free. The two unit-label LoRAs flip
+too: they learned that a free means no leak. Clang SA, L4-D, DeepSeek and Jev stay correct. And L4-D can say why: the
+free does not run on every path, so the block is not freed. The verdict comes from the three rules, not from the
+model."
 
 **IF ASKED:**
 - Before the talk: start the replay in a second terminal (`demo.py --replay recordings/stage_final_v2.json`) and

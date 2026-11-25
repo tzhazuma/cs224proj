@@ -437,3 +437,32 @@ p37–71, References p72.
 Also: 9/30 layout (columns `[t]`, shorter decision-column and τ footnote) so the two columns no longer touch the table
 rule. Not done: nothing among ACCEPT/PARTIAL rows. Residual: SAY total 2,082 is just below the 2,100 floor because of
 the per-slide 2 words/s cap; the speaker should do one timed read-through.
+
+## v4.10 update (2026-11-25, review round 2: `review/round2_decisions.md`)
+
+Last round before the talk. Rows 1–8 implemented as decided; s23 (Pareto label overlap) left as is. Build
+`make && make check && make pngs` clean ("clean: no errors, overfull boxes or missing fonts"; "citations: ok (28
+sources …)"); main.pdf still 72 pages, page map unchanged from v4.9.
+
+SAY budget (`tools/count_say.py`, effective = every numeric token counts 3 words):
+
+| | raw words | effective words | wpm (raw / effective) in 17:55 |
+|---|---|---|---|
+| v4.9 | 2,082 | 2,313 | 116 / 129 |
+| v4.10 | 1,986 | 2,195 (≤ 2,250) | 111 / 123 |
+
+| Row | Done / how |
+|-----|------------|
+| 6 | `tools/count_say.py`: per-slide raw words, raw w/s, effective words and effective w/s; totals raw and effective, plus effective wpm for the planned time. A token with a digit (.826, 0.957, 89 %, 1.9×, 472) counts `NUMBER_WORDS = 3`; a "%" or "×" right after a number belongs to it. Warns (exit 0) if a slide is above 2 raw words/s, if the effective total exceeds `MAX_EFFECTIVE_TOTAL = 2250`, or if the time exceeds 18:00. |
+| 1 | notes SAY §26 183 → 117 words (original/good-twin walk-through replaced by "Bad and good twin: everyone is right."; last sentence dropped), §20 79 → 51 words (read-out .351 → .752, ours .826, Qwen writing facts .706 below its L3 .760; Intern pair and "Asking for facts …" dropped), §18 bag-of-words number dropped (still on the slide and in IF ASKED). Effective total 2,195 ≤ 2,250, so the cut-list slides (8, 19, 11, 12, 25) were not trimmed. Timing unchanged, 17:55. Top line of notes.md: "Before the talk: one stopwatch read-through of SAY blocks; if > 18:30 use the cut list." |
+| 2 | Slide 4 (p6): "Near-cloud (fixed before our main runs): DeadFree macro-F1 ≥ DeepSeek's, direct prompt, − 0.02." and "Gap = untuned Qwen (0.533) → DeepSeek (0.863), both with the direct prompt." (block now footnotesize so each line fits). SAY §4: "… at most 0.02 below DeepSeek with a direct prompt — we call that prompt L1 later." |
+| 3 | Notes §7 (erratum to round-1 s7): SAY "good units get dead frees too, so both labels contain the same number of frees" (the now redundant "Now both labels contain a free" was folded in); IF ASKED replaced by the schematic-pair explanation (always-true guards, flaw sites → dead frees, one extra dead free in both units, equal free counts per pair). Slide unchanged. |
+| 4 | SAY §13: "A leak is a heap block whose allocation may run and that is not freed on every path." |
+| 5 | Slide 3 (p5): "Templates reveal the label: two one-line rules beat Clang SA⁴, CodeQL and Infer (blue)." on one line; first-use citation kept; `% src:` 0.935 / 1.000 vs 0.822 / 0.785 / 0.770. |
+| 7 | Backup p42: both rows "FT L1 (unit labels) vs DeepSeek L1 / Jev L1". |
+| 8 | Slide 19 (p23): Qwen read-out row grey (NeutDraw), Kind "decision, untuned", Role "LoRA start (same weights as Qwen)"; tabcolsep 3 pt so the table fits; title unchanged. |
+
+Changed pages: p5 (3/30), p6 (4/30), p23 (19/30), p42 (backup), plus notes.md and tools/count_say.py.
+Highest effective w/s after v4.10: 24 gap 2.43, 4 question 2.37, 21 key slide 2.33, 2 cloud vs local 2.31, 10 L4/L4-D
+2.28 (all ≤ 2.07 raw w/s). Residual: CodeQL and Infer are now named on slide 3 without a superscript; their first
+citation stays on slide 19 (citation check passes). The stopwatch run is the presenter's.
