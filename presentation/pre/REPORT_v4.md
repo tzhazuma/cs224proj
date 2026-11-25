@@ -362,3 +362,31 @@ Slides that lost footer lines (page numbers of the v4.7 deck):
 notes.md: header now 17:45 (≤ 18:00); §11/§12 new (0:35 each), §10 0:50→0:40, §13 rules 0:40→0:30, §15 pruning
 0:40→0:35; sections ≥ 11 renumbered +2, slide references in the cut list fixed; Q&A "What facts does L4 extract?",
 "How were the questions and rules chosen?", "What is τ?". README.md: citation rule and `make check` description.
+
+## v4.8 update (2026-11-25, user: which facts and why)
+
+Build: `make && make check && make pngs` clean ("clean: no errors, overfull boxes or missing fonts"; "citations: ok
+(28 sources numbered 1..28 in page order; footer entry only on the first-citation page (12 pages); 88 superscripts
+resolve; References lists all)"). main.pdf **70 pages**, 30 numbered main frames + standout (footer n/30).
+
+- New main slide 12 (p15) "Which facts? L4 builds them bottom-up, L4-D top-down": 7 pt table, rows Facts / Chosen /
+  Rules / Fixed / Why, columns L4 (generative LLM) | L4-D (decision model); bottom line "L4: many small facts, smart
+  rules. L4-D: few semantic facts, simple rules." No new citation (Soufflé/tree-sitter already numbered), so no footer.
+  Sources (`% src:` above the frame): `juliet_full/llm/l4/SCHEMA.md` (v1/v2 history: facts without lines,
+  realloc_fail judged by the model; v2 failures = identical facts for leaking/fixed realloc and one hallucinated
+  free), `juliet_full/llm/l4/FREEZE_PROPOSAL.md` + `juliet_full/STATUS.md:64` (v3c frozen by hash),
+  `juliet_full/llm/prompts/task.txt` (leak definition phrases quoted on the slide: "heap memory", "on some paths",
+  "released", "on every path", "a reallocation fails"), `juliet_full/l4d/README.md` §3 (rules v1 before data),
+  `juliet_full/l4d/parse_sites.py` (ALLOCA in ALLOC_FUNCS), oracle \res{x}{l4d_oracle_dev} 1.000 /
+  \res{df-x}{attr_layer3_all} .991. Lectures verified with pdftotext: L10 "Allocation-site", L11 New/Assign + "Andersen-style",
+  L12 "Pointer Analysis with Method Calls" (arguments → parameters, m_ret → call result) ⇒ "(new, copy, parameter,
+  return; L11–12)".
+- Slide 10 (p13): the five-row question table was replaced by one line naming the five predicates plus one example
+  question (exec_all, template wording from `juliet_full/l4d/templates.py`, marker `__TARGET__();`).
+- Slide 11 (p14): "Fixed on dev only: schema and rules v1 → v3c, frozen by hash" removed (now on slide 12); weak-point
+  line in plain words: "one wrong variable name, one missing pointer copy or one missed dead line flips the verdict.
+  DeepSeek gets this right (.900 on DeadFree); Qwen3.5-4B does not (.706, and only 67 % of its outputs are valid
+  facts)" (same macros).
+- main.tex: `\usepackage{array}` (for `>{\raggedright\arraybackslash}` columns).
+- notes.md: timing 17:45 → 17:50: new §12 (0:30); §10 0:40 → 0:25, §11 0:35 → 0:30, §14 rules 0:30 → 0:25;
+  sections ≥ 12 renumbered +1; cut list and in-text slide references fixed; §10 and §11 text updated.

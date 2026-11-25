@@ -44,7 +44,7 @@ oblique face. matplotlib registers the same Fira Sans files directly.
 |------|------|
 | `main.tex` | preamble (theme, palette, listings/TikZ styles, `\res`, `\cmark`/`\xmark`) and the section list |
 | `sections/1_intro.tex` | time budgets (DeadFree latency), cloud vs local quality on DeadFree, Original-Juliet hook, question |
-| `sections/2_methods.tex` | Debiased, DeadFree + Placebo, split, L1–L3, L4/L4-D pipeline, rules v1, course ideas (lecture-cited), pruning, oracle/attribution, fine-tuning |
+| `sections/2_methods.tex` | Debiased, DeadFree + Placebo, split, L1–L3, L4/L4-D pipeline, L4 facts + leak.dl, which facts (L4 bottom-up vs L4-D top-down, v4.8), L4-D worked example, rules v1, course ideas (lecture-cited), pruning, oracle/attribution, fine-tuning |
 | `sections/3_results.tex` | shortcut table, models, strategy × local model, before/after FT, Pareto, gap + criterion, live demo |
 | `sections/4_discussion.tex` | take-aways, limitations, take-home |
 | `sections/9_backup.tex` | backup frames (Debiased, Placebo, paired tests, attribution, oracle, folds, flow category, VulnLLM-R, prompts, rules, cost, labels, dynamic, demo, files) |
@@ -59,7 +59,7 @@ oblique face. matplotlib registers the same Fira Sans files directly.
 | `figures/results_summary.json` | generated, machine-readable scores (incl. paired deltas) |
 | `fontconfig/fonts.conf` | local fontconfig (see Fonts) |
 | `tools/contact_sheet.py` | page-preview tiler |
-| `notes.md` | speaker script (17:00) and Q&A prep |
+| `notes.md` | speaker script (17:50, must stay ≤ 18:00) and Q&A prep |
 | `.gitignore` | ignores `build/` |
 
 The deck has 57 pages: title, 4 section dividers, 23 numbered frames, the standout and 28 backup pages (incl. the generated result-file list). See `REPORT_v4.md` for the frame list.
@@ -83,6 +83,13 @@ non-citation notes. Course lectures, DeepSeek and Jev are not cited (user, 2026-
 - Our fine-tuned model is compared vertically with the same Qwen3.5-4B weights (read-out = decision format, Qwen
   gen. = generative format) to show strategy and fine-tuning gains. Intern-Decision is a horizontal baseline only
   (model table, slide 18 decision panel, Pareto, backup), never used to explain our gains.
+
+- Fact sets (v4.8): the "Which facts?" slide (main 12) is the one place that explains how the L4 facts (bottom-up,
+  pointer-analysis inputs, revised v1 → v3c on dev) and the L4-D facts (top-down from the prompts' leak definition,
+  one fact per rule-body predicate) were chosen. Slide 10 only names the five L4-D predicates with one example
+  question; slide 11 gives the L4 forms and rules. Keep them consistent when one changes.
+- A frame body must not start with a brace group: beamer reads `{...}` right after the frame title as the subtitle,
+  which metropolis does not print (the content silently disappears). Start with `\vspace*{0pt}` or a command.
 
 ## How the numbers are made
 

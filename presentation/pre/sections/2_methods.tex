@@ -189,14 +189,8 @@ if (sym_7 != 5) { printLine("..."); }
   \end{tikzpicture}
   \vspace{2pt}
 
-  {\small
-  \begin{tabular}{@{}ll@{}}
-    \code{heap(a)} & Does the call at line $a$ allocate heap memory? \\
-    \code{exec\_any(s)} & Can the (masked) statement $s$ run on \emph{at least one} run? \\
-    \code{exec\_all(s)} & Does $s$ run on \emph{every} run? \\
-    \code{rel(f,a)} & Does the release at $f$ free the block from $a$? \\
-    \code{realloc\_safe(r)} & If \code{realloc} at $r$ fails, is the old block still released? \\
-  \end{tabular}\par}
+  {\small Five yes/no facts: \code{heap(a)}, \code{exec\_any(s)}, \code{exec\_all(s)}, \code{rel(f,a)}, \code{realloc\_safe(r)}\\[2pt]
+  e.g.\ \code{exec\_all(s)}: line $s$ is hidden behind \code{\_\_TARGET\_\_();} --- ``Does the statement at line $s$ execute on \emph{every} run of the program?''\par}
   \vfill
   {\scriptsize $^*$Site: allocation (\code{malloc}, \code{calloc}, \code{strdup}, \code{new}), \code{realloc} or release (\code{free}, \code{delete}), found with tree-sitter\sref{url-treesitter}; other guarded statements are ``plain''.
   Related LLM + analysis work: NESA\sref{wang2026nesa}, LLMDFA\sref{wang2024llmdfa}.\par}
@@ -241,12 +235,57 @@ if (sym_7 != 5) { printLine("..."); }
       \end{itemize}
     \end{column}
   \end{columns}
-  \vspace{6pt}
+  \vspace{2pt}
   {\footnotesize
-  Fixed on dev only: schema and rules v1 $\to$ v3c, then frozen by hash before eval.\par\vspace{2pt}
-  \alert{Weak point:} the LLM must get names, aliases and dead lines right in free text.
-  DeadFree: DeepSeek L4 \res{df-deepseek_L4}{macro}, Qwen3.5-4B L4 \res{df-qwen_L4}{macro};
-  only \res{x}{l4_parse_qwen} of Qwen's outputs parse (DeepSeek \res{x}{l4_parse_ds}).\par}
+  \alert{Weak point:} one wrong variable name, one missing pointer copy or one missed dead line flips the verdict.
+  DeepSeek gets this right (\res{df-deepseek_L4}{macro} on DeadFree); Qwen3.5-4B does not (\res{df-qwen_L4}{macro},
+  and only \res{x}{l4_parse_qwen} of its outputs are valid facts).\par}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% src (v4.8, which facts and why): L4 fact forms = juliet_full/llm/prompts/l4_system.txt, juliet_full/llm/l4/SCHEMA.md
+%   (v3 schema; "History: v1 ... v2 ...: facts without lines, realloc_fail(Obj, Func) judged by the model ...; v2
+%   failures were identical facts for leaking/fixed realloc versions and one hallucinated free"; grounding check =
+%   cited line must contain the statement, llm/llmlane/l4.py), freeze = juliet_full/llm/l4/FREEZE_PROPOSAL.md +
+%   juliet_full/STATUS.md:64 (v3c, hashes); rules = juliet_full/llm/l4/leak.dl.
+%   L4-D: sites = juliet_full/l4d/parse_sites.py (lexical, ALLOCA in ALLOC_FUNCS); facts = predicates in the rule
+%   bodies of juliet_full/l4d/README.md section 3 (rules v1, parent 2026-11-23 22:30 PST, before any L4-D data);
+%   leak definition = juliet_full/llm/prompts/task.txt ("heap memory ... never released with free, delete ...",
+%   "leaks only on some paths, for example when a reallocation fails", "memory released on every path [is] not
+%   [a leak]"); oracle dev \res{x}{l4d_oracle_dev} (oracle_layer1.json sets.dev), eval \res{df-x}{attr_layer3_all};
+%   labels = juliet_full/l4d/REPORT_stage1.md:55 (gcov, --wrap trace, realloc failure injection).
+%   Lectures (pdftotext): L10 Pointer Analysis "Allocation-site"; L11 Foundation 1 New/Assign/Store/Load,
+%   "Andersen-style"; L12 Foundation 2 "Pointer Analysis with Method Calls" (arguments a_j -> parameters m_pj,
+%   m_ret -> call result).
+\begin{frame}{Which facts? L4 builds them bottom-up, L4-D top-down}
+  % (a brace group right after the title would be read as the frame subtitle)
+  \vspace*{0pt}{\fontsize{7}{8.1}\selectfont\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.0}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.085\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.445\textwidth}@{}}
+    \toprule
+    & \textbf{L4} (generative LLM) & \textbf{L4-D} (decision model) \\
+    \midrule
+    \textbf{Facts} & 10 syntax facts, ``what a line says'': memory from \texttt{alloc}, \texttt{realloc};
+      released by \texttt{free}; shared via \texttt{assign}, \texttt{pass}, \texttt{retval}, \texttt{ret};
+      what runs: \texttt{call}, \texttt{dead}, \texttt{global}
+    & Parser sites (no model, lexical: \texttt{ALLOCA} is still an alloc; allocation-site abstraction, L10) + 5 run-time yes/no facts:
+      \texttt{heap}, \texttt{exec\_any}, \texttt{exec\_all}, \texttt{rel}, \texttt{realloc\_safe} \\
+    \textbf{Chosen} & \textbf{Bottom-up}: the inputs of Andersen-style pointer analysis (new, copy, parameter,
+      return; L11--12), plus release, call edges and dead branches
+    & \textbf{Top-down} from the prompts' leak definition: ``heap memory'' $\to$ \texttt{heap};
+      ``on some paths'' $\to$ \texttt{exec\_any} (may); ``released'' $\to$ \texttt{rel};
+      ``on every path'' $\to$ \texttt{exec\_all} (must); ``a reallocation fails'' $\to$ \texttt{realloc\_safe} \\
+    \textbf{Rules} & Recursive points-to and reachability (\texttt{leak.dl}) do the reasoning
+    & 3 non-recursive rules v1, written before any L4-D data. \texttt{rel} $\approx$ \texttt{assign}+\texttt{pass}+\texttt{ret}+points-to;
+      \texttt{exec\_*} $\approx$ \texttt{call}+\texttt{dead}+branches \\
+    \textbf{Fixed} & Dev only, v1 $\to$ v3c: a fact cites its line and is dropped if the line does not hold it
+      (removed an invented \texttt{free}); \texttt{realloc} became a fact (the LLM misjudged its failure). Frozen by hash
+    & Checked, not tuned: true facts give dev \res{x}{l4d_oracle_dev}, eval \res{df-x}{attr_layer3_all}.
+      Labels by dynamic analysis: coverage, alloc/free trace, \texttt{realloc} failure injection \\
+    \textbf{Why} & An LLM can write names and lines & Yes/No only, no names: few high-level questions \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{3pt}
+  \centering{\small\alert{L4: many small facts, smart rules. \quad L4-D: few semantic facts, simple rules.}\par}
 \end{frame}
 
 % ------------------------------------------------------------------------------
