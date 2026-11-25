@@ -1680,6 +1680,132 @@ def juliet_numbers(meta: dict) -> dict[str, str]:
     return out
 
 
+L4D_EXAMPLE_GROUP = "CWE401_Memory_Leak__strdup_char_01"  # the stage/demo unit (slide "L4-D on one unit")
+L4D_EXAMPLE_ANSWERS = JULIET_FULL / "l4d_ft" / "results" / "lora_l4d" / "layer3" / "eval_r1.jsonl"
+L4D_EXAMPLE_SHORT = {  # (qtype, site kind) -> short question; the full templates are in juliet_full/l4d/templates.py
+    ("heap", "alloc"): "{c} allocates heap memory?", ("exec_any", "alloc"): "{c} can run (some run)?",
+    ("exec_all", "alloc"): "{c} runs on every run?", ("exec_any", "stmt"): "{c} can run?",
+    ("exec_all", "stmt"): "{c} runs on every run?", ("exec_any", "release"): "{c} can run?",
+    ("exec_all", "release"): "{c} runs on every run?", ("rel", "release"): "{c} frees the L{a} block?"}
+L4D_EXAMPLE_SKIP_LINES = {26, 28}  # srand(...) and return 0 in the driver main
+
+
+def _jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def _transform(unit: dict) -> dict:
+    t = unit["transform"]
+    return t if isinstance(t, dict) else ast.literal_eval(t)
+
+
+def _p_text(p: float) -> str:
+    return "$>$0.999" if p > 0.999 else "$<$0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def write_l4d_example() -> dict[str, str]:
+    """Worked L4-D example on the DeadFree (layer3) twins of L4D_EXAMPLE_GROUP: writes figures/l4d_example_code.tex
+    (numbered code lines of the bad unit, dead free highlighted) and figures/l4d_example_questions.tex (every question of
+    the bad unit: fact, short question, stored FT L4-D p_yes of the unit's fold, fact at that fold's tau, or "not
+    needed" when juliet_full/l4d_ft/prune.py needed() drops it).  Returns \\res{x}{ex_*}.  The verdicts are recomputed
+    with juliet_full/l4d/derive.py evaluate_unit and must match the stored lora_l4d_opt unit rows."""
+    sys.path.insert(0, str(JULIET_FULL / "l4d"))
+    sys.path.insert(0, str(JULIET_FULL / "l4d_ft"))
+    import derive  # noqa: E402  (read-only)
+    from prune import needed  # noqa: E402  (read-only; the predicate behind L4-D (opt.))
+    units = {u["unit_id"]: u for u in _jsonl(JULIET_FULL / "data" / "build" / "layer3.jsonl")
+             if u["group_id"] == L4D_EXAMPLE_GROUP}
+    bad, good = (next(u for u in units.values() if u["label"] == lab) for lab in ("bad", "good"))
+    fold = bad["fold"]
+    tau = json.loads((JULIET_FULL / "l4d_ft" / "FROZEN").read_text())["folds"][str(fold)]["tau"]
+    qs = {u: [q for q in _jsonl(JULIET_FULL / "l4d" / "build" / "questions_layer3.jsonl") if q["unit_id"] == u]
+          for u in (bad["unit_id"], good["unit_id"])}
+    sites = {u: {s["site_id"]: s for s in json.loads(line)["sites"]}
+             for line in (JULIET_FULL / "l4d" / "build" / "sites_layer3.jsonl").read_text().splitlines()
+             if (u := json.loads(line)["unit_id"]) in qs}
+    p_yes = {a["qid"]: a["p_yes"] for a in _jsonl(L4D_EXAMPLE_ANSWERS) if a["unit_id"] in qs}
+    stored = {r["unit_id"]: r for r in _jsonl(JULIET_FULL / "l4d_ft" / "results" / "lora_l4d_opt" / "layer3" /
+                                               "eval_r1_units.jsonl") if r["unit_id"] in qs}
+    out = {}
+    for tag, u in (("bad", bad), ("good", good)):
+        kept = [q for q in qs[u["unit_id"]] if needed(q)]
+        p = {(q["qtype"], tuple(q["site_ids"])): p_yes[q["qid"]] for q in kept}
+        v = derive.evaluate_unit(derive.unit_inputs(kept), p, tau)
+        assert v["pred"] == stored[u["unit_id"]]["pred"] and v["pred"] == u["truth"], (tag, v)
+        out[f"ex_{tag}_kept"], out[f"ex_{tag}_total"] = str(len(kept)), str(len(qs[u["unit_id"]]))
+        out[f"ex_{tag}_verdict"] = "leak" if v["pred"] else "no leak"
+        free = next(q for q in kept if q["qtype"] == "exec_all" and q["site_kinds"][0] == "release")
+        out[f"ex_{tag}_p_execall_free"] = _p_text(p_yes[free["qid"]])
+        guard = _transform(u)["guards"][0]
+        out[f"ex_{tag}_guard"] = tex_escape(f"if({guard['name']} {guard['op']} {guard['const']})")
+    debiased = [q for q in _jsonl(JULIET_FULL / "l4d" / "build" / "questions_layer1.jsonl")
+                if q["unit_id"] == bad["unit_id"]]
+    common = json.loads((JULIET_FULL / "l4d_ft" / "FROZEN").read_text())["common"]
+    out.update(hash_l4d_templates=common["l4d_templates_sha256"][:8], hash_l4d_prompt=common["prompt_template_sha256"][:8],
+               hash_l4d_rules=common["rules_l4d_dl_sha256"][:8], hash_l4d_derive=common["derive_py_sha256"][:8])
+    oracle = json.loads((JULIET_FULL / "l4d" / "build" / "oracle_layer1.json").read_text())
+    out["l4d_oracle_dev"] = f3(oracle["sets"]["dev"]["macro_f1"])  # gold facts on layer1 dev, before any rule change
+    out.update(ex_debiased_kept=str(sum(map(needed, debiased))), ex_debiased_total=str(len(debiased)),
+               ex_fold=str(fold), ex_tau=f"{tau:.3f}", ex_unit=tex_escape(bad["unit_id"]))
+    # question table of the bad unit
+    s = sites[bad["unit_id"]]
+    order = {"heap": 0, "exec_any": 1, "exec_all": 2, "rel": 3, "realloc_safe": 4}
+    rows = sorted(qs[bad["unit_id"]], key=lambda q: (not needed(q), s[q["site_ids"][0]]["line"], order[q["qtype"]]))
+    lines = [f"% generated by figures/make_figures.py: {L4D_EXAMPLE_GROUP} DeadFree bad; questions"
+             " juliet_full/l4d/build/questions_layer3.jsonl, kept = juliet_full/l4d_ft/prune.py needed(),",
+             f"% p_yes = {L4D_EXAMPLE_ANSWERS.relative_to(JULIET_FULL.parent)} (fold {fold}), tau = l4d_ft/FROZEN fold {fold}",
+             "\\begin{tabular}{@{}llcc@{}}", "\\toprule",
+             "fact & question (shortened) & $p_\\mathrm{yes}$ & $p\\geq\\tau$ \\\\", "\\midrule"]
+    dropped = []
+    for q in rows:
+        lines_of = [s[i]["line"] for i in q["site_ids"]]
+        fact = f"\\texttt{{{tex_escape(q['qtype'])}}}(" + ",".join(f"L{n}" for n in lines_of) + ")"
+        if not needed(q):
+            dropped.append(fact)
+            continue
+        callee = s[q["site_ids"][0]]["callee"]
+        text = L4D_EXAMPLE_SHORT[(q["qtype"], q["site_kinds"][0])].format(c=f"\\texttt{{{tex_escape(callee)}}}",
+                                                                          a=lines_of[-1])
+        p = p_yes[q["qid"]]
+        yes = "\\textbf{Yes}" if p >= tau else "\\alert{\\textbf{No}}"
+        lines.append(f"{fact} & {text} & {_p_text(p)} & {yes} \\\\")
+    out["ex_bad_dropped"] = ", ".join(dropped)
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (HERE / "l4d_example_questions.tex").write_text("\n".join(lines) + "\n")
+    # numbered code of the bad unit: function body + the call in main, blank lines and part markers skipped
+    text = bad["model_text"].split("\n")
+    dead = {i["line"] for i in _transform(bad)["inserted"]}
+    marked = {si["line"] for si in s.values()}
+    code = [f"% generated by figures/make_figures.py: model_text of {bad['unit_id']} (juliet_full/data/build/layer3.jsonl)"]
+    for n, src in enumerate(text, 1):
+        if not src.strip() or src.lstrip()[0] in "/#{}" or n in L4D_EXAMPLE_SKIP_LINES:
+            continue
+        indent = (len(src) - len(src.lstrip(" "))) // 2  # half indentation to save width
+        body = src.strip().replace("\\", "\\textbackslash{}").replace("{", "\\{").replace("}", "\\}")
+        body = "\\ " * indent + tex_escape(body)
+        if n in dead:
+            body = f"\\alert{{\\textbf{{{body}}}}}"
+        num = f"\\textbf{{{n}}}" if n in marked else str(n)
+        code.append(f"\\makebox[1.3em][r]{{\\color{{NeutDraw}}{num}}}\\enspace{{}}{body}\\\\")
+    (HERE / "l4d_example_code.tex").write_text("\n".join(code) + "\n")
+    return out
+
+
+def l4_parse_numbers() -> dict[str, str]:
+    """\\res{x}{l4_parse_<m>|l4_ground_<m>} on DeadFree (layer3) L4 eval outputs: share of units whose output parses
+    strictly (every line a well-formed fact) and share of facts grounded (the statement is on the cited line)."""
+    out = {}
+    for tag, model in (("qwen", "qwen3_5_4b"), ("ds", "deepseek_flash")):
+        path = JULIET_FULL / "llm" / "results" / model / "layer3" / "l3_eval_L4_r1.jsonl"
+        if not path.exists():
+            continue
+        ex = [r["extra"] for r in _jsonl(path)]
+        n_facts = sum(e["n_facts"] for e in ex)
+        out[f"l4_parse_{tag}"] = f"{100 * sum(e['facts_strict_ok'] for e in ex) / len(ex):.0f}\\,\\%"
+        out[f"l4_ground_{tag}"] = f"{100 * (1 - sum(e['n_ungrounded'] for e in ex) / n_facts):.1f}\\,\\%"
+    return out
+
+
 def unmerged_flips(results: list[dict]) -> dict[str, str]:
     out = {}
     for s in ("L1", "L3"):
@@ -1719,7 +1845,7 @@ def main() -> None:
     write_df_strategy_table(df, cfg)
     write_df_by_flow(df)
     extra = {**write_demo_table(), **write_cost_table(), **unmerged_flips(results), **probe_numbers(),
-             **juliet_numbers(df_meta)}
+             **juliet_numbers(df_meta), **write_l4d_example(), **l4_parse_numbers()}
     deadfree = deadfree_numbers(df, attr, df_meta)
     cost_path = JULIET_FULL / cfg["cost"]
     if cost_path.exists():

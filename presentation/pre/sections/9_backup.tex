@@ -313,7 +313,7 @@ void sym_0() { sym_1(); sym_2(); }
     \item[L1] unit code $\to$ \code{\{label, confidence\}}; decision models read P(leak)
     \item[L2] + fixed dev examples (few-shot)
     \item[L3] + Clang SA\sref{clangsa} warnings for the unit
-    \item[L4] LLM lists \code{alloc/free/assign/call/dead(line)} facts as JSON; Souffl\'e\sref{jordan2016souffle} \code{leak.dl} decides
+    \item[L4] LLM lists \code{alloc/free/assign/call/dead(line)} facts, one per line; Souffl\'e\sref{jordan2016souffle} \code{leak.dl} decides
     \item[L4-D] one yes/no question per fact, statement under test masked as \code{\_\_TARGET\_\_();}
   \end{description}
   {\scriptsize
@@ -328,6 +328,36 @@ void sym_0() { sym_1(); sym_2(); }
   \end{tabular}\par}
   \vfill
   {\scriptsize Same prompt text for all models; temperature 0, thinking off; frozen before eval.\par}
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% src: sites = juliet_full/l4d/parse_sites.py docstring + ALLOC_FUNCS/RELEASE_FUNCS/DRIVER (tree-sitter, lexical only);
+%   questions = juliet_full/l4d/README.md section 2 + juliet_full/l4d/questions.py:8 (rel pairs: release role =
+%   release|realloc, alloc role = alloc|realloc), templates/MARKER = juliet_full/l4d/templates.py;
+%   rules v1 = juliet_full/l4d/README.md section 3 (contract, parent, 2026-11-23 22:30 PST, before any L4-D data);
+%   oracle = juliet_full/l4d/build/oracle_{layer1,layer3,placebo}.json (dev 1.000, eval 0.991; failures all
+%   variant-12 goods) + juliet_full/l4d/REPORT_stage1.md:100-110; gold = REPORT_stage1.md:55 (8 runs, gcov) and
+%   gold.py / gold/l4d_trace.c (--wrap) / gold/l4d_trace_new.cpp; hashes \res{x}{hash_l4d_*} <- juliet_full/l4d_ft/FROZEN common
+\begin{frame}{Backup: how L4-D was designed (and frozen)}
+  \fontsize{8}{9.4}\selectfont
+  \begin{itemize}\setlength{\itemsep}{1pt}
+    \item \textbf{Sites:} tree-sitter\sref{url-treesitter}, lexical only, no constant evaluation, nothing inside \texttt{main}.
+      alloc = call to \texttt{malloc}/\texttt{calloc}/\texttt{strdup}/\texttt{wcsdup}/\texttt{strndup}/\texttt{ALLOCA}/\texttt{alloca}/\dots\ or \texttt{new}
+      (heap or not is the \texttt{heap} question); release = \texttt{free}/\texttt{delete}/\texttt{delete[]}; \texttt{realloc} is its own kind;
+      stmt = first statement of a guarded block, or a call statement
+    \item \textbf{Questions} = exactly the model-supplied predicates in the rule bodies: \texttt{heap}, \texttt{exec\_any}, \texttt{exec\_all},
+      \texttt{rel}, \texttt{realloc\_safe}. exec questions mask the target as \texttt{\_\_TARGET\_\_();}; \texttt{rel} for every
+      (release or \texttt{realloc}, alloc or \texttt{realloc}) pair. Fixed templates, hashed
+    \item \textbf{Rules v1} written by the parent before any L4-D data existed (contract), from the leak definition the prompts use:
+      may be allocated, not must be freed, plus \texttt{realloc} failure
+    \item \textbf{Gold facts:} dev \res{x}{l4d_oracle_dev} $\Rightarrow$ no rule change. Eval \res{df-x}{attr_layer3_all} on Debiased, DeadFree, Placebo;
+      every miss is a variant-12 good with frees in complementary random branches. Rule errors are false positives only
+    \item \textbf{Training labels from dynamic analysis:} gcov\sref{url-gcov} coverage over 8 runs $\to$ \texttt{exec\_any}/\texttt{exec\_all};
+      alloc/free tracing (\texttt{--wrap}, \texttt{operator new}/\texttt{delete}) $\to$ \texttt{heap}, \texttt{rel}; \texttt{realloc} failure injection $\to$ \texttt{realloc\_safe}
+  \end{itemize}
+  \vfill
+  {\scriptsize\textcolor{NeutDraw}{Frozen sha256: question templates \texttt{\res{x}{hash_l4d_templates}\dots}, prompt template \texttt{\res{x}{hash_l4d_prompt}\dots},
+  rules \texttt{l4d.dl} \texttt{\res{x}{hash_l4d_rules}\dots}, \texttt{derive.py} \texttt{\res{x}{hash_l4d_derive}\dots}}\par}
 \end{frame}
 
 % ------------------------------------------------------------------------------
@@ -562,3 +592,12 @@ freed(o) :- free(v, f, l), reach(f), !dead(l),
 
 % ------------------------------------------------------------------------------
 \input{figures/provenance.tex}
+
+% ------------------------------------------------------------------------------
+% every \sref number of the deck with its short form (main.tex \srefreferences); must stay the last frame
+\begin{frame}{References}
+  \begin{multicols}{2}
+    \raggedright\fontsize{7}{8.4}\selectfont\setlength{\parskip}{1pt}
+    \srefreferences
+  \end{multicols}
+\end{frame}

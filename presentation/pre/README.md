@@ -10,8 +10,9 @@ make            # = make figures + make pdf  -> main.pdf
 make figures    # re-score every result file and re-render figures/*.pdf and the generated figures/*.tex
 make pdf        # latexmk -xelatex into build/, copies build/main.pdf to main.pdf
 make check      # errors / overfull boxes / missing fonts in build/main.log
-                # + tools/check_citations.py: every footer source has a superscript on the same page and vice
-                #   versa, numbers 1..k in order of first mention, footer at most two lines
+                # + tools/check_citations.py: one global number per source in page order, its footer line only on
+                #   the page of its first citation (never repeated), every superscript resolves, References frame
+                #   lists all, footer at most two lines
 make pngs       # page previews in build/pages/ (pdftoppm -r 50)
 make clean
 ```
@@ -66,8 +67,11 @@ The deck has 57 pages: title, 4 section dividers, 23 numbered frames, the stando
 ## Citations
 
 Cite a source at its mention with `\sref{key}` or `\sref{key1,key2}` (keys = `report/final_en/references.bib` keys
-or `url-*`; short forms in `sources.tex`). Numbers restart on every frame in order of first mention; the footer lists
-the numbered entries. Tables: superscript on the row/column name; figures: in the caption line. Use `†`/`*` only for
+or `url-*`; short forms in `sources.tex`). **One numbering for the whole deck (user, 2026-11-25 06:50):** a source
+gets its number at its first citation (page order, backup included); its footer line is printed only on that slide.
+A reference that already appeared on an earlier slide is never shown again in a later footer — later citations print
+only the same superscript number, and a slide without new sources has no footer. The last backup slide "References"
+lists every number (`\srefreferences`, two columns); keep it the last frame. Tables: superscript on the row/column name; figures: in the caption line. Use `†`/`*` only for
 non-citation notes. Course lectures, DeepSeek and Jev are not cited (user, 2026-11-24). An unknown key stops the build.
 
 ## Wording and comparison rules (v4.5)

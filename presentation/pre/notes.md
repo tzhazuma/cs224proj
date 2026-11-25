@@ -1,7 +1,7 @@
 # Speaker notes (v4): "Near-Cloud Quality on a Local Device?"
 
 Subtitle: Program-Analysis-Guided Decision Models for C/C++ Memory-Leak Detection.
-Talk: 17:00 for slides and live demo, then Q&A (course slot 15–20 min). Structure: Introduction → Methods →
+Talk: 17:45 for slides and live demo (v4.7: two L4/L4-D slides added; must stay ≤ 18:00), then Q&A (course slot 15–20 min). Structure: Introduction → Methods →
 Results (ends with the live demo) → Discussion. Section divider pages take no time.
 
 All numbers on the slides come from `figures/numbers.tex`, written by `make figures` from the result files
@@ -10,7 +10,8 @@ All numbers on the slides come from `figures/numbers.tex`, written by `make figu
 notes**: the values quoted below are the build of 2026-11-24 ~10:30 PST (quality and latency final; the Qwen
 read-out L4-D latency was not measured and shows as "not measured"; v4.3 adds the two-track results; v4.4 (~20:10)
 adds Jev L4-D, final: .907 at τ 0.5, 967 ms). Sources (datasets, tools, models, papers) are numbered superscripts at
-the mention with a numbered footer per slide (`\sref`, short forms in `sources.tex` from
+the mention, one numbering for the whole deck (v4.7): a source's footer line appears only on the slide where it is
+first cited, later slides repeat only its number, and the last backup slide "References" lists all (`\sref`, short forms in `sources.tex` from
 `report/final_en/references.bib` or official URLs); course lectures, DeepSeek and Jev are named without a citation. From the dataset slide on, every model
 comparison is on **DeadFree** (eval set, 2,656 units, 39 flow variants never used for prompts, τ or checkpoints).
 
@@ -35,28 +36,31 @@ DeepSeek L1) plus the speed-up vs DeepSeek L1. Never say "close" as an adjective
 | 7 | Methods | DeadFree adds a free that never runs | 0:45 | 4:45 |
 | 8 | Methods | We test on unseen flow variants | 0:15 | 5:00 |
 | 9 | Methods | L1–L3: ask for the verdict, with more or less help | 0:30 | 5:30 |
-| 10 | Methods | L4 and L4-D: the model supplies facts, Datalog decides | 0:50 | 6:20 |
-| 11 | Methods | Three rules turn the answers into a verdict | 0:40 | 7:00 |
-| 12 | Methods | The design follows the course's program-analysis ideas | 0:45 | 7:45 |
-| 13 | Methods | Asking only what the rules read halves the questions | 0:40 | 8:25 |
-| 14 | Methods | Which wrong facts cost the most? Fix one fact type at a time | 0:40 | 9:05 |
-| 15 | Methods | Fine-tuning: one recipe, different labels per strategy | 0:40 | 9:45 |
-| 16 | Results | DeadFree removes the label shortcuts; one cue is left in G2B goods | 0:35 | 10:20 |
-| 17 | Results | Two cloud services, three local models, one fine-tuned model | 0:10 | 10:30 |
-| 18 | Results | Facts lift every local decision model; the 4B generator cannot write them | 0:40 | 11:10 |
-| 19 | Results | **Same Qwen3.5-4B: unit-label FT < untuned generator < fact-label FT** (key slide) | 0:55 | 12:05 |
-| 20 | Results | Clang SA dominates every local LM; FT L4-D is the most accurate of them (Pareto) | 0:40 | 12:45 |
-| 21 | Results | Cost: rented GPU ≈ DeepSeek L1; owned GPU pays only electricity | 0:40 | 13:25 |
-| 22 | Results | Not yet near-cloud: L4-D closes 66 % of the gap untuned, 89 % fine-tuned | 0:30 | 13:55 |
-| 23 | Results | Live: one dead free fools grep and the old LoRA, not L4-D | 1:30 | 15:25 |
-| 24 | Discussion | Privacy: a local model sends no code; a cloud model sends every unit | 0:30 | 15:55 |
-| 25 | Discussion | Take-aways: the strategy does most of the work | 0:30 | 16:25 |
-| 26 | Discussion | Limitations | 0:20 | 16:45 |
-| 27 | Discussion | Team and division of labor | 0:05 | 16:50 |
-| 28 | Discussion | Near-cloud quality on a local device? (+ Questions) | 0:10 | 17:00 |
+| 10 | Methods | L4 and L4-D: the model supplies facts, Datalog decides | 0:40 | 6:10 |
+| 11 | Methods | **L4: the LLM writes facts, a points-to program decides** (new v4.7) | 0:35 | 6:45 |
+| 12 | Methods | **L4-D on one unit: sites → yes/no questions → facts → verdict** (new v4.7) | 0:35 | 7:20 |
+| 13 | Methods | Three rules turn the answers into a verdict | 0:30 | 7:50 |
+| 14 | Methods | The design follows the course's program-analysis ideas | 0:45 | 8:35 |
+| 15 | Methods | Asking only what the rules read halves the questions | 0:35 | 9:10 |
+| 16 | Methods | Which wrong facts cost the most? Fix one fact type at a time | 0:40 | 9:50 |
+| 17 | Methods | Fine-tuning: one recipe, different labels per strategy | 0:40 | 10:30 |
+| 18 | Results | DeadFree removes the label shortcuts; one cue is left in G2B goods | 0:35 | 11:05 |
+| 19 | Results | Two cloud services, three local models, one fine-tuned model | 0:10 | 11:15 |
+| 20 | Results | Facts lift every local decision model; the 4B generator cannot write them | 0:40 | 11:55 |
+| 21 | Results | **Same Qwen3.5-4B: unit-label FT < untuned generator < fact-label FT** (key slide) | 0:55 | 12:50 |
+| 22 | Results | Clang SA dominates every local LM; FT L4-D is the most accurate of them (Pareto) | 0:40 | 13:30 |
+| 23 | Results | Cost: rented GPU ≈ DeepSeek L1; owned GPU pays only electricity | 0:40 | 14:10 |
+| 24 | Results | Not yet near-cloud: L4-D closes 66 % of the gap untuned, 89 % fine-tuned | 0:30 | 14:40 |
+| 25 | Results | Live: one dead free fools grep and the old LoRA, not L4-D | 1:30 | 16:10 |
+| 26 | Discussion | Privacy: a local model sends no code; a cloud model sends every unit | 0:30 | 16:40 |
+| 27 | Discussion | Take-aways: the strategy does most of the work | 0:30 | 17:10 |
+| 28 | Discussion | Limitations | 0:20 | 17:30 |
+| 29 | Discussion | Team and division of labor | 0:05 | 17:35 |
+| 30 | Discussion | Near-cloud quality on a local device? (+ Questions) | 0:10 | 17:45 |
 
-If time runs short: cut slides 8 and 17 to one sentence each, and slide 12 to the first two rows. Never cut
-slides 18, 19, 20, 22 or the demo (23); slide 21 (cost) can shrink to its take-away line; slide 24 (privacy) can shrink to its orange line. If the demo fails, show the backup slide "demo, all detectors on the stage unit".
+If time runs short: cut slides 8 and 19 to one sentence each, slide 11 (L4 facts) to its weak-point line, and
+slide 14 to the first two rows. Never cut slides 12, 20, 21, 22, 24 or the demo (25); slide 23 (cost) can shrink to
+its take-away line; slide 26 (privacy) can shrink to its orange line. If the demo fails, show the backup slide "demo, all detectors on the stage unit".
 
 ## 0. Title (0:15)
 "We ask whether a model on one consumer GPU can match cloud quality for C/C++ memory-leak detection. Cloud here
@@ -84,7 +88,7 @@ the cloud — for us one RTX 3090 with 24 GB."
 
 ## 4. The question (0:30)
 - Three sub-questions: which strategy helps a local model most, does fine-tuning help and on which labels, how
-  close to the cloud do we get and how fast (a question; the answer is a number, slide 22). Task is one unit → leak / no leak, judged on DeadFree.
+  close to the cloud do we get and how fast (a question; the answer is a number, slide 24). Task is one unit → leak / no leak, judged on DeadFree.
 
 ## 5. Original Juliet CWE-401 (0:40)
 - What the data looks like (bullets): NIST SARD Juliet C/C++ 1.3, 1,658 CWE-401 cases, 42 families (allocation call
@@ -118,21 +122,41 @@ the cloud — for us one RTX 3090 with 24 GB."
   decision model writes nothing: one forward pass, leak if P(Yes) ≥ τ (τ chosen on dev for our models; 0.5 for Jev
   and Intern-Decision). Brief — the interesting strategy is next.
 
-## 10. L4 and L4-D (0:50)
-- L4: the LLM extracts facts as JSON, the Datalog engine Soufflé decides. Related work does the same with
+## 10. L4 and L4-D (0:40)
+- L4: the LLM writes facts as text, one per line; the Datalog engine Soufflé decides. Related work does the same with
   LLM-evaluated relations (NESA, LLMDFA; footnote).
 - L4-D: the decision model never sees the whole verdict. A parser finds the sites; we ask typed yes/no questions:
   is this call a heap allocation, can this statement run on some run, does it run on every run, does this release
   free that block, is the old block safe if realloc fails. The statement under test is masked so the model has to
   reason about the control flow around it.
 
-## 11. Three rules (0:40)
+## 11. L4: the LLM writes facts, a points-to program decides (0:35)
+- Left: the ten fact forms the LLM must write for a whole unit — allocations, reallocs, frees, pointer copies,
+  parameter passing, return values, calls, globals and dead lines, each with function and line.
+- Right: what `leak.dl` does with them, in words: functions reachable from `main` over the call graph (Lecture 9),
+  Andersen-style inclusion points-to (Lecture 11), a block is freed if a non-dead `free` of a pointer to it exists;
+  a leak is an allocated block that is never freed, or `p = realloc(p, …)` losing the old block.
+- Schema and rules went v1 → v3c on dev only and were frozen by hash before eval.
+- The weak point: the model has to write names, aliases and dead lines correctly as free text. DeepSeek does
+  (L4 .900 on DeadFree, 100 % of outputs parse); Qwen3.5-4B does not (L4 .706, only 67 % parse; 57.7 % of its facts
+  are grounded). That is why L4-D asks yes/no questions instead.
+
+## 12. L4-D on one unit (0:35)
+- The demo unit `strdup_char_01`, DeadFree bad: `strdup` at line 13, `free(data)` at line 20 under
+  `if(sym_61 > 4)` with `sym_61 = 4` — the free never runs.
+- The parser finds three sites (alloc L13, stmt L15, release L20) → 8 questions; the rules read only 4 of them.
+- Our fine-tuned model (fold 0, τ = 0.818 chosen on dev): heap, can-run and "frees the L13 block" are Yes
+  (p > 0.999); "free runs on every run" is No (p < 0.001). So `freed(L13)` is not derived and `leak(L13)` is.
+- Good twin (guard `sym_82 == 5`, really true): exec_all(L20) p > 0.999 → freed → no leak. Both correct.
+- Read the numbers off the slide; they are recomputed from the stored answers and checked against the stored verdicts.
+
+## 13. Three rules (0:30)
 - `freed(a) :- rel(f,a), exec_all(f).` A block is freed only if a matching release runs on every run.
 - `leak(a) :- heap(a), exec_any(a), !freed(a).` A leak is a heap block that may be allocated and is not
   must-freed. The realloc rule is the same idea for a failing realloc.
 - The dead free fails `exec_all`, so the leak survives.
 
-## 12. Course ideas (0:45)
+## 14. Course ideas (0:45)
 - Allocation-site abstraction: one fact set per allocation site (Lecture 10, Pointer Analysis).
 - exec_any is a may analysis, exec_all a must analysis — like reaching definitions vs available expressions
   (Lectures 3–4, Data Flow Analysis). Leak = may-allocated and not must-freed: the safe approximation direction.
@@ -141,7 +165,7 @@ the cloud — for us one RTX 3090 with 24 GB."
 - Caveat: model facts can be wrong, so there is no soundness guarantee — but most real analyzers are "soundy"
   anyway (Lectures 1 and 18).
 
-## 13. Pruning (0:40)
+## 15. Pruning (0:35)
 - Walk the rule dependency graph backwards from `leak`; a fact no rule reads is never asked (e.g. exec_any on a
   release, exec_all on an allocation, exec_* on plain statements).
 - The table: kept = facts some rule reads (heap on allocation sites; exec_any on allocation/realloc; exec_all on
@@ -152,13 +176,13 @@ the cloud — for us one RTX 3090 with 24 GB."
 - Say clearly: this is an inference optimization decided post-hoc and approved on 2026-11-24; same trained models,
   same τ. "L4-D (opt.)" on the following slides.
 
-## 14. Which wrong facts cost the most (0:40)
+## 16. Which wrong facts cost the most (0:40)
 - With gold facts (from dynamic analysis) the frozen rules score .991; all errors are 24 false positives on
   flow-variant-12 goods (frees in both random branches, the rules cannot express "some free on every path").
 - So the remaining errors come from wrong facts. Substituting only the gold exec_all facts lifts DeadFree .826 →
   .957: path feasibility is the bottleneck.
 
-## 15. Fine-tuning (0:40)
+## 17. Fine-tuning (0:40)
 - One recipe: Qwen3.5-4B + LoRA r16 α32 on all language-model linear layers (32.5 M, 0.70 %), head from the tied
   Yes/No rows, score = logit_Yes − logit_No.
 - What changes is the label: L1/L3 train on the unit label (balanced CE + bad > good ranking loss). L4-D trains on
@@ -166,19 +190,19 @@ the cloud — for us one RTX 3090 with 24 GB."
   per question type and label; rules frozen. 3-fold CV, dev picks checkpoint and τ; ≈68 min per fold on two
   RTX 3090s. L2 is not trained.
 
-## 16. Shortcut table (0:35)
+## 18. Shortcut table (0:35)
 - grep .935 → .701 → .333, static-void 1.000 → .333, bag-of-words logistic regression 1.000 → .979 → .752.
 - Honest residual: on DeadFree, G2B goods are still separable (AUROC .986) because they use ALLOCA or new instead
   of malloc. B2G goods are not (.609).
 - Clang SA is the reference row. **From here on, everything is on DeadFree only.**
 
-## 17. Models (0:10)
+## 19. Models (0:10)
 - Two cloud references, three local models (Qwen3.5-4B generative, Intern-Decision-4B decision, VulnLLM-R-7B),
   and ours. Define **Qwen read-out**: the untuned Qwen3.5-4B used as a decision model (same yes/no question, read
   P(Yes) vs P(No) instead of letting it write) — exactly our LoRA's starting point. Static and dynamic tools are
   references, not competitors. Sources are in the footnote of each slide.
 
-## 18. Facts lift every local decision model (figure) (0:40)
+## 20. Facts lift every local decision model (figure) (0:40)
 - Two panels, same y-axis. Left: generative (writes text; Qwen3.5-4B local, DeepSeek cloud; L1–L4). Right:
   decision (one forward pass, P(Yes) vs P(No); Qwen read-out, Intern-Decision, ours, Jev; L1, L2, L3, L4-D).
   Bars grouped by model, colour = strategy (light → dark blue L1 → L3, orange L4 / L4-D), hatched = cloud,
@@ -195,10 +219,10 @@ the cloud — for us one RTX 3090 with 24 GB."
 - "–†" slot: no L2 for read-out and FT — FT already saw ≈1,800 labelled units, and the L2 prompt is 2.4×
   longer. All numbers: backup "two tracks, all numbers".
 
-## 19. Fine-tuning, strategy by strategy — key slide (0:55)
+## 21. Fine-tuning, strategy by strategy — key slide (0:55)
 - Vertical comparison only: the same Qwen3.5-4B weights before (read-out) and after LoRA, plus the dotted line =
   the same weights untuned in generative format. Intern-Decision is another model and is NOT used to explain our
-  gains (it appears side by side on slides 17, 18, 20). Paired Δ FT − read-out: L1 +.021 [−.007, +.054] (n.s.),
+  gains (it appears side by side on slides 19, 20, 22). Paired Δ FT − read-out: L1 +.021 [−.007, +.054] (n.s.),
   L3 +.304 [+.280, +.331], L4-D +.074 [+.053, +.097].
 - What FT trains on decides what it learns. L1/L3 learn unit labels: the shortcut "a free means no leak". FT L1
   scored .984 on Debiased and .372 on DeadFree, leak recall .041; FT L1 .372 and FT L3 .639 both stay below the
@@ -207,7 +231,7 @@ the cloud — for us one RTX 3090 with 24 GB."
   form, +.067 [+.039, +.099] over the best one (gen. L3 .760).
 - "The strategy does most of the work; fine-tuning on facts adds a little; fine-tuning on verdicts hurts."
 
-## 20. Pareto: Clang SA dominates every local LM (0:40)
+## 22. Pareto: Clang SA dominates every local LM (0:40)
 - x = median latency per DeadFree unit at concurrency 1 (log), y = DeadFree macro-F1 with CI. Shape = track
   (circle generative, diamond decision), colour = cloud (orange) / local (blue); green star = our FT L4-D (opt.).
   Grey squares = static tools; dashed lines = dynamic analysis as an upper reference (it runs the code with chosen
@@ -221,7 +245,7 @@ the cloud — for us one RTX 3090 with 24 GB."
 - Jev L4-D (.907 at 967 ms) is the orange diamond just below Jev L1; its questions are sent concurrently; our FT L4-D batches a
   unit's questions in one forward pass, Intern-Decision L4-D asks them one by one.
 
-## 21. Cost per 1,000 units (0:40)
+## 23. Cost per 1,000 units (0:40)
 - Same DeadFree run, priced per 1,000 units. Cloud rows are what we were billed (DeepSeek off-peak with prefix
   cache; at peak it would be 2×, DeepSeek L1 $0.131). Ours on a rented RTX 3090 (RunPod Secure, $0.50/h): $0.070 —
   about the same as DeepSeek L1 ($0.065), more than Jev L3 ($0.039), less than DeepSeek L4 ($0.110) and Jev L4-D
@@ -234,7 +258,7 @@ the cloud — for us one RTX 3090 with 24 GB."
 - Say: "Cost is not where local wins. Local wins on latency, 1.9× faster than DeepSeek L1, and on keeping the code
   on-premise." Price sources and the community-cloud sensitivity are in backup "cost details".
 
-## 22. Gap and criterion (0:30)
+## 24. Gap and criterion (0:30)
 - Title percentages: read-out L4-D (same untuned weights) 66 %, FT L4-D 89 %.
 - Gap = untuned Qwen L1 (.533) → cloud model. Same untuned weights with L4-D (read-out): −.111 [−.127, −.095] vs
   DeepSeek L1, closes 66 % of the gap. FT L4-D: −.037 [−.055, −.017], closes 89 %; vs DeepSeek L4 −.074, 80 %.
@@ -245,9 +269,9 @@ the cloud — for us one RTX 3090 with 24 GB."
   numbers; the ≈7× of the Debiased backup was single-prompt LoRA L1 vs DeepSeek and does not apply here).
 - Same facts, cloud decision model: Jev L4-D .907, +.081 [+.047, +.111] over FT L4-D; Jev L3 .949 stays the
   decision-track ceiling. The fact interface is not the bottleneck for a strong model; our 4B model's fact answers
-  are (see slide 14: exec_all).
+  are (see slide 16: exec_all).
 
-## 23. Live demo (1:30)
+## 25. Live demo (1:30)
 - Unit `CWE401_Memory_Leak__strdup_char_01`: bad, good twin, and the DeadFree bad version with `if(sym_61 > 4)
   { free(data); }` — the free never runs.
 - grep and the old unit-label LoRA (L1 and L3) flip to "no leak". Clang SA, DeepSeek, Jev and FT L4-D stay
@@ -255,7 +279,7 @@ the cloud — for us one RTX 3090 with 24 GB."
 - If the L4-D row is marked *, it comes from the frozen eval run, not the live recording — say so.
 - Fallback: `demo.py --replay recordings/<file>` or the mp4.
 
-## 24. Privacy (0:30)
+## 26. Privacy (0:30)
 - Structural, not measured: a local model (FT L4-D on our 3090, or Clang SA) reads the code where it lives; a cloud
   model only works if every unit is sent to the provider. For leak detection the code under analysis is, by
   definition, possibly vulnerable and unpatched — sending it out discloses it before the fix.
@@ -266,22 +290,22 @@ the cloud — for us one RTX 3090 with 24 GB."
 - Line to say: "For proprietary or unpatched code, privacy is the strongest reason to stay local: FT L4-D reaches
   .826 with zero bytes of code leaving the device." Do not claim any provider misuses data.
 
-## 25. Take-aways (0:30)
+## 27. Take-aways (0:30)
 1. Check the benchmark first. 2. Facts + Datalog do most of the work (same untuned Qwen: L1 .351 → L4-D .752,
 +.401, 66 % of the gap). 3. Unit labels teach shortcuts. 4. Fine-tuning on facts adds a little more (+.074 → .826,
 89 % of the gap, 1.9× faster than DeepSeek L1). 5. Ask only what the rules read.
 6. The remaining gap is path feasibility.
 
-## 26. Limitations (0:20)
+## 28. Limitations (0:20)
 - Clang SA is as good (.855) and faster (18 ms vs 472 ms), without a GPU: path-sensitive analysis still matters.
 - Synthetic data; post-hoc pruning; τ and checkpoints chosen on a near-saturated dev set; one local device.
 - Intern L4-D threshold: τ = 0.5 (as for Intern L1–L3) was set as primary after seeing eval; it favours the
   baseline (the frozen dev τ 0.18 gives .373). Say this out loud.
 
-## 27. Team and division of labor (0:05)
+## 29. Team and division of labor (0:05)
 One sentence: who did what (table on the slide); then go to the closing slide.
 
-## 28. Take-home (0:10)
+## 30. Take-home (0:10)
 "Not yet: L4-D closes 89 % of the gap, 1.9× faster than the cloud. Program-analysis facts do most of the work;
 fine-tune on facts, not on verdicts."
 
@@ -365,6 +389,23 @@ Juliet is public, so cloud models may have seen it. DeadFree edits are new, whic
 **Does this generalize beyond CWE-401?**
 Not tested. The fact questions are leak-specific; the recipe (typed facts + frozen rules + fact labels from
 dynamic analysis) is general.
+
+**What facts does L4 extract?**
+Ten forms per unit: alloc, realloc, free, assign, pass, retval, ret, call, global, dead — each with function and
+line (slide 11; full prompt and rule set in backup). Soufflé runs call-graph reachability and Andersen-style points-to
+over them. DeepSeek writes them reliably; Qwen3.5-4B parses in only 67 % of DeadFree units.
+
+**How were the questions and rules chosen?**
+Before any L4-D data (backup "how L4-D was designed"): the questions are exactly the model-supplied predicates in the
+rule bodies (heap, exec_any, exec_all, rel, realloc_safe), with fixed templates and the target statement masked;
+rules v1 follow the leak definition the prompts use (may be allocated, not must-freed, plus realloc failure). With
+gold facts they score 1.000 on dev, so nothing was changed; eval .991, errors only on variant-12 goods. Templates,
+prompt, rules and the derivation script are frozen by sha256.
+
+**What is τ?**
+The decision threshold on a decision model's P(Yes): a fact is Yes if P(Yes) ≥ τ (for unit verdicts: leak if
+P(Yes) ≥ τ). For our models τ is chosen on the dev variants per fold (fold 0: 0.818 for FT L4-D); Jev and
+Intern-Decision use 0.5 for every strategy.
 
 **Soundness?**
 None: facts come from a model. Real analyzers are mostly "soundy" too (Lecture 18), but ours can also be wrong on

@@ -278,3 +278,87 @@ VulnLLM-R-7B 8.0465 s. Pending, drawn grey / printed *pending*:
   slides 18 and 20 corrected to the current slide titles.
 - Risks: break-even "never" is the JSON's literal value; the local $ is GPU time only on one unit per forward pass;
   rented price ≈ DeepSeek L1 holds only for the off-peak, cached DeepSeek bill.
+
+## v4.7 update (2026-11-25, parent follow-up + user 06:50 citation rule)
+
+Build: `make && make check && make pngs` clean ("clean: no errors, overfull boxes or missing fonts";
+"citations: ok (28 sources numbered 1..28 in page order; footer entry only on the first-citation page (12 pages);
+88 superscripts resolve; References lists all)"). main.pdf **69 pages**, 29 numbered main frames + standout.
+
+New / changed frames
+- p14, main slide 11 (new) "L4: the LLM writes facts, a points-to program decides": the ten fact forms of the
+  frozen v3c schema (`juliet_full/llm/prompts/l4_system.txt`), the `leak.dl` rules in words (reach over the call
+  graph, L9; Andersen-style inclusion points-to, L11 — both verified with pdftotext; freed; leak), "fixed on dev only,
+  v1 → v3c, frozen by hash" (`juliet_full/STATUS.md:64`), weak point: DeepSeek L4 \res{df-deepseek_L4} .900 vs
+  Qwen3.5-4B L4 .706, strict-parse share 67 % vs 100 % (`\res{x}{l4_parse_*}`, new macros from
+  `llm/results/<model>/layer3/l3_eval_L4_r1.jsonl`; grounded facts 57.7 % / 99.8 % in notes only).
+- p15, main slide 12 (new) "L4-D on one unit: sites → yes/no questions → facts → verdict": unit
+  `CWE401_Memory_Leak__strdup_char_01` DeadFree bad (`juliet_full/data/build/layer3.jsonl`, fold 0, eval) with line
+  numbers (generated `figures/l4d_example_code.tex`), sites alloc L13 / stmt L15 / release L20
+  (`juliet_full/l4d/build/sites_layer3.jsonl`), kept questions with FT L4-D p_yes (generated
+  `figures/l4d_example_questions.tex`, `juliet_full/l4d_ft/results/lora_l4d/layer3/eval_r1.jsonl`): heap(L13) >0.999 Yes,
+  exec_any(L13) >0.999 Yes, exec_all(L20) <0.001 No, rel(L20,L13) >0.999 Yes; dropped (not needed) exec_all(L13),
+  exec_any(L15), exec_all(L15), exec_any(L20); derivation ⇒ leak (correct); good twin guard `if(sym_82 == 5)`,
+  exec_all(L20) >0.999 ⇒ no leak (correct); fold 0, τ = 0.818 (`juliet_full/l4d_ft/FROZEN` folds.0.tau); asked 4 of
+  8 (bad), 4 of 8 (good). `write_l4d_example()` in `figures/make_figures.py` recomputes the verdicts with
+  `juliet_full/l4d/derive.py` and asserts equality with `lora_l4d_opt/layer3/eval_r1_units.jsonl`.
+- p53, backup (new) "Backup: how L4-D was designed (and frozen)": sites (parse_sites.py), questions = rule-body
+  predicates, masking marker, rel pairs (questions.py:8), rules v1 by the parent before any L4-D data (README §3),
+  gold-fact oracle dev \res{x}{l4d_oracle_dev} 1.000 / eval .991 (variant-12 goods only), dynamic training labels,
+  frozen sha256 prefixes (`\res{x}{hash_l4d_*}` from FROZEN common).
+- p69, backup (new, last frame) "References": every number with its short form, two columns.
+- p13 main slide 13 (rules): "a Python twin agrees" → "We also re-implemented the rules in Python; it gives the same
+  verdict as Soufflé on every unit." L4 tikz edge label "JSON" → "text" (the L4 prompt asks one fact per line;
+  backup prompt slide likewise).
+- p18 main slide 15 (pruning): demo line now "DeadFree bad 4 of 8, good 4 of 8; Debiased bad (no free) 2 of 5"
+  (`\res{x}{ex_*}`).
+- p23 slide 19 models table: tabcolsep 5pt, "runs code" (two-digit superscripts made it 1 pt too wide).
+
+Discrepancies found (reported, not changed silently)
+- "bad 2 of 5" in the demo recording is the *Debiased* bad unit (stage_final_v2.json "bad"); the DeadFree bad unit
+  asks 4 of 8 (= "attacked"). The slide now names the layer.
+- `28386a4f…` is the FT prompt template hash; the question templates hash is `316429b2…`. The backup lists both.
+- Qwen L4 parse share: 70.3 % in STATUS.md is Debiased (layer1); on DeadFree it is 67 % (66.6 %).
+- Fold-0 τ for FT L4-D is 0.818; folds 1 and 2 use 0.5.
+
+Citation rule (user 2026-11-25 06:50): one global numbering in page order. A key gets its number at its first
+citation; its footer line is printed only on that slide; later citations print only the superscript; slides without
+new sources have no footer; backup follows the same rule; the last backup slide lists all numbers.
+`main.tex` `\sref` keeps a global counter and a per-key number (`sref@num@<key>`); `tools/check_citations.py`
+fails when a key has two numbers (or a number two keys), numbers are not 1..K in order of first citation, a key's
+footer entry is missing / repeated / not on its first page, a footer entry has no superscript on its page, the
+References frame does not list every number once, or a footer is taller than two lines. Negative tests (repeated
+footer, missing footer, second number, empty References) each exit 1. Footer entries: 85 on 30 pages (v4.6) → 28 on
+12 pages.
+
+Slides that lost footer lines (page numbers of the v4.7 deck):
+- p4 (slide 2) On DeadFree, cloud models are far ahead of local ones: lost 2 of 3 (qwen35card, zhu2026interndecision); keeps nie2025vulnllmr
+- p8 (slide 5) Original Juliet CWE-401: synthetic, templated, gameable: lost 1 of 4 (clangsa); keeps sardjuliet13, black2018juliet13, mitrecwe401
+- p9 (slide 6) Debiased: good units now look like bad units: lost 1 of 1 (germano2025biased); no footer now
+- p12 (slide 9) L1–L3: ask for the verdict, with more or less help: lost 4 of 5 (clangsa, qwen35card, nie2025vulnllmr, zhu2026interndecision); keeps zhang2026anyjev
+- p16 (slide 13) Three rules turn the answers into a verdict: lost 1 of 1 (jordan2016souffle); no footer now
+- p20 (slide 17) Fine-tuning: one recipe, different labels per strategy: lost 1 of 4 (qwen35card); keeps hu2022lora, zhao2026cyberjev, url-gcov
+- p22 (slide 18) DeadFree removes the label shortcuts; one cue is left in G2B goods: lost 1 of 1 (clangsa); no footer now
+- p23 (slide 19) Two cloud services, three local models, one fine-tuned model: lost 5 of 9 (qwen35card, zhu2026interndecision, nie2025vulnllmr, hu2022lora, clangsa); keeps inferpulse, codeqldocs, serebryany2012asan, lsan
+- p24 (slide 20) Facts lift every local decision model; the 4B generator cannot write them: lost 2 of 2 (qwen35card, hu2022lora); no footer now
+- p25 (slide 21) Same Qwen3.5-4B: unit-label FT < untuned generator < fact-label FT: lost 3 of 3 (qwen35card, hu2022lora, efron1979); no footer now
+- p28 (slide 24) Not yet near-cloud: L4-D closes 66 % of the gap untuned, 89 % fine-tuned: lost 2 of 2 (efron1979, clangsa); no footer now
+- p32 (slide 27) Take-aways: the strategy does most of the work: lost 1 of 1 (sardjuliet13); no footer now
+- p33 (slide 28) Limitations: lost 1 of 1 (clangsa); no footer now
+- p37 (backup) Backup: task and data: lost 2 of 2 (sardjuliet13, mitrecwe401); no footer now
+- p38 (backup) Backup: Original vs Debiased, all detectors: lost 4 of 6 (clangsa, inferpulse, codeqldocs, lsan); keeps cppcheck, fu2022linevul
+- p39 (backup) Backup: on Debiased, the unit-label LoRA passed the near-cloud test: lost 3 of 3 (clangsa, zhu2026interndecision, qwen35card); no footer now
+- p40 (backup) Backup: Placebo control: the guard alone does not hurt: lost 3 of 3 (qwen35card, zhu2026interndecision, clangsa); no footer now
+- p41 (backup) Backup: paired tests on Debiased (2,656 units): lost 3 of 5 (zhu2026interndecision, qwen35card, codeqldocs); keeps mcnemar1947, holm1979
+- p45 (backup) Backup: DeadFree by flow category: lost 1 of 1 (sardjuliet13); no footer now
+- p49 (backup) Backup: Intern-Decision L4-D and its threshold: lost 1 of 1 (zhu2026interndecision); no footer now
+- p51 (backup) Backup: VulnLLM-R-7B, a vulnerability-reasoning model: lost 1 of 1 (nie2025vulnllmr); no footer now
+- p52 (backup) Backup: prompts and the five L4-D question templates: lost 2 of 2 (clangsa, jordan2016souffle); no footer now
+- p54 (backup) Backup: L4-D rules v1 (Soufflé, complete): lost 1 of 1 (url-treesitter); no footer now
+- p56 (backup) Backup: method matrix with versions: lost 6 of 7 (cppcheck, clangsa, codeqldocs, inferpulse, nie2025vulnllmr, lsan); keeps nethercote2007valgrind
+- p60 (backup) Backup: are the labels still right? Compile and run every unit: lost 2 of 2 (serebryany2012asan, lsan); no footer now
+- p61 (backup) Backup: dynamic analysis is a reference line, not a competitor: lost 3 of 3 (serebryany2012asan, lsan, url-gcov); no footer now
+
+notes.md: header now 17:45 (≤ 18:00); §11/§12 new (0:35 each), §10 0:50→0:40, §13 rules 0:40→0:30, §15 pruning
+0:40→0:35; sections ≥ 11 renumbered +2, slide references in the cut list fixed; Q&A "What facts does L4 extract?",
+"How were the questions and rules chosen?", "What is τ?". README.md: citation rule and `make check` description.

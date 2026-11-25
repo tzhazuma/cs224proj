@@ -29,6 +29,7 @@
 \usetikzlibrary{positioning, arrows.meta, fit, calc, backgrounds, shapes.misc, decorations.pathreplacing}
 \usepackage{appendixnumberbeamer}
 \usepackage{pifont}
+\usepackage{multicol}
 
 % ---- palette (Okabe-Ito accents + muted box palette) ----------------------------
 \definecolor{Ink}{HTML}{26303A}
@@ -48,33 +49,40 @@
 \newcommand{\cmark}{\textcolor{OIgreen}{\ding{51}}}
 \newcommand{\xmark}{\textcolor{OIvermil}{\ding{55}}}
 \newcommand{\code}[1]{\texttt{\small #1}}
-% Numbered per-frame citations (user 2026-11-24 19:05 / 19:45). \sref{key} or \sref{key1,key2} prints a superscript
-% number at the mention and registers the key for this frame; the frame footer lists "n short-form" (short forms:
-% sources.tex, keys = report/final_en/references.bib keys or url-/cs224- entries). Numbering restarts on every
-% frame, in order of first mention. An unknown key is a LaTeX error. Every printed superscript and every footer
-% entry writes "B|F <page> <n> <key>" to build/main.sref (non-immediate \write, so only material that is really
-% shipped counts); tools/check_citations.py (make check) fails when the two sets differ on any page.
+% Numbered citations, one global numbering in page order (user 2026-11-24 19:05 / 19:45; 2026-11-25 06:50).
+% \sref{key} or \sref{key1,key2} prints a superscript number at the mention. A key gets its number n at its first
+% citation in the deck; only that frame's footer lists "n short-form" (short forms: sources.tex, keys =
+% report/final_en/references.bib keys or url- entries). Later citations of the key print the same number and add no
+% footer line, so a frame without new sources has no footer. The last backup frame lists every number
+% (\srefreferences). An unknown key is a LaTeX error. Superscripts write "B <page> <n> <key>", footer entries
+% "F <page> <n> <key>", the reference list "R <page> <n> <key>" to build/main.sref (non-immediate \write, so only
+% shipped material counts); tools/check_citations.py (make check) enforces the rules.
 \makeatletter
 \newwrite\sref@out
 \AtBeginDocument{\immediate\openout\sref@out=\jobname.sref}
-\newcount\sref@gen
 \newcount\sref@n
 \newcommand{\sref@foot}{}
-\newcommand{\sref@reset}{\global\advance\sref@gen\@ne\global\sref@n\z@\gdef\sref@foot{}}
+\newcommand{\sref@all}{}
+\newcommand{\sref@reset}{\gdef\sref@foot{}}
 \newcommand{\sref@one}[1]{%
   \edef\sref@key{#1}%
   \ifcsname bib-\sref@key\endcsname\else\errmessage{sref: unknown source key '\sref@key' (add it to sources.tex)}\fi
-  \ifcsname sref@\the\sref@gen @\sref@key\endcsname\else
+  \ifcsname sref@num@\sref@key\endcsname\else
     \global\advance\sref@n\@ne
-    \expandafter\xdef\csname sref@\the\sref@gen @\sref@key\endcsname{\the\sref@n}%
+    \expandafter\xdef\csname sref@num@\sref@key\endcsname{\the\sref@n}%
     \xdef\sref@foot{\unexpanded\expandafter{\sref@foot}\noexpand\sref@entry{\the\sref@n}{\sref@key}}%
+    \xdef\sref@all{\unexpanded\expandafter{\sref@all}\noexpand\sref@refitem{\the\sref@n}{\sref@key}}%
   \fi
-  \edef\sref@num{\csname sref@\the\sref@gen @\sref@key\endcsname}%
+  \edef\sref@num{\csname sref@num@\sref@key\endcsname}%
   \sref@num
   \edef\sref@do{\write\sref@out{B \noexpand\thepage\space\sref@num\space\sref@key}}\sref@do}
 \newcommand{\sref}[1]{\textsuperscript{\def\sref@sep{}\@for\sref@k:=#1\do{\sref@sep\sref@one{\sref@k}\def\sref@sep{,}}}}
 \newcommand{\sref@entry}[2]{\mbox{\textsuperscript{#1}\,\bib{#2}}\hspace{0.9em plus 0.3em}%
   \write\sref@out{F \thepage\space#1\space#2}}
+\newcommand{\sref@refitem}[2]{\noindent\hangindent=1.6em\makebox[1.6em][l]{#1}\bib{#2}%
+  \write\sref@out{R \thepage\space#1\space#2}\par}
+% every number cited so far with its short form (used once, on the last backup frame)
+\newcommand{\srefreferences}{\sref@all}
 \BeforeBeginEnvironment{frame}{\sref@reset}
 % footer: grey 6.5 pt, up to two lines below the body, left of the page number; reset after printing
 % (the box height goes to main.sref as "H <page> <pt>"; check_citations.py fails above two lines)
