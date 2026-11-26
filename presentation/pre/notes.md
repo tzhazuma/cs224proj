@@ -29,7 +29,7 @@ Fine-tuning on those facts is the only form that beats every untuned one (.826, 
 pre-registered test. Clang SA dominates every local LM.**
 
 Wording rule: "near-cloud" names only the pre-registered yes/no test (macro-F1 ≥ DeepSeek L1 − 0.02 on DeadFree,
-defined on slide 4). The positive claim is always quantitative: "closes X of the local–cloud gap" (gap = untuned Qwen
+defined on slide 24). The positive claim is always quantitative: "closes X of the local–cloud gap" (gap = untuned Qwen
 L1 → DeepSeek L1) plus the speed-up vs DeepSeek L1. Never say "close" as an adjective. Say "unit-label LoRA" / "FT
 L1", never "old LoRA".
 
@@ -39,27 +39,27 @@ L1", never "old LoRA".
 | 1 | Intro | Leak checks must fit a developer's time budget | 0:45 | 1:00 |
 | 2 | Intro | On DeadFree, cloud models are far ahead of local ones | 0:45 | 1:45 |
 | 3 | Intro | Original Juliet can be gamed: a one-line rule beats Clang SA | 0:35 | 2:20 |
-| 4 | Intro | Question: near-cloud quality on a local device? | 0:30 | 2:50 |
-| 5 | Methods | Original Juliet CWE-401: synthetic, templated, gameable | 0:30 | 3:20 |
-| 6 | Methods | Debiased: good units now look like bad units | 0:30 | 3:50 |
-| 7 | Methods | DeadFree adds a free that never runs | 0:45 | 4:35 |
-| 8 | Methods | We test on unseen flow variants | 0:20 | 4:55 |
-| 9 | Methods | L1–L3: ask for the verdict, with more or less help | 0:30 | 5:25 |
-| 10 | Methods | L4 and L4-D: the model supplies facts, Datalog decides | 0:25 | 5:50 |
-| 11 | Methods | L4: the LLM writes facts, a points-to program decides | 0:30 | 6:20 |
-| 12 | Methods | Which facts? L4 builds them bottom-up, L4-D top-down | 0:30 | 6:50 |
-| 13 | Methods | Three rules turn the answers into a verdict | 0:25 | 7:15 |
-| 14 | Methods | L4-D on one unit: sites → yes/no questions → facts → verdict | 0:35 | 7:50 |
-| 15 | Methods | The design follows the course's program-analysis ideas | 0:45 | 8:35 |
-| 16 | Methods | Asking only what the rules read halves the questions | 0:35 | 9:10 |
-| 17 | Methods | Fine-tuning: one recipe, different labels per strategy | 0:40 | 9:50 |
-| 18 | Results | DeadFree removes the label shortcuts; one cue is left in G2B goods | 0:35 | 10:25 |
-| 19 | Results | Models: 2 cloud, 3 local baselines, ours | 0:20 | 10:45 |
-| 20 | Results | Facts lift every local decision model; the 4B generator writes them poorly | 0:40 | 11:25 |
-| 21 | Results | **Same Qwen3.5-4B: unit-label FT < untuned generator < fact-label FT** (key slide) | 0:55 | 12:20 |
-| 22 | Results | Clang SA dominates every local LM; FT L4-D is the most accurate of them (Pareto) | 0:40 | 13:00 |
-| 23 | Results | Cost: rented GPU ≈ DeepSeek L1; owned GPU pays only electricity | 0:40 | 13:40 |
-| 24 | Results | Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 % | 0:30 | 14:10 |
+| 4 | Intro | Question: near-cloud quality on a local device? | 0:20 | 2:40 |
+| 5 | Methods | Original Juliet CWE-401: synthetic, templated, gameable | 0:30 | 3:10 |
+| 6 | Methods | Debiased: good units now look like bad units | 0:30 | 3:40 |
+| 7 | Methods | DeadFree adds a free that never runs | 0:45 | 4:25 |
+| 8 | Methods | We test on unseen flow variants | 0:20 | 4:45 |
+| 9 | Methods | L1–L3: ask for the verdict, with more or less help | 0:30 | 5:15 |
+| 10 | Methods | L4 and L4-D: the model supplies facts, Datalog decides | 0:25 | 5:40 |
+| 11 | Methods | L4: the LLM writes facts, a points-to program decides | 0:30 | 6:10 |
+| 12 | Methods | Which facts? L4 builds them bottom-up, L4-D top-down | 0:30 | 6:40 |
+| 13 | Methods | Three rules turn the answers into a verdict | 0:25 | 7:05 |
+| 14 | Methods | L4-D on one unit: sites → yes/no questions → facts → verdict | 0:35 | 7:40 |
+| 15 | Methods | The design follows the course's program-analysis ideas | 0:45 | 8:25 |
+| 16 | Methods | Asking only what the rules read halves the questions | 0:35 | 9:00 |
+| 17 | Methods | Fine-tuning: one recipe, different labels per strategy | 0:40 | 9:40 |
+| 18 | Results | DeadFree removes the label shortcuts; one cue is left in G2B goods | 0:35 | 10:15 |
+| 19 | Results | Models: 2 cloud, 3 local baselines, ours | 0:20 | 10:35 |
+| 20 | Results | Facts lift every local decision model; the 4B generator writes them poorly | 0:40 | 11:15 |
+| 21 | Results | **Same Qwen3.5-4B: unit-label FT < untuned generator < fact-label FT** (key slide) | 0:55 | 12:10 |
+| 22 | Results | Clang SA dominates every local LM; FT L4-D is the most accurate of them (Pareto) | 0:40 | 12:50 |
+| 23 | Results | Cost: rented GPU ≈ DeepSeek L1; owned GPU pays only electricity | 0:40 | 13:30 |
+| 24 | Results | Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 % | 0:40 | 14:10 |
 | 25 | Results | Where is the remaining gap? Fixing exec_all alone gives 0.957 | 0:40 | 14:50 |
 | 26 | Results | Live: one dead free fools grep and the unit-label LoRA, not L4-D | 1:30 | 16:20 |
 | 27 | Discussion | Privacy: a local model sends no code; a cloud model sends every unit | 0:30 | 16:50 |
@@ -114,13 +114,12 @@ gets only .822. The template gives the label away, so a learned model can simply
 - In Juliet the good functions are `static void` helpers; the label is in the template. Infer .770 and CodeQL .785
   are the other blue bars. Template and dataset shortcuts were reported before (Germano et al.; Risse & Böhme).
 
-## 4. Question: near-cloud quality on a local device? (0:30)
-**SAY:** "Our questions: which strategy helps a local model most, does fine-tuning help, and how close and how fast do
-we get? We fixed the test before our main runs: near-cloud means at most 0.02 below DeepSeek with a direct prompt — we
-call that prompt L1 later. The gap runs from untuned Qwen, .533, to DeepSeek, .863, both with the direct prompt."
+## 4. Question: near-cloud quality on a local device? (0:20)
+**SAY:** "Our questions: which strategy helps a local model most, does fine-tuning help, and how close to the cloud
+and how fast do we get? The task: one Juliet unit, leak or no leak, judged on DeadFree."
 
 **IF ASKED:**
-- The test was pre-registered on 2026-11-23 before L4-D ran; it is on the point estimate. Reference = DeepSeek L1.
+- The exact near-cloud test and the gap are stated on slide 24, where they are used.
 - Boxes: cloud = accurate, but a network round-trip and the code leaves the machine; local = fast and private, but
   weak. Cost is not in the boxes on purpose: slide 23 shows local is not cheaper per unit at rental prices.
 
@@ -342,12 +341,14 @@ the machine, which is the next point after the demo."
 - One-off: training 2.3 GPU-h ≈ $1.16 rented + 0.14 CPU-h of dynamic labelling. Break-even at the rental price
   ≈11k units vs Jev L4-D, ≈31k vs DeepSeek L4; never vs DeepSeek L1 or Jev L3. Details: backup "cost details".
 
-## 24. Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 % (0:30)
-**SAY:** "Back to the test from slide 4. Untuned Qwen already closes about two thirds of the gap, with Clang SA hints
-or with fact questions. FT L4-D closes 89 %, but it is .037 below DeepSeek L1, so it is not yet near-cloud. It is 1.9
-times faster. And Clang SA, which is not a language model, passes the test."
+## 24. Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 % (0:40)
+**SAY:** "The test we fixed before our main runs: near-cloud means at most 0.02 below DeepSeek L1. The gap runs from
+untuned Qwen L1, .533, to DeepSeek L1, .863. Untuned Qwen already closes about two thirds of it, with Clang SA hints or
+fact questions. FT L4-D closes 89 %, but it is .037 below DeepSeek L1: not yet near-cloud. It is 1.9 times faster. Clang
+SA, not a language model, passes."
 
 **IF ASKED:**
+- The test was pre-registered on 2026-11-23 before L4-D ran; it is on the point estimate. Reference = DeepSeek L1.
 - Gen. L3 (untuned) −.103 [−.131, −.072], 69 %; read-out L4-D −.111 [−.127, −.095], 66 %; FT L4-D −.037 [−.055,
   −.017], 89 %; vs DeepSeek L4 −.074 [−.092, −.055], 80 %. Clang SA −.008 [−.066, +.043], 97 %: a static analyzer,
   not an LM, passes (its CI is wide; the test is on the point estimate). No local LM passes.

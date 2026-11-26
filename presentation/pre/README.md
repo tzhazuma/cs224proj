@@ -219,3 +219,12 @@ Changed pages: p5 (3/30), p6 (4/30), p23 (19/30), p42 (backup), plus notes.md an
 Highest effective w/s after v4.10: 24 gap 2.43, 4 question 2.37, 21 key slide 2.33, 2 cloud vs local 2.31, 10 L4/L4-D
 2.28 (all ≤ 2.07 raw w/s). Residual: CodeQL and Infer are now named on slide 3 without a superscript; their first
 citation stays on slide 19 (citation check passes). The stopwatch run is the presenter's.
+
+## v4.11 update (2026-11-25, user request)
+
+- Slide 4 (p6): the "Near-cloud …" and "Gap = …" lines were removed (user). The slide keeps the boxes, the three
+  questions and the task line.
+- Both definitions now live only on the gap slide (24/30, p28): its header line already defines the gap; the first
+  bullet now states the test ("Near-cloud test (fixed before our main runs): Δ ≥ −0.02 vs DeepSeek L1 …").
+- Notes (`notes.md`, `notes_zh.md`): §4 SAY no longer defines the test/gap (0:30 → 0:20); §24 SAY now states the test
+  and the gap (0:30 → 0:40); total stays 17:55; "defined on slide 4" → "slide 24".

@@ -11,7 +11,7 @@
 
 主线一句话：**程序分析的引导做了大部分工作——未微调的 Qwen3.5-4B 在 DeadFree 上已经缩小了本地与云端差距的大约三分之二，靠的是 Clang SA 提示（gen. L3，69 %）或事实问题加 Datalog（read-out L4-D，66 %）；对 yes/no 模型来说，正是事实让它起作用（read-out L1 .351 → L4-D .752）。在这些事实上微调是唯一胜过所有未微调形式的做法（.826，比 gen. L3 高 +.067，缩小 89 % 的差距，比 DeepSeek L1 快 1.9×）；在 unit 标签上微调没有帮助——而且按我们自己预注册的测试，它还不是 near-cloud。Clang SA 支配（dominates：又快又准）所有本地 LM。**
 
-措辞规则："near-cloud" 只指预注册的是/否测试（DeadFree 上 macro-F1 ≥ DeepSeek L1 − 0.02，在第 4 张幻灯片定义；这个指标的含义在 Introduction 第二张的『讲：』里解释）。正面结论永远要量化："缩小了本地–云端差距的 X"（差距 = 未微调 Qwen L1 → DeepSeek L1），再加上相对 DeepSeek L1 的加速。不要把 "close" 当形容词用（不要说『很接近云端』）。说 "unit-label LoRA" / "FT L1"，不要说 "old LoRA"。
+措辞规则："near-cloud" 只指预注册的是/否测试（DeadFree 上 macro-F1 ≥ DeepSeek L1 − 0.02，在第 24 张幻灯片定义；这个指标的含义在 Introduction 第二张的『讲：』里解释）。正面结论永远要量化："缩小了本地–云端差距的 X"（差距 = 未微调 Qwen L1 → DeepSeek L1），再加上相对 DeepSeek L1 的加速。不要把 "close" 当形容词用（不要说『很接近云端』）。说 "unit-label LoRA" / "FT L1"，不要说 "old LoRA"。
 
 | # | 部分 | 幻灯片（断言式标题，与幻灯片上的英文一致） | 时间 | 累计 |
 |---|---------|-------------------------|------|---------|
@@ -19,27 +19,27 @@
 | 1 | Intro | Leak checks must fit a developer's time budget | 0:45 | 1:00 |
 | 2 | Intro | On DeadFree, cloud models are far ahead of local ones | 0:45 | 1:45 |
 | 3 | Intro | Original Juliet can be gamed: a one-line rule beats Clang SA | 0:35 | 2:20 |
-| 4 | Intro | Question: near-cloud quality on a local device? | 0:30 | 2:50 |
-| 5 | Methods | Original Juliet CWE-401: synthetic, templated, gameable | 0:30 | 3:20 |
-| 6 | Methods | Debiased: good units now look like bad units | 0:30 | 3:50 |
-| 7 | Methods | DeadFree adds a free that never runs | 0:45 | 4:35 |
-| 8 | Methods | We test on unseen flow variants | 0:20 | 4:55 |
-| 9 | Methods | L1–L3: ask for the verdict, with more or less help | 0:30 | 5:25 |
-| 10 | Methods | L4 and L4-D: the model supplies facts, Datalog decides | 0:25 | 5:50 |
-| 11 | Methods | L4: the LLM writes facts, a points-to program decides | 0:30 | 6:20 |
-| 12 | Methods | Which facts? L4 builds them bottom-up, L4-D top-down | 0:30 | 6:50 |
-| 13 | Methods | Three rules turn the answers into a verdict | 0:25 | 7:15 |
-| 14 | Methods | L4-D on one unit: sites → yes/no questions → facts → verdict | 0:35 | 7:50 |
-| 15 | Methods | The design follows the course's program-analysis ideas | 0:45 | 8:35 |
-| 16 | Methods | Asking only what the rules read halves the questions | 0:35 | 9:10 |
-| 17 | Methods | Fine-tuning: one recipe, different labels per strategy | 0:40 | 9:50 |
-| 18 | Results | DeadFree removes the label shortcuts; one cue is left in G2B goods | 0:35 | 10:25 |
-| 19 | Results | Models: 2 cloud, 3 local baselines, ours | 0:20 | 10:45 |
-| 20 | Results | Facts lift every local decision model; the 4B generator writes them poorly | 0:40 | 11:25 |
-| 21 | Results | **Same Qwen3.5-4B: unit-label FT < untuned generator < fact-label FT** （关键页） | 0:55 | 12:20 |
-| 22 | Results | Clang SA dominates every local LM; FT L4-D is the most accurate of them （Pareto 图） | 0:40 | 13:00 |
-| 23 | Results | Cost: rented GPU ≈ DeepSeek L1; owned GPU pays only electricity | 0:40 | 13:40 |
-| 24 | Results | Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 % | 0:30 | 14:10 |
+| 4 | Intro | Question: near-cloud quality on a local device? | 0:20 | 2:40 |
+| 5 | Methods | Original Juliet CWE-401: synthetic, templated, gameable | 0:30 | 3:10 |
+| 6 | Methods | Debiased: good units now look like bad units | 0:30 | 3:40 |
+| 7 | Methods | DeadFree adds a free that never runs | 0:45 | 4:25 |
+| 8 | Methods | We test on unseen flow variants | 0:20 | 4:45 |
+| 9 | Methods | L1–L3: ask for the verdict, with more or less help | 0:30 | 5:15 |
+| 10 | Methods | L4 and L4-D: the model supplies facts, Datalog decides | 0:25 | 5:40 |
+| 11 | Methods | L4: the LLM writes facts, a points-to program decides | 0:30 | 6:10 |
+| 12 | Methods | Which facts? L4 builds them bottom-up, L4-D top-down | 0:30 | 6:40 |
+| 13 | Methods | Three rules turn the answers into a verdict | 0:25 | 7:05 |
+| 14 | Methods | L4-D on one unit: sites → yes/no questions → facts → verdict | 0:35 | 7:40 |
+| 15 | Methods | The design follows the course's program-analysis ideas | 0:45 | 8:25 |
+| 16 | Methods | Asking only what the rules read halves the questions | 0:35 | 9:00 |
+| 17 | Methods | Fine-tuning: one recipe, different labels per strategy | 0:40 | 9:40 |
+| 18 | Results | DeadFree removes the label shortcuts; one cue is left in G2B goods | 0:35 | 10:15 |
+| 19 | Results | Models: 2 cloud, 3 local baselines, ours | 0:20 | 10:35 |
+| 20 | Results | Facts lift every local decision model; the 4B generator writes them poorly | 0:40 | 11:15 |
+| 21 | Results | **Same Qwen3.5-4B: unit-label FT < untuned generator < fact-label FT** （关键页） | 0:55 | 12:10 |
+| 22 | Results | Clang SA dominates every local LM; FT L4-D is the most accurate of them （Pareto 图） | 0:40 | 12:50 |
+| 23 | Results | Cost: rented GPU ≈ DeepSeek L1; owned GPU pays only electricity | 0:40 | 13:30 |
+| 24 | Results | Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 % | 0:40 | 14:10 |
 | 25 | Results | Where is the remaining gap? Fixing exec_all alone gives 0.957 | 0:40 | 14:50 |
 | 26 | Results | Live: one dead free fools grep and the unit-label LoRA, not L4-D | 1:30 | 16:20 |
 | 27 | Discussion | Privacy: a local model sends no code; a cloud model sends every unit | 0:30 | 16:50 |
@@ -76,11 +76,11 @@
 **被问到时：**
 - 在 Juliet 里，good 函数都是 `static void` 辅助函数；标签就写在模板里。Infer .770 和 CodeQL .785 是另外两根蓝色柱子。模板和数据集捷径以前就有人报告过（Germano et al.；Risse & Böhme）。
 
-## 4. Question: near-cloud quality on a local device?（问题：本地设备能达到接近云端的质量吗？） (0:30)
-**讲：** "我们的问题是：哪种策略对本地模型帮助最大？微调有没有用？能接近到什么程度、速度多快？测试标准在主实验之前就定好了：near-cloud 指最多比用直接 prompt 的 DeepSeek 低 0.02——这个直接 prompt 后面我们叫它 L1。差距从未微调的 Qwen，.533，到 DeepSeek，.863，两者都用直接 prompt。"
+## 4. Question: near-cloud quality on a local device?（问题：本地设备能达到接近云端的质量吗？） (0:20)
+**讲：** "我们的问题是：哪种策略对本地模型帮助最大？微调有没有用？离云端能有多近、速度多快？任务是：给一个 Juliet unit，判断泄漏还是不泄漏，在 DeadFree 上评测。"
 
 **被问到时：**
-- 这个测试在 2026-11-23 预注册，早于 L4-D 的运行；按点估计判断。参照 = DeepSeek L1。
+- near-cloud 测试的具体标准和"差距"的定义放在第 24 张幻灯片，用到的时候再讲。
 - 两个框：云端 = 准确，但有网络往返、代码会离开本机；本地 = 快且私密，但弱。框里故意没写成本：第 23 张幻灯片显示，按租用价格，本地每个 unit 并不更便宜。
 
 ## 5. Original Juliet CWE-401: synthetic, templated, gameable（原版 Juliet CWE-401：合成的、模板化的、可投机的） (0:30)
@@ -360,10 +360,11 @@ L4 由 LLM（DeepSeek，或把 Qwen 当生成器用）直接写出 facts，每�
 - 电费：350 W × 中国工商业电价 = 每 1,000 个 unit $0.006（下界：不含硬件、主机和空闲时间）。
 - 一次性成本：训练 2.3 GPU-h ≈ 租用 $1.16 + 动态标注 0.14 CPU-h。按租用价格，相对 Jev L4-D 的回本点 ≈11k 个 unit，相对 DeepSeek L4 ≈31k；相对 DeepSeek L1 或 Jev L3 永远回不了本。细节：backup "cost details"。
 
-## 24. Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 %（还不是 near-cloud：未微调 Qwen 缩小 2/3 差距，FT L4-D 89 %） (0:30)
-**讲：** "回到第 4 张幻灯片的测试。未微调的 Qwen 靠 Clang SA 提示或者事实问题，已经缩小了大约三分之二的差距。FT L4-D 缩小了 89 %，但它比 DeepSeek L1 低 .037，所以还不是 near-cloud。它快 1.9 倍。而 Clang SA 不是语言模型，却通过了测试。"
+## 24. Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 %（还不是 near-cloud：未微调 Qwen 缩小 2/3 差距，FT L4-D 89 %） (0:40)
+**讲：** "测试标准在主实验之前就定好了：near-cloud 指最多比 DeepSeek L1 低 0.02。差距从未微调的 Qwen L1，.533，到 DeepSeek L1，.863。未微调的 Qwen 靠 Clang SA 提示或者事实问题，已经缩小了大约三分之二的差距。FT L4-D 缩小了 89 %，但它比 DeepSeek L1 低 .037，所以还不是 near-cloud。它快 1.9 倍。而 Clang SA 不是语言模型，却通过了测试。"
 
 **被问到时：**
+- 这个测试在 2026-11-23 预注册，早于 L4-D 的运行；按点估计判断。参照 = DeepSeek L1。
 - Gen. L3（未微调）−.103 [−.131, −.072]，69 %；read-out L4-D −.111 [−.127, −.095]，66 %；FT L4-D −.037 [−.055, −.017]，89 %；对 DeepSeek L4 是 −.074 [−.092, −.055]，80 %。Clang SA −.008 [−.066, +.043]，97 %：一个静态分析器，不是 LM，通过了（它的 CI 很宽；测试按点估计判断）。没有本地 LM 通过。
 - 延迟：FT L4-D 472 ms，DeepSeek L1 895 ms。Debiased backup 里的 ≈7× 是 Debiased 上单 prompt 的 FT L1，这里不适用。
 - 同样的事实、云端 decision model：Jev L4-D .907，比 FT L4-D 高 +.081 [+.047, +.111]；Jev L3 .949 仍然是 decision track 的上限。瓶颈不在事实接口，而在我们 4B 模型给出的事实答案（下一张幻灯片）。
