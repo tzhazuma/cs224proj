@@ -63,6 +63,7 @@ oblique face. matplotlib registers the same Fira Sans files directly.
 | `fontconfig/fonts.conf` | local fontconfig (see Fonts) |
 | `tools/contact_sheet.py` | page-preview tiler |
 | `notes.md` | speaker script (17:50, must stay ≤ 18:00) and Q&A prep |
+| `notes_zh.md` | Chinese version of `notes.md` (讲： = SAY, 被问到时： = IF ASKED; same sections, slide numbers and numbers; `tools/count_say.py --zh` in `make check` warns above 4.2 CJK chars/s per slide, a number counting 3 chars, and for any numeric token that differs from `notes.md`) |
 | `.gitignore` | ignores `build/` |
 
 The deck has 57 pages: title, 4 section dividers, 23 numbered frames, the standout and 28 backup pages (incl. the generated result-file list). See `REPORT_v4.md` for the frame list.

@@ -22,11 +22,12 @@ pngs: pdf
 	pdftoppm -r 50 -png main.pdf build/pages/p
 
 # errors, overfull boxes and missing references in the last build log; global citation numbering (footer once, on first page);
-# SAY words per slide in notes.md (warning only)
+# SAY words per slide in notes.md and characters per slide in notes_zh.md (warning only)
 check:
 	@grep -nE "^!|Overfull|Undefined control|undefined references|Could not find" build/main.log || echo "clean: no errors, overfull boxes or missing fonts"
 	@$(PYTHON) tools/check_citations.py
 	@-$(PYTHON) tools/count_say.py  # spoken-word budget of notes.md: warnings only, never fails
+	@-$(PYTHON) tools/count_say.py --zh  # same for notes_zh.md (CJK chars/s) + numbers identical to notes.md: warnings only
 
 clean:
 	latexmk -C -outdir=build main.tex
