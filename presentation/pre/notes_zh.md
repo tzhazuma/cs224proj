@@ -124,6 +124,57 @@
 - 示例问题：exec_all(s) 把第 s 行藏在 `__TARGET__();` 后面，问它是否在每次运行时都会执行。
 - 引擎：Soufflé。相关的 LLM + 程序分析工作：NESA、LLMDFA（见脚注）。
 
+<!-- zh-only -->
+**补充说明（自己理解和答问用，不必念）：L4-D 的 5 个 facts 是什么意思、为什么选这 5 个**
+
+先说"位置"（site）。parser 用 tree-sitter 做纯词法扫描，不用模型，在代码里找出下面几类位置：
+- **a（分配位置）**：malloc / calloc / strdup / wcsdup / new / new[] 等调用。ALLOCA/alloca 在词法上也算进来，是不是堆内存交给 heap 问题判断。
+- **r（realloc 位置）**：realloc 调用。
+- **f（释放位置）**：free / delete / delete[]。realloc 也会释放旧块，所以 r 也可以充当 f。
+- **s（任意语句）**：泛指一条语句，a、r、f 都是语句。
+
+每个 fact 是模型对一个 yes/no 问题的回答：P(Yes) ≥ τ 就记为真。
+
+| fact | 含义 | 问模型的问题（模板大意） | 训练标签从哪来 |
+|---|---|---|---|
+| heap(a) | 位置 a 分配的是程序必须释放的堆内存 | "第 X 行这个调用是否分配了必须释放的堆内存？ALLOCA/alloca 这样的栈内存、静态缓冲区、字符串字面量都不算。" | 分配/释放追踪（用 -Wl,--wrap 包装 malloc/free，重载 operator new/delete） |
+| exec_any(s) | 语句 s **至少在一次**运行中会执行。这是 may：存在一条路径 | 把第 X 行换成 `__TARGET__();`，问"这一行能否在至少一次运行中执行？" | gcov 覆盖率，每个程序跑多次 |
+| exec_all(s) | 语句 s **在每一次**运行中都会执行。这是 must：所有路径都执行 | 同样遮住，问"这一行是否在每一次运行中都执行？" | gcov 覆盖率 |
+| rel(f, a) | 释放位置 f 释放的正是位置 a 分配的那块内存，中间可能经过函数传参或指针拷贝 | "第 Y 行的释放是否释放了第 X 行得到的那块内存？这块内存可能被传给了别的函数，或拷贝到了别的变量。" | 分配/释放追踪，按内存地址配对 |
+| realloc_safe(r) | 如果 realloc 失败、返回 NULL，原来那块内存之后仍会被释放 | "如果第 X 行的 realloc 失败返回 NULL，原来的块之后还会被释放吗？" | realloc 失败注入：强制 realloc 返回 NULL，再看有没有泄漏 |
+
+**三条规则怎么用这些 facts：**
+- 释放：有一个释放 f 确实释放 a（rel），而且 f 每次都执行（exec_all），a 才算被释放（freed）。
+- 泄漏：a 是堆内存（heap），它的分配可能执行（exec_any），却没有被"必然释放"，那就是泄漏。
+- realloc：realloc 可能执行，但失败后旧块不再被释放（不满足 realloc_safe），也算泄漏。
+
+**为什么 exec 问题要把语句遮住：** 遮住以后，模型只能根据控制流（条件、调用关系）判断这一行会不会执行，没法看到"这是一个 free"就去猜。这正是为了避开"有 free 就不泄漏"这条捷径。
+
+**为什么选这 5 个：**
+1. **直接从泄漏定义拆出来（自顶向下）。** 所有方法用的是同一份泄漏定义（`juliet_full/llm/prompts/task.txt`），我们逐句拆开：
+   - "heap memory" → heap
+   - "on some paths"（在某些路径上分配了）→ exec_any
+   - "released" → rel
+   - "on every path"（在每条路径上都释放）→ exec_all
+   - "a reallocation fails" → realloc_safe
+
+   定义里的每个关键词都对应一个 fact，没有多余的。
+2. **每个都不可少（定性分析，没有做逐项删除的实验）：**
+   - 没有 heap：C 语言的 G2B good 用 ALLOCA 在栈上分配、本来就不 free，会被误报成泄漏。
+   - 没有 exec_any：在永远不执行的分支里的分配也会被报成泄漏。
+   - 没有 exec_all、只问"有没有释放"：DeadFree 加的 dead free，以及只在随机分支里执行的 free（flow variant 12），都会被当成已释放，造成漏报。这正是 DeadFree 要考的地方。
+   - 没有 rel：如果 free 的是别的变量，或者内存经过函数传参、指针拷贝之后才释放（flow variant 31–45 的数据流，51–68 的跨函数），就没法确认释放的是不是这块内存。
+   - 没有 realloc_safe：malloc_realloc 那类（realloc 失败时旧块泄漏，共 108 组）会全部漏掉。
+3. **够用。** 把 5 种 facts 都换成真实值（也就是动态分析得到的标签），这 3 条规则在 dev 上 macro-F1 是 1.000，在 eval 上是 .991。剩下的错误全是误报，没有漏报：在 flow variant 12 里，两个互补的随机分支各有一个 free，单看每一个 free，exec_all 都是"否"，但合起来其实每次都会释放。所以 facts 是选对了的，L4-D 的错误来自模型答错了 facts，而不是 facts 选得不够。
+4. **适合 yes/no 模型。** decision model 只能输出 P(Yes)/P(No)，写不出变量名和行号。所以由 parser 负责"问哪里"，模型只回答"是不是"，每个问题都是局部的语义问题。
+5. **对应课程概念：**
+   - 分配位置抽象（allocation-site abstraction，L10）：同一行分配出来的所有对象当作一个抽象对象 a。
+   - may/must 分析（L3–4）：exec_any 是 may，exec_all 是 must。只有"必然释放"才算释放，这是保守的做法。
+   - Datalog（L17）：facts 是 EDB，freed 和 leak 是推导出的 IDB，规则里的"没有被释放"是分层否定。
+   - rel 相当于把整套 points-to 分析（L11–12）压缩成一个问题，交给模型回答。
+6. **标签能自动得到。** 覆盖率、分配/释放追踪、realloc 失败注入都是动态分析，可以大规模、自动地生成训练数据，不需要人工标注，也不需要大模型来标。
+<!-- /zh-only -->
+
 ## 11. L4: the LLM writes facts, a points-to program decides（L4：LLM 写事实，points-to 程序做判断） (0:30)
 **讲：** "在 L4 里，LLM 为整个 unit 写出十类小事实：分配、free、指针拷贝、调用和死代码行。然后 Soufflé 在这些事实上跑 points-to 分析并给出判断。弱点是：一个变量名写错、漏掉一次指针拷贝或者漏掉一行死代码，判断就会翻转。DeepSeek 能做好，.900；Qwen 做不好，.706。"
 
@@ -131,6 +182,47 @@
 - 十种形式：alloc、realloc、free、assign、pass、retval、ret、call、global、dead，每个都带函数和行号（backup "L4 fact forms and how the rule set was fixed"）。规则：从 main 出发、跳过死代码行的调用图（L9），Andersen 风格的 points-to（L11）；leak 是从未被一个活的 free 释放的块，或者是丢失旧块的 realloc。
 - Qwen3.5-4B：只有 67 % 的输出是合法事实，而且只有 57.7 % 的事实指向真正包含它的那一行。这就是 L4-D 改问 yes/no 问题的原因。
 - 规则集只在 dev 上修订过：事实必须引用自己的行号（这去掉了一个凭空捏造的 free），realloc 也单独成为一类事实；之后在 eval 之前用 hash 冻结（backup）。
+
+<!-- zh-only -->
+**补充说明（自己理解和答问用，不必念）：L4 的 10 种 facts 是什么意思、为什么这样选**
+
+L4 由 LLM（DeepSeek，或把 Qwen 当生成器用）直接写出 facts，每行一条。每条都带所在函数 Func 和行号 Line：
+
+| fact | 含义 |
+|---|---|
+| alloc(Obj, Var, Func, Line) | 在函数 Func 的这一行，Var = malloc / calloc / strdup / wcsdup / new / new[]。Obj 是给这块内存起的新编号 a1、a2…，一个分配位置一个编号，也就是 allocation-site abstraction |
+| realloc(Obj, Dst, Src, Func, Line) | Dst = realloc(Src, …)。Obj 是 realloc 返回的新块的编号 |
+| free(Var, Func, Line) | free(Var)、delete Var 或 delete[] Var |
+| assign(Dst, Src, Func, Line) | 指针拷贝 Dst = Src |
+| pass(Callee, Param, Arg, Func, Line) | Func 调用 Callee 时，把指针 Arg（或它的地址、引用）传给形参 Param |
+| retval(Dst, Callee, Func, Line) | Func 把 Callee 返回的指针存进 Dst |
+| ret(Func, Var, Line) | Func 返回指针 Var |
+| call(Caller, Callee, Line) | Caller 调用 Callee，包括方法、构造函数，以及局部对象或被 delete 对象的析构函数 Class::~Class |
+| global(Var) | Var 是全局变量或文件级 static 变量 |
+| dead(Line) | 这一行在一个永远不会执行的分支里。只标那些含有上面某个 fact 的行 |
+
+**规则（`leak.dl`，在 Soufflé 里跑）怎么用它们：**
+1. **reach**：从 main 出发，沿 call / pass / retval 找出会被执行的函数，跳过 dead 行上的调用。这一步就是调用图（L9）。
+2. **pts**：Andersen 风格、流不敏感的包含式 points-to 分析（L11）：
+   - alloc / realloc 产生对象；
+   - assign 把指向关系拷过去；
+   - pass 让形参和实参互为别名，用来处理 out 参数和引用；
+   - retval 加 ret 把返回值传回调用者，对应 L12 "带方法调用的指针分析"；
+   - global 和 Class::member 共用一个全局作用域，所以不同函数里同名的全局变量是同一个节点。
+3. **freed(o)**：某个会执行、不在 dead 行上的 free(v)，而 v 可能指向 o。成功的 realloc 也会释放旧块。
+4. **leak(o)**：有两种情况。
+   - o 被分配了，却从来没被释放（never_freed）。
+   - 写成 p = realloc(p, …)：realloc 一旦失败，NULL 会覆盖唯一指向旧块的指针（realloc_fail）。
+
+**为什么这样选（自底向上）：**
+1. **它们正好是指针分析需要的输入。** 课上 Andersen 分析要的是 new、copy、参数、返回值（L11–12），再加上调用图（call，L9）、释放（free）、作用域（global）和路径可行性（dead）。规则就是教科书式的 points-to 加可达性，没有专门为 Juliet 写的规则。LLM 会写名字和行号，所以可以让它直接写这些底层事实。
+2. **每条都带行号，用来做 grounding check。** fact 引用的那一行必须真的有这条语句，否则丢掉。这一招去掉了模型凭空编出来的 free。
+3. **realloc 单独成为一类。** 早期版本让 LLM 自己判断"realloc 失败会不会泄漏"，结果 DeepSeek 对泄漏版和修复版写出了完全相同的 facts。改成只报告 realloc 语句、由规则来判断之后才对。
+4. **dead(Line) 是 L4 处理 DeadFree 唯一需要的路径信息。** dead free 所在的行被标成 dead，那个 free 就被忽略，泄漏保留下来。
+5. **规则集只在 dev 上修订过，eval 之前用 hash 冻结。**
+
+**代价：** facts 多，而且名字必须写对。写错一个变量名、漏掉一次 assign 或 pass、漏标一个 dead 行，points-to 链就断了，判断随之翻转。DeepSeek 写得好（DeadFree .900）；Qwen3.5-4B 只有 67 % 的输出是合法 facts（DeadFree .706）。这就是 L4-D 改成"parser 定位置、模型只答 yes/no"的原因。第 12 页把两者并排对比：L4 是很多小事实加聪明的规则，L4-D 是少量语义事实加简单规则。
+<!-- /zh-only -->
 
 ## 12. Which facts? L4 builds them bottom-up, L4-D top-down（要哪些事实？L4 自底向上，L4-D 自顶向下） (0:30)
 **讲：** "要哪些事实？L4 是自底向上：它要的是指针分析需要的输入。L4-D 是自顶向下：我们把 leak 的定义本身拆成几部分。堆内存对应 heap，在某条路径上被分配对应 exec_any，被释放对应 rel，在每条路径上都释放对应 exec_all。一句话：L4 是很多小事实加聪明的规则；L4-D 是少量语义事实加简单规则。"

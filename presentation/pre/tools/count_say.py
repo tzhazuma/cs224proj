@@ -93,8 +93,18 @@ def zh_say_chars(block: list[str]) -> tuple[int, int, int]:
 def number_parts(lines: list[str]) -> dict[str, list[str]]:
     """Numeric tokens per part: front matter, each `## ` section, each bold Q&A item."""
     parts, key, qa = {"front matter": []}, "front matter", 0
-    in_qa = False
+    in_qa, zh_only = False, False
     for line in lines:
+        # notes_zh.md may hold Chinese-only background blocks (not spoken, no English counterpart):
+        # lines between <!-- zh-only --> and <!-- /zh-only --> are left out of the number comparison.
+        if line.strip() == "<!-- zh-only -->":
+            zh_only = True
+            continue
+        if line.strip() == "<!-- /zh-only -->":
+            zh_only = False
+            continue
+        if zh_only:
+            continue
         m = HEADING.match(line)
         if m:
             key, in_qa = f"slide {m.group(1)}", False
