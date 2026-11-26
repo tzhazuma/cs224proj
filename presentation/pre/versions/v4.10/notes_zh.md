@@ -1,0 +1,339 @@
+# 演讲备注（v4.10，中文版）："Near-Cloud Quality on a Local Device?"
+
+演讲前：用秒表把所有『讲：』段落完整念一遍；如果超过 18:30，就用下面的删减清单。
+
+副标题：Program-Analysis-Guided Decision Models for C/C++ Memory-Leak Detection（用程序分析引导的 decision model 做 C/C++ 内存泄漏检测）。
+演讲：幻灯片加现场 demo 共 17:55（必须 ≤ 18:00），之后是 Q&A（课程时段 15–20 分钟）。结构：Introduction → Methods → Results（以现场 demo 结尾）→ Discussion。章节分隔页不占时间。
+
+**怎么用这份备注（v4.10，评审第 1–2 轮）。** 这是 `notes.md` 的中文版，结构、页号和数字都和英文版一致；英文版保持不变。每张幻灯片分两部分。**讲：** 是要说出口的话：英文版按时间预算每秒最多约 2 个词（整场 ≈ 120 wpm）；中文版每秒最多约四点二个汉字，每个数字按三个字算。**被问到时：** 是其他所有内容（CI、来源、附带结果）；除非有人问，否则不要念。`make check` 运行 `tools/count_say.py`，按页打印英文 SAY 的词数、总数和 wpm，分原始和"有效"两种（每个读出来的数字算 3 个词），某页超预算或有效总数超过 2,250 词时给出警告；`tools/count_say.py --zh` 对本文件做同样的统计（汉字数，每个数字另加三个字），同样只警告、不报错。
+
+幻灯片上的所有数字都来自 `figures/numbers.tex`，由 `make figures` 从结果文件生成（DeadFree 质量：`juliet_full/analysis/deadfree/deadfree_quality.json`；DeadFree 延迟：`juliet_full/analysis/deadfree/latency_deadfree.csv`，primary 行）。**数字以幻灯片为准，不要照这份备注念**；下面的数值是 2026-11-25 的构建结果。来源在第一次出现时用上标编号，整套幻灯片统一编号；最后一张 backup 幻灯片 "References" 列出全部来源；课程讲义、DeepSeek 和 Jev 直接点名，不加引用。从数据集那几张幻灯片开始，所有模型比较都在 **DeadFree** 上（eval 集，2,656 个 unit，39 个 flow variant，从未用于 prompt、τ 或 checkpoint）。
+
+主线一句话：**程序分析的引导做了大部分工作——未微调的 Qwen3.5-4B 在 DeadFree 上已经缩小了本地与云端差距的大约三分之二，靠的是 Clang SA 提示（gen. L3，69 %）或事实问题加 Datalog（read-out L4-D，66 %）；对 yes/no 模型来说，正是事实让它起作用（read-out L1 .351 → L4-D .752）。在这些事实上微调是唯一胜过所有未微调形式的做法（.826，比 gen. L3 高 +.067，缩小 89 % 的差距，比 DeepSeek L1 快 1.9×）；在 unit 标签上微调没有帮助——而且按我们自己预注册的测试，它还不是 near-cloud。Clang SA 支配（dominates：又快又准）所有本地 LM。**
+
+措辞规则："near-cloud" 只指预注册的是/否测试（DeadFree 上 macro-F1 ≥ DeepSeek L1 − 0.02，在第 4 张幻灯片定义；这个指标的含义在 Introduction 第二张的『讲：』里解释）。正面结论永远要量化："缩小了本地–云端差距的 X"（差距 = 未微调 Qwen L1 → DeepSeek L1），再加上相对 DeepSeek L1 的加速。不要把 "close" 当形容词用（不要说『很接近云端』）。说 "unit-label LoRA" / "FT L1"，不要说 "old LoRA"。
+
+| # | 部分 | 幻灯片（断言式标题，与幻灯片上的英文一致） | 时间 | 累计 |
+|---|---------|-------------------------|------|---------|
+| 0 | — | Title | 0:15 | 0:15 |
+| 1 | Intro | Leak checks must fit a developer's time budget | 0:45 | 1:00 |
+| 2 | Intro | On DeadFree, cloud models are far ahead of local ones | 0:45 | 1:45 |
+| 3 | Intro | Original Juliet can be gamed: a one-line rule beats Clang SA | 0:35 | 2:20 |
+| 4 | Intro | Question: near-cloud quality on a local device? | 0:30 | 2:50 |
+| 5 | Methods | Original Juliet CWE-401: synthetic, templated, gameable | 0:30 | 3:20 |
+| 6 | Methods | Debiased: good units now look like bad units | 0:30 | 3:50 |
+| 7 | Methods | DeadFree adds a free that never runs | 0:45 | 4:35 |
+| 8 | Methods | We test on unseen flow variants | 0:20 | 4:55 |
+| 9 | Methods | L1–L3: ask for the verdict, with more or less help | 0:30 | 5:25 |
+| 10 | Methods | L4 and L4-D: the model supplies facts, Datalog decides | 0:25 | 5:50 |
+| 11 | Methods | L4: the LLM writes facts, a points-to program decides | 0:30 | 6:20 |
+| 12 | Methods | Which facts? L4 builds them bottom-up, L4-D top-down | 0:30 | 6:50 |
+| 13 | Methods | Three rules turn the answers into a verdict | 0:25 | 7:15 |
+| 14 | Methods | L4-D on one unit: sites → yes/no questions → facts → verdict | 0:35 | 7:50 |
+| 15 | Methods | The design follows the course's program-analysis ideas | 0:45 | 8:35 |
+| 16 | Methods | Asking only what the rules read halves the questions | 0:35 | 9:10 |
+| 17 | Methods | Fine-tuning: one recipe, different labels per strategy | 0:40 | 9:50 |
+| 18 | Results | DeadFree removes the label shortcuts; one cue is left in G2B goods | 0:35 | 10:25 |
+| 19 | Results | Models: 2 cloud, 3 local baselines, ours | 0:20 | 10:45 |
+| 20 | Results | Facts lift every local decision model; the 4B generator writes them poorly | 0:40 | 11:25 |
+| 21 | Results | **Same Qwen3.5-4B: unit-label FT < untuned generator < fact-label FT** （关键页） | 0:55 | 12:20 |
+| 22 | Results | Clang SA dominates every local LM; FT L4-D is the most accurate of them （Pareto 图） | 0:40 | 13:00 |
+| 23 | Results | Cost: rented GPU ≈ DeepSeek L1; owned GPU pays only electricity | 0:40 | 13:40 |
+| 24 | Results | Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 % | 0:30 | 14:10 |
+| 25 | Results | Where is the remaining gap? Fixing exec_all alone gives 0.957 | 0:40 | 14:50 |
+| 26 | Results | Live: one dead free fools grep and the unit-label LoRA, not L4-D | 1:30 | 16:20 |
+| 27 | Discussion | Privacy: a local model sends no code; a cloud model sends every unit | 0:30 | 16:50 |
+| 28 | Discussion | Take-aways: program-analysis guidance does most of the work | 0:30 | 17:20 |
+| 29 | Discussion | Limitations | 0:20 | 17:40 |
+| 30 | Discussion | Team and division of labor | 0:05 | 17:45 |
+| 31 | Discussion | Near-cloud quality on a local device? （+ 提问） | 0:10 | 17:55 |
+
+时间不够时：第 8 和第 19 张各压缩成一句话；第 11 张（L4 facts）只讲弱点那一句；第 12 张（which facts）只讲橙色底线那一句；第 15 张只讲前两行；第 25 张（where is the gap）只念标题。第 23 张（cost）可以压缩成『成本不是本地的优势』；第 27 张（privacy）只讲橙色那一句。永远不要删第 14、20、21、22、24 张和 demo（26）。如果 demo 失败，就放 backup 幻灯片 "demo, all detectors on the stage unit"。
+
+## 0. Title（标题） (0:15)
+**讲：** "我们想回答一个问题：在一张消费级显卡上跑的模型，能不能在 C/C++ 内存泄漏检测上达到云端的质量？云端指 DeepSeek 和 Jev，本地指一张 RTX 3090。"
+
+**被问到时：**
+- DeepSeek V4.1 Flash 是生成式 LLM API；Jev（TypeSafe）是 decision-model API（只输出是/否概率的判别式模型）。本地 = 一切不在云端的环境；这里是一张 24 GB 的 RTX 3090（只用 CPU 的工具跑在 dell 的 CPU 上）。
+
+## 1. Leak checks must fit a developer's time budget（泄漏检查必须放进开发者的时间预算） (0:45)
+**讲：** "泄漏检查必须放进开发者的时间预算：在编辑器里要低于十分之一秒，pre-commit 要低于一秒，CI 里要低于十秒。柱子是每个 unit 的中位延迟，一次只发一个请求。云端模型大约要 900 毫秒，主要花在网络往返上。本地模型省掉了这一步：Intern 只要 135 毫秒，我们微调过的 4B 模型 472 毫秒。所有本地模型都在 pre-commit 预算内，云端只是勉强够。所以，本地快。"
+
+**被问到时：**
+- 柱子：DeadFree 每个 unit 在 concurrency 1（一次一个请求）下的中位延迟，同一个客户端：DeepSeek L1 895 ms，Jev L1 912 ms，Qwen L1 347 ms，Intern L1 135 ms，ours（FT L4-D，opt.）472 ms。没有任何基于模型的方法能满足 IDE 预算。
+- "Ours" 就是第 10–17 张幻灯片介绍的微调 L4-D 模型；策略名称到 Methods 部分才定义。
+
+## 2. On DeadFree, cloud models are far ahead of local ones（在 DeadFree 上，云端模型远远领先本地模型） (0:45)
+**讲：** "但本地模型质量差。这是我们的难测试集 DeadFree，两分钟后我会解释。每个点是一种 prompting 策略，横轴是 macro-F1，也就是 leak 和 no leak 两个类别 F1 的平均值。云端模型在 .86 到 .95 之间。最好的未微调本地模型 Qwen3.5-4B 最多到 .76，Intern-Decision .66，而 VulnLLM-R，一个已发表的七十亿参数漏洞模型，只有 .47。永远回答 leak 也能得 .33。所以本地快，但明显差很多。"
+
+**被问到时：**
+- 云端：DeepSeek .863–.900，Jev .942–.949。本地未微调：Qwen3.5-4B .533–.760（L1–L4），Intern-Decision-4B .500–.664（L1–L3），VulnLLM-R-7B .471（用它作者的 prompt）。
+- Macro-F1 = "leak" 和 "no leak" 两个 F1 的平均；它没有正类之分，两个类别同等重要。
+
+## 3. Original Juliet can be gamed: a one-line rule beats Clang SA（原版 Juliet 可以被投机：一行规则就赢过 Clang SA） (0:35)
+**讲：** "为什么要新测试集？在原版 Juliet 的泄漏 unit 上，两条一行规则就赢了。规则『没有 free 就是 leak』得 .935，规则『有 static void 就是 good』得满分 1.0。Clang SA，一个真正的路径敏感分析器，只得 .822。模板把标签泄露了，所以学习型模型可以只学模板，而不学泄漏本身。"
+
+**被问到时：**
+- 在 Juliet 里，good 函数都是 `static void` 辅助函数；标签就写在模板里。Infer .770 和 CodeQL .785 是另外两根蓝色柱子。模板和数据集捷径以前就有人报告过（Germano et al.；Risse & Böhme）。
+
+## 4. Question: near-cloud quality on a local device?（问题：本地设备能达到接近云端的质量吗？） (0:30)
+**讲：** "我们的问题是：哪种策略对本地模型帮助最大？微调有没有用？能接近到什么程度、速度多快？测试标准在主实验之前就定好了：near-cloud 指最多比用直接 prompt 的 DeepSeek 低 0.02——这个直接 prompt 后面我们叫它 L1。差距从未微调的 Qwen，.533，到 DeepSeek，.863，两者都用直接 prompt。"
+
+**被问到时：**
+- 这个测试在 2026-11-23 预注册，早于 L4-D 的运行；按点估计判断。参照 = DeepSeek L1。
+- 两个框：云端 = 准确，但有网络往返、代码会离开本机；本地 = 快且私密，但弱。框里故意没写成本：第 23 张幻灯片显示，按租用价格，本地每个 unit 并不更便宜。
+
+## 5. Original Juliet CWE-401: synthetic, templated, gameable（原版 Juliet CWE-401：合成的、模板化的、可投机的） (0:30)
+**讲：** "Juliet 1.3 有 1,658 个泄漏用例，每个用例给出一个 bad unit 和一个 good unit。bad unit 会泄漏。good unit 是 static 辅助函数，要么用栈内存，要么把堆块 free 掉。这正好是第 3 张幻灯片里的两个线索。Debiased 去掉结构线索，DeadFree 去掉 free 线索。"
+
+**被问到时：**
+- NIST SARD Juliet C/C++ 1.3：42 个 family（分配调用 × 数据类型）× 48 个 flow variant，共 3,316 个 unit。
+- goodG2B 用栈（ALLOCA，没有堆）；goodB2G 会 free。线索的数值在第 3 张幻灯片上，不要重复。
+
+## 6. Debiased: good units now look like bad units（Debiased：good unit 现在看起来和 bad unit 一样） (0:30)
+**讲：** "Debiased 把每个 unit 放进一个入口函数，去掉包装函数和 static 关键字。现在 good unit 要么是 good-to-bad，完全没有堆；要么是 bad-to-good，有 malloc 也有 free。bad unit 不变。所以形状和长度不再泄露标签，static-void 规则也失效了。"
+
+**被问到时：**
+- 在每个 flow 类别里，G2B 和 B2G 两种 good 大约各占一半，50/50（backup "task and data"）。
+
+## 7. DeadFree adds a free that never runs（DeadFree 加入一个永远不执行的 free） (0:45)
+**讲：** "DeadFree 加入一个永远不会执行的 free：它放在一个恒为假的常量条件下面，bad 和 good unit 都加。幻灯片上展示的是 bad 版本；good unit 也会加 dead free，所以两种标签里 free 的数量一样多。good unit 真正的 free 移到一个恒为真的条件下面。标签不变。只有路径可行性能决定结果：这个 free 到底会不会执行？Placebo 是我们的对照组：同样的条件，但里面是一个 print 而不是 free，所以只改变了分支。"
+
+**被问到时：**
+- 幻灯片上是一对示意代码。每个真正的 free 都在恒为真的条件下面；每个缺陷位置变成一个 dead free；有些组会在两个 unit 里各多加一个 dead free；每一对 bad/good 里 free 的数量都相等，所以『有没有 free』不提供任何信息。
+- 如果一个模型在 DeadFree 上掉分而在 Placebo 上不掉，那骗过它的是 dead free，而不是多出来的分支（backup "Placebo"）。
+- 每个数据集的全部 3,316 个 unit 都能用 gcc 和 clang 编译；标签通过实际运行重新核对过（backup）。
+
+## 8. We test on unseen flow variants（我们在没见过的 flow variant 上测试） (0:20)
+**讲：** "我们按 flow variant 划分，而不是按 unit：九个 dev variant 用来固定 prompt、阈值和 checkpoint，三十九个没见过的 eval variant 分成三折。微调模型在两折上训练，预测留出的第三折。"
+
+**被问到时：**
+- Macro-F1 = "leak" 和 "no leak" 两个 F1 的平均（永远答 "leak" 得 .33）。95 % CI（置信区间，表示估计值的不确定范围）：在 42 个 family 上做 bootstrap，重抽样 2,000 次；同一个 family 的 unit 几乎是复制品，所以按 unit 重抽样会让区间过窄。
+
+## 9. L1–L3: ask for the verdict, with more or less help（L1–L3：直接要判断，给的帮助多少不同） (0:30)
+**讲：** "L1 直接问，L2 加上示例，L3 再把 Clang SA 的警告作为证据加进去。生成式模型用文字写出答案。decision model 只回答 yes 或 no：如果 yes 的概率高于阈值 τ，就判为 leak。Qwen read-out 就是用这种方式读出的未微调 Qwen，也是我们 LoRA 的起点。"
+
+**被问到时：**
+- 生成式输出例如 `{"label": "vulnerable", "confidence": 0.99}`，再解析。decision model：一次前向传播，在答案位置比较 P(Yes) 和 P(No)。我们的模型在 dev 上选 τ；Jev 和 Intern-Decision 用 0.5。
+- 每个模型用同样的 prompt 文本（VulnLLM-R 用它作者的 prompt）；temperature 0，关闭 thinking；prompt 在 dev 上冻结。
+
+## 10. L4 and L4-D: the model supplies facts, Datalog decides（L4 和 L4-D：模型提供事实，Datalog 做判断） (0:25)
+**讲：** "在 L4 和 L4-D 里，模型提供事实，Datalog 做判断。L4 的 LLM 用文本写出事实。L4-D 里由 parser 找出位置：a 表示分配，f 表示 free，r 表示 realloc，s 表示任意语句；模型针对这些位置回答五类 yes/no 问题。"
+
+**被问到时：**
+- 示例问题：exec_all(s) 把第 s 行藏在 `__TARGET__();` 后面，问它是否在每次运行时都会执行。
+- 引擎：Soufflé。相关的 LLM + 程序分析工作：NESA、LLMDFA（见脚注）。
+
+## 11. L4: the LLM writes facts, a points-to program decides（L4：LLM 写事实，points-to 程序做判断） (0:30)
+**讲：** "在 L4 里，LLM 为整个 unit 写出十类小事实：分配、free、指针拷贝、调用和死代码行。然后 Soufflé 在这些事实上跑 points-to 分析并给出判断。弱点是：一个变量名写错、漏掉一次指针拷贝或者漏掉一行死代码，判断就会翻转。DeepSeek 能做好，.900；Qwen 做不好，.706。"
+
+**被问到时：**
+- 十种形式：alloc、realloc、free、assign、pass、retval、ret、call、global、dead，每个都带函数和行号（backup "L4 fact forms and how the rule set was fixed"）。规则：从 main 出发、跳过死代码行的调用图（L9），Andersen 风格的 points-to（L11）；leak 是从未被一个活的 free 释放的块，或者是丢失旧块的 realloc。
+- Qwen3.5-4B：只有 67 % 的输出是合法事实，而且只有 57.7 % 的事实指向真正包含它的那一行。这就是 L4-D 改问 yes/no 问题的原因。
+- 规则集只在 dev 上修订过：事实必须引用自己的行号（这去掉了一个凭空捏造的 free），realloc 也单独成为一类事实；之后在 eval 之前用 hash 冻结（backup）。
+
+## 12. Which facts? L4 builds them bottom-up, L4-D top-down（要哪些事实？L4 自底向上，L4-D 自顶向下） (0:30)
+**讲：** "要哪些事实？L4 是自底向上：它要的是指针分析需要的输入。L4-D 是自顶向下：我们把 leak 的定义本身拆成几部分。堆内存对应 heap，在某条路径上被分配对应 exec_any，被释放对应 rel，在每条路径上都释放对应 exec_all。一句话：L4 是很多小事实加聪明的规则；L4-D 是少量语义事实加简单规则。"
+
+**被问到时：**
+- 『重新分配失败』对应 realloc_safe。parser 只列出要问哪里（分配位置，L10）。一个 L4-D 事实替代好几个 L4 事实：rel ≈ assign + pass + ret + points-to；exec_* ≈ call + dead + 分支。
+- yes/no 模型写不出变量名和行号，所以只给它少量高层问题。
+- 用真实事实时，规则在 dev 上得 1.000，在 eval 上得 .991，所以这五种事实就够了；我们没有调整它们（backup "how L4-D was designed"、"why these five L4-D facts"）。
+
+## 13. Three rules turn the answers into a verdict（三条规则把回答变成判断） (0:25)
+**讲：** "三条规则把回答变成判断。只有当一个匹配的释放在每条路径上都执行时，这个块才算被释放。leak 就是一个堆块：它的分配可能执行，但并不是在每条路径上都被释放。realloc 规则是同样的思路，针对 realloc 失败的情况。"
+
+**被问到时：**
+- `freed(a) :- rel(f,a), exec_all(f).`  `leak(a) :- heap(a), exec_any(a), !freed(a).`
+  `leak(a) :- realloc(a), exec_any(a), !realloc_safe(a).` dead free 通不过 exec_all，所以 leak 保留下来。
+- 这些规则是我们在任何 L4-D 数据出现之前写好的。它们在 Soufflé 里运行；我们也用 Python 重新实现了一遍，在每个 unit 上都和 Soufflé 给出相同的判断（backup "why these five L4-D facts"）。
+- 模型只回答局部的小问题，而不是整个判断。
+
+## 14. L4-D on one unit: sites → yes/no questions → facts → verdict（L4-D 在一个 unit 上：位置 → 是/否问题 → 事实 → 判断） (0:35)
+**讲：** "这是 demo 用的 unit。第 13 行是 strdup；第 20 行的 free 受 sym 61 大于 4 这个条件保护，但 sym 61 等于 4，所以这个 free 永远不会执行。我们的微调模型回答四个问题：是 heap 吗，是；能执行吗，是；释放这个块吗，是；在每条路径上都执行吗，否。所以推不出 freed，规则报告 leak。这是对的。"
+
+**被问到时：**
+- parser 找到的位置：alloc L13、stmt L15、release L20 → 8 个问题；规则只读其中 4 个（第 16 张幻灯片）。
+- 答案来自我们的微调模型（第 17 张幻灯片），fold 0，τ = 0.818 在 dev 上选定；yes 的答案 p > 0.999，exec_all(L20) 的 p < 0.001。
+- good 双胞胎（条件 `sym_82 == 5`，真的为真）：exec_all(L20) p > 0.999 → freed → no leak。两个都对。
+- 这些数字是从保存的答案重新计算的，并和保存的判断核对过。
+
+## 15. The design follows the course's program-analysis ideas（设计沿用了课程里的程序分析思想） (0:45)
+**讲：** "这个设计沿用了课程里的思想。每个分配位置一组事实，就是指针分析里的 allocation-site abstraction，也就是用分配位置代表它创建的所有对象，第 10 讲。exec_any 是 may 分析，exec_all 是 must 分析：may 是某条路径上成立，must 是所有路径上都成立，就像 reaching definitions 和 available expressions。所以 leak 就是 may 被分配、但不是 must 被释放。事实加上带否定的规则，就是基于 Datalog 的程序分析，第 17 讲。只问查询需要的东西，就是 demand-driven 分析。而且因为事实来自模型，完全没有 soundness 保证。"
+
+**被问到时：**
+- 数据流分析：第 3–4 讲。demand-driven 分析：第 10 讲。真实的分析器大多也只是 "soundy"（第 1 和第 18 讲）。
+
+## 16. Asking only what the rules read halves the questions（只问规则会读的东西，问题数减半） (0:35)
+**讲：** "我们只问规则会读的东西。从 leak 查询出发，沿着规则图往回走；没有任何规则会读的事实就不问，比如 free 上的 exec_any。每个 unit 问题数的中位数从 13 降到 6，在全部四个数据集上判断完全相同。这是 eval 跑完之后才决定的；模型相同、τ 相同，所以它只改变延迟。"
+
+**被问到时：**
+- 保留：分配位置上的 heap；分配/realloc 上的 exec_any；release/realloc 上的 exec_all；(release, allocation) 对上的 rel；realloc 上的 realloc_safe。去掉：其余的（例如普通语句上的 exec_*）。
+- 数据集：Original、Debiased、DeadFree 和 Placebo；判断差异为 0。DeadFree 上的 demo unit strdup_char_01：bad 版本问了 8 个问题里的 4 个，good 版本也是 8 个里的 4 个。
+- 后面幻灯片上的 "L4-D (opt.)" = 剪枝后的版本；它只改变延迟。
+
+## 17. Fine-tuning: one recipe, different labels per strategy（微调：同一套配方，每种策略标签不同） (0:40)
+**讲：** "微调对每种策略都用同一套配方：Qwen3.5-4B 加 LoRA，再加一个分类头，用 yes 和 no 两个 token 的 embedding 初始化。只有标签不同。L1 和 L3 用 unit 标签训练，leak 或 no leak。L4-D 用动态分析得到的事实标签训练：覆盖率、分配 trace 和 realloc 失败注入。Datalog 规则保持冻结。我们按 flow variant 分三折，每折在两张 3090 上大约一小时。"
+
+**被问到时：**
+- LoRA r16 α32，作用在所有语言模型线性层上（32.5 M 参数，0.70 %）；score = logit_Yes − logit_No。
+- L1/L3：balanced CE + bad > good 的排序损失。L4-D：按（问题类型，标签）做 class-balanced CE。
+- dev 用来选 checkpoint 和 τ；每折 ≈68 分钟，两张 RTX 3090（DDP）。L2 不训练。
+
+## 18. DeadFree removes the label shortcuts; one cue is left in G2B goods（DeadFree 去掉了标签捷径；G2B good 里还剩一个线索） (0:35)
+**讲：** "修复有效吗？grep 从 .935 掉到 .333，static-void 规则从 1.0 掉到 .333。还剩一个要老实承认的残留：good-to-bad 的 good 仍然用 ALLOCA 或 new 而不是 malloc，所以词法模型仍然能把它们分开。Clang SA 是参照行，.855。从这里开始，所有模型比较都在 DeadFree 上。"
+
+**被问到时：**
+- 词袋（bag-of-words）logistic regression：1.000 → .979 → .752；G2B good 的 AUROC .986，B2G good 的 AUROC .609。
+
+## 19. Models: 2 cloud, 3 local baselines, ours（模型：2 个云端、3 个本地 baseline、我们的） (0:20)
+**讲：** "两个云端参照，DeepSeek 和 Jev。三个本地 baseline：作为生成器的 Qwen、Intern-Decision 和 VulnLLM-R。还有我们的，Qwen 加 LoRA。Qwen read-out 是同一份未微调的 Qwen 权重，当作 decision model 使用。"
+
+**被问到时：**
+- 静态和动态工具是参照，不是竞争对手。来源在幻灯片脚注里。
+
+## 20. Facts lift every local decision model; the 4B generator writes them poorly（事实提升了所有本地 decision model；4B 生成器写事实写得很差） (0:40)
+**讲：** "左边是写文字的模型，右边是回答 yes 或 no 的模型。橙色表示事实。同一份 Qwen 权重当 yes/no 模型用：read-out 加上事实问题从 .351 升到 .752，我们的达到 .826。Qwen 自己写事实只得 .706，比它带 Clang SA 提示的 L3，.760，还低。"
+
+**被问到时：**
+- 颜色 = 策略（浅蓝 → 深蓝是 L1 → L3，橙色是 L4 / L4-D），斜线 = 云端，绿色粗体 = 我们的，"–†" = 没跑这个策略（read-out 和 FT 没有 L2：FT 已经见过 ≈1,800 个带标签的 unit，而且 L2 的 prompt 长 2.4×）。
+- DeepSeek L4 .900 是它的最好成绩；Qwen gen. L4 .706 < L3 .760。同一份 Qwen 权重：问事实（read-out L4-D .752）胜过写事实（gen. L4 .706）。
+- Jev 在 L1–L3 已经很强（L3 .949）；用同样的事实，Jev L4-D（τ 0.5，事先指定）是 .907：≈ DeepSeek L4（+.007 [−.028, +.039]，n.s.），但低于 Jev L3（−.042 [−.071, −.013]）。Jev 路径问题答得好（exec_all 事实准确率 .975，我们的 LoRA 是 .831）；它 238 个误报的 leak 里，大部分包含一个错误的 realloc_safe 回答（`realloc(NULL)` + exit，属于 gold 约定的情况）。所有数字：backup "two tracks, all numbers"。
+
+## 21. Same Qwen3.5-4B: unit-label FT < untuned generator < fact-label FT（同一个 Qwen3.5-4B：unit 标签微调 < 未微调生成器 < 事实标签微调） (0:55)
+**讲：** "这是关键的一张：同一份 Qwen 权重，LoRA 之前和之后。虚线是同一份权重未微调、当生成器用的成绩；在 L4-D 那组里它是生成式 L4。微调学到什么取决于标签。用 unit 标签训练，它学到的是：有 free 就没有 leak。L1 在 Debiased 上得 .984，在 DeadFree 上只有 .372，L3 是 .639；两者都低于未微调的生成器。用动态分析得到的事实训练，它能迁移：从 .752 到 .826，比最好的未微调形式高 .067。程序分析的引导做了大部分工作；在事实上微调胜过所有未微调形式；在判断上微调反而有害。"
+
+**被问到时：**
+- 只做纵向比较（同一份权重）。Intern-Decision 是另一个模型，不用来解释我们的提升。
+- 配对 Δ FT − read-out：L1 +.021 [−.007, +.054]（n.s.），L3 +.304 [+.280, +.331]，L4-D +.074 [+.053, +.097]。
+- FT L1 在 DeadFree 上的 leak recall 是 .041。未微调生成器：gen. L1 .533，L3 .760；FT L4-D − gen. L3 = +.067 [+.039, +.099]。
+
+## 22. Clang SA dominates every local LM; FT L4-D is the most accurate of them（Clang SA 支配所有本地 LM；FT L4-D 是其中最准的） (0:40)
+**讲：** "横轴是延迟，对数刻度；纵轴是质量。Pareto 前沿从 grep 经过 Cppcheck 和 Clang SA，到 DeepSeek L3 和 Jev。Clang SA 是 .855、18 毫秒，比所有本地 LM 都准，而且快得多，所以没有一个本地 LM 在前沿上。在本地 LM 里，我们微调的 L4-D 最准，472 毫秒 .826，大约是云端模型的两倍快。"
+
+**被问到时：**
+- 坐标轴：DeadFree 每个 unit 在 concurrency 1 下的中位延迟（对数）；DeadFree macro-F1。形状 = track（圆形是生成式，菱形是 decision），橙色 = 云端，蓝色 = 本地，绿色星形 = 我们的。
+- 前沿：grep（.333，1 µs）→ Cppcheck（.492，9 ms）→ Clang SA（.855，18 ms）→ DeepSeek L3（.875，810 ms）→ Jev L1（.946，912 ms）→ Jev L3（.949，923 ms）。FT L4-D 也支配未微调的 Intern L4-D（658 ms 下 .799）。
+- 其他灰色方块：Infer 256 ms 下 .815，CodeQL 7.4 s 下 .766。动态分析（虚线，只作参照，需要编译、运行和正确的输入）：ASan/LSan 135 ms 下 .948，Dynamic-enhanced 1.17 s 下 1.0。
+- Jev L4-D（967 ms 下 .907）把一个 unit 的问题并发发送；我们的 FT L4-D 在一次前向传播里批量处理；Intern-Decision L4-D 一个一个地问。小标记：其他策略，全部在 backup 里标注。
+
+## 23. Cost: rented GPU ≈ DeepSeek L1; owned GPU pays only electricity（成本：租 GPU ≈ DeepSeek L1；自有 GPU 只付电费） (0:40)
+**讲：** "成本是多少？每一千个 unit，我们的模型在租来的 3090 上花七美分，和 DeepSeek L1 差不多。如果是你已经有的 GPU，只算电费，不到一美分，训练是一次性的，大约一美元。所以成本不是本地的优势。本地赢在延迟，比 DeepSeek L1 快 1.9 倍，还有代码留在本机，这是 demo 之后要讲的一点。"
+
+**被问到时：**
+- 云端那几行是我们实际被收的费用（DeepSeek 非高峰时段加 prefix cache；高峰时 2×，DeepSeek L1 $0.131）。我们的模型在 RunPod Secure（$0.50/h）上：每 1,000 个 unit $0.070，对比 DeepSeek L1 $0.065、Jev L3 $0.039、DeepSeek L4 $0.110、Jev L4-D $0.182（每个 unit ≈5.9 次调用）。
+- 电费：350 W × 中国工商业电价 = 每 1,000 个 unit $0.006（下界：不含硬件、主机和空闲时间）。
+- 一次性成本：训练 2.3 GPU-h ≈ 租用 $1.16 + 动态标注 0.14 CPU-h。按租用价格，相对 Jev L4-D 的回本点 ≈11k 个 unit，相对 DeepSeek L4 ≈31k；相对 DeepSeek L1 或 Jev L3 永远回不了本。细节：backup "cost details"。
+
+## 24. Not yet near-cloud: untuned Qwen closes 2/3 of the gap, FT L4-D 89 %（还不是 near-cloud：未微调 Qwen 缩小 2/3 差距，FT L4-D 89 %） (0:30)
+**讲：** "回到第 4 张幻灯片的测试。未微调的 Qwen 靠 Clang SA 提示或者事实问题，已经缩小了大约三分之二的差距。FT L4-D 缩小了 89 %，但它比 DeepSeek L1 低 .037，所以还不是 near-cloud。它快 1.9 倍。而 Clang SA 不是语言模型，却通过了测试。"
+
+**被问到时：**
+- Gen. L3（未微调）−.103 [−.131, −.072]，69 %；read-out L4-D −.111 [−.127, −.095]，66 %；FT L4-D −.037 [−.055, −.017]，89 %；对 DeepSeek L4 是 −.074 [−.092, −.055]，80 %。Clang SA −.008 [−.066, +.043]，97 %：一个静态分析器，不是 LM，通过了（它的 CI 很宽；测试按点估计判断）。没有本地 LM 通过。
+- 延迟：FT L4-D 472 ms，DeepSeek L1 895 ms。Debiased backup 里的 ≈7× 是 Debiased 上单 prompt 的 FT L1，这里不适用。
+- 同样的事实、云端 decision model：Jev L4-D .907，比 FT L4-D 高 +.081 [+.047, +.111]；Jev L3 .949 仍然是 decision track 的上限。瓶颈不在事实接口，而在我们 4B 模型给出的事实答案（下一张幻灯片）。
+
+## 25. Where is the remaining gap? Fixing exec_all alone gives 0.957（剩下的差距在哪？只修正 exec_all 就到 0.957） (0:40)
+**讲：** "剩下的差距在哪？我们从模型自己的答案出发，.826。然后每次把一类事实换成动态分析给出的真实值，规则保持冻结。heap 和 exec_any 几乎没有变化；rel 有帮助。只修正 exec_all 就到 .957，超过 DeepSeek。所有事实都用真实值，规则达到 .991。所以瓶颈是路径可行性：这个 free 在每条路径上都执行吗？下一步更好的本地模型就该在这里训练。"
+
+**被问到时：**
+- 柱子：+ heap .826，+ exec_any .828，+ realloc_safe .834，+ rel .898，+ exec_all .957，全部真实 .991；规则冻结。
+- 所有事实都用真实值时：FN 0，FP 24，全部是 flow-variant-12 的 good，它们的 free 在互补的随机分支里；规则表达不了『每条路径上都有某个 free』。
+
+## 26. Live: one dead free fools grep and the unit-label LoRA, not L4-D（现场：一个 dead free 骗过了 grep 和 unit-label LoRA，没骗过 L4-D） (1:30)
+**讲：** "现在现场演示，用的是和刚才例子相同的 unit。每一行是一个检测器，每一列是这个 unit 的一个版本。bad 和 good 双胞胎：大家都对。现在来攻击：我们加上 dead free，条件是 sym 61 大于 4，它永远不会执行。标签仍然是 leak。grep 翻转成 no leak：它只看有没有 free。两个 unit-label LoRA 也翻转了：它们学到的是有 free 就没有 leak。Clang SA、L4-D、DeepSeek 和 Jev 都保持正确。而且 L4-D 能说出原因：这个 free 不是在每条路径上都执行，所以这个块没有被释放。判断来自三条规则，而不是模型。"
+
+**被问到时：**
+- 演讲前：在第二个终端里启动 replay（`demo.py --replay recordings/stage_final_v2.json`）并保持暂停，这样网络出问题只损失一次按键。最后的退路：`demo/recordings/` 里的 mp4。
+- 幻灯片上所有行，包括 FT L4-D，都来自现场录制 stage_final_v2.json。backup demo 表里的 "ms" 是这一个 unit 含进程启动的时间，不是 DeadFree 的中位数。
+
+## 27. Privacy: a local model sends no code; a cloud model sends every unit（隐私：本地模型不发送代码；云端模型发送每个 unit） (0:30)
+**讲：** "本地模型不发送任何代码；云端模型要把它检查的每个 unit 都发出去。对泄漏检测来说，这些代码可能有漏洞而且还没打补丁，所以发出去就等于在修复之前泄露了 bug。隐私是坚持本地的最强理由：FT L4-D 达到 .826，而离开设备的代码是零字节。"
+
+**被问到时：**
+- 这是结构性的，不是测量出来的。对泄漏检测，代码按定义就可能有漏洞、没打补丁；发出去就在修复前泄露了它。数据保留和使用由服务商条款决定；无法离线使用；别名背后的模型可能会变（我们请求 jev-latest，拿到的是 1.14.0）。
+- 我们的记录（所有 dev + eval + demo 调用）：91,503 次请求，≈84 M 输入 token，发给 DeepSeek（27,747）和 Jev（63,756）。不要声称任何服务商滥用数据。
+
+## 28. Take-aways: program-analysis guidance does most of the work（要点：程序分析的引导做了大部分工作） (0:30)
+**讲：** "第一，相信分数之前先检查 benchmark。程序分析的引导做了大部分工作：未微调的 Qwen 缩小了三分之二的差距。unit 标签教会的是捷径。在事实上微调胜过所有未微调形式：89 % 的差距，快 1.9 倍。只问规则会读的东西。剩下的差距在路径可行性。"
+
+**被问到时：**
+- 第 2 条的数字：gen. L3 69 %，read-out L4-D 66 %；对 yes/no 模型，正是事实让它起作用，L1 .351 → L4-D .752。第 4 条：.826，比 gen. L3 高 +.067。
+
+## 29. Limitations（局限） (0:20)
+**讲：** "Clang SA 一样好而且快得多，还不需要 GPU，所以路径敏感分析仍然重要。数据是合成的，只在一台设备上。Intern 的 L4-D 阈值是在看过 eval 之后定的，对 Intern 有利。"
+
+**被问到时：**
+- Clang SA 18 ms 下 .855，FT L4-D 472 ms 下 .826。剪枝是在完整运行之后决定的；判断完全相同。τ 和 checkpoint 是在接近饱和的 dev 集上选的。只有一台本地设备（RTX 3090）。
+- Intern L4-D：τ = 0.5（和 Intern L1–L3 一样）是在看过 eval 之后才设为主结果的；用冻结的 dev τ = 0.18，它只得 .373。
+
+## 30. Team and division of labor（团队与分工） (0:05)
+**讲：** "谁做了什么，都在幻灯片上。"
+
+**被问到时：**
+- 姓名和分工完全按表格。
+
+## 31. Near-cloud quality on a local device?（本地设备能达到接近云端的质量吗？） (0:10)
+**讲：** "还不是 near-cloud：缩小了 89 % 的差距，快 1.9 倍。要在事实上微调，而不是在判断上。有问题吗？"
+
+**被问到时：**
+- 幻灯片文字："Program-analysis guidance does most of the work; fine-tune on facts, not on verdicts."（程序分析的引导做了大部分工作；在事实上微调，而不是在判断上。）
+
+## Q&A prep（问答准备）
+
+**Is the privacy claim measured?（隐私的说法是测出来的吗？）**
+不是——它按构造就成立：云端请求必须包含代码，本地的前向传播什么都不发送。我们测的是发出去了多少（91,503 次请求，≈84 M 输入 token）。我们不对服务商如何存储或使用数据做任何断言；要点是那是他们的政策，不是我们的。
+
+**Is local cheaper?（本地更便宜吗？）**
+按租用价格算，每个 unit 并不更便宜。在 DeadFree 上，FT L4-D 在租来的 RTX 3090 上每 1,000 个 unit 花 $0.070，和 DeepSeek L1（$0.065，非高峰时段加缓存的实际账单）差不多，比 Jev L3（$0.039）贵；它比 DeepSeek L4（$0.110）和 Jev L4-D（$0.182）便宜，所以加上 $1.23 的一次性成本（训练 + 标注），分别在 ≈31k 和 ≈11k 个 unit 后回本。在你已经有的 GPU 上，电费是每 1,000 个 unit $0.006，但这不含硬件。在本地跑的真正理由是延迟（472 ms 对 895 ms，1.9×），以及代码从不离开本机。
+
+**Why not just use Clang SA?（为什么不直接用 Clang SA？）**
+在 DeadFree 上 Clang SA 得 .855，略高于 FT L4-D（.826），而且在 CPU 上几毫秒就跑完。我们在局限那张幻灯片上就是这么说的。我们的问题不一样：一个*本地的学习型*模型能走多远，应该用什么来训练它。Clang 的 recall 有限（DeadFree 上 .771），而且需要能编译的 unit；L4-D 只需要源代码文本。事实归因从另一面说明了同一件事：缺的那一块是路径可行性，而这正是路径敏感分析器做的事。自然的下一步是把 Clang 的路径事实喂给 L4-D（作为 `exec_all` 的 L3 式证据）。
+
+**Is L4-D really near-cloud?（L4-D 真的是 near-cloud 吗？）**
+还不是，我们也明确这么说。相对 DeepSeek L1 的 Δ 是 −.037 [−.055, −.017]；预注册的阈值是点估计 −.02。唯一通过的本地方法是 Clang SA（−.008），它不是 LM。FT L4-D 缩小了到 DeepSeek L1 差距的 89 %，到 DeepSeek L4 的 ≈80 %。Jev 遥遥领先（.949）；即使用我们完全相同的事实问题和规则，Jev L4-D 也达到 .907（比 FT L4-D 高 +.081），所以剩下的差距在于 4B 模型给出的事实答案质量（主要是 exec_all），而不在 L4-D 接口。89 % 里的大部分来自程序分析的引导：未微调的 Qwen 靠 Clang SA 提示（gen. L3）已经缩小 69 %，靠事实问题（read-out L4-D）缩小 66 %。在同一份权重上，事实微调再加 +.074 [+.053, +.097]。
+
+**Jev L4-D is below Jev L3 — does that sink L4-D?（Jev L4-D 低于 Jev L3——这会否定 L4-D 吗？）**
+对一个强大的云端 decision model，整个 unit 的问题已经答得很好（L3 .949）；L4-D 在事先指定的 τ 0.5 下给出 .907（−.042 [−.071, −.013]），≈ DeepSeek L4。它的错误是误报的 leak（238 FP，7 FN），主要来自空洞的 `realloc(NULL)` + exit 情况下错误的 realloc_safe 回答（这是一个 gold 约定，我们的 LoRA 学到了）。用 dev 选出的 τ 0.27 它能到 .944（只在 backup 里；τ 0.5 是在任何调用之前定的）。L4-D 的价值在于本地模型：对每一个本地模型它都是最好的策略。
+
+**Was the Intern L4-D threshold chosen fairly?（Intern L4-D 的阈值选得公平吗？）**
+不公平——而且是偏向 baseline 的。冻结的 dev τ（0.18，在 Debiased 上调的）让 Intern 对每个 exec/release 问题都答 Yes，于是 dead free 被当成『在每条路径上都执行』，leak recall 只有 .037（macro-F1 .373）。主结果在看过 eval 之后改成了 τ = 0.5，与 Intern L1–L3 一致（校准过的默认值）。我们的微调模型保留它在 dev 上选的 τ。Backup 幻灯片 "Intern-Decision L4-D and its threshold"。
+
+**If program-analysis guidance does most of the work, why fine-tune at all?（既然程序分析的引导做了大部分工作，为什么还要微调？）**
+在同一份权重上，+.074 [+.053, +.097]（read-out L4-D .752 → .826），也就是从 66 % 到 89 % 的差距这一步；而且它是唯一胜过所有未微调 Qwen 形式的微调（比 gen. L3 高 +.067）。unit 标签微调做不到（L1 +.021 n.s.；FT L1/L3 都低于未微调的生成器）。但老实的标题是引导本身：未微调的 Qwen 靠 Clang SA 提示或事实问题就缩小了大约三分之二的差距。
+
+**Is DeadFree fair?（DeadFree 公平吗？）**
+标签不变，并且通过编译和运行每个 unit 重新核对过。dead free 在两种标签里都出现，所以『有没有 free』不提供任何信息。Placebo 对照（同样的条件，没有 free）表明多出来的分支本身没有伤害（例如 FT L1 .984 → Placebo .976，但 DeadFree 是 .372）。残留：G2B good 仍然可以用 ALLOCA/new 分开（BoW AUROC .986）；B2G good 不行（.609）。常量条件只是一种改动；真实代码里还有更多种。它就是故意针对『free ⇒ 安全』这条捷径的——那正是我们发现的捷径。
+
+**Why is fine-tuned L1 worse than untuned?（为什么微调后的 L1 比未微调的还差？）**
+在 Debiased 上，『有 free ⇒ 没有 leak』几乎总是对的，所以 unit 标签的损失会奖励它（Debiased .984）。DeadFree 恰好破坏了这个线索；recall 掉到 .041。
+
+**Is the post-hoc pruning cheating?（事后剪枝算作弊吗？）**
+它没有改变任何模型和阈值；它只是跳过那些没有规则会读其答案的问题。判断在全部四个数据集上完全相同（Original、Debiased、DeadFree、Placebo；0 个差异，在保存的答案上核对）。它只改变延迟。这是在 eval 运行之后决定的，我们在幻灯片上和局限里都说明了。
+
+**Do the fact labels leak test information?（事实标签会泄露测试信息吗？）**
+事实标签只在训练折上由动态分析得到；eval 折的 gold 事实只用于 oracle 和归因分析，从不用于训练或 τ。
+
+**Why is Jev so much better?（为什么 Jev 好那么多？）**
+Jev 是一个生产环境的 decision-model API；我们不知道它的规模和训练数据。它说明 decision model 在 DeadFree 上可以很强；我们的 4B 模型还没到那一步。
+
+**Contamination?（数据污染？）**
+Juliet 是公开的，所以云端模型可能见过它。DeadFree 的改动是新的，这也是用它来评判的原因之一。
+
+**How long does training take / what does it cost?（训练要多久、花多少钱？）**
+每折 ≈68 分钟，两张 RTX 3090（≈2.3 GPU-h）；本地推理不花钱。API 总费用在 cost backup 里。
+
+**Does this generalize beyond CWE-401?（能推广到 CWE-401 以外吗？）**
+没有测试。事实问题是针对泄漏的；但这套配方（带类型的事实 + 冻结的规则 + 来自动态分析的事实标签）是通用的。
+
+**What facts does L4 extract?（L4 抽取哪些事实？）**
+每个 unit 十种形式：alloc、realloc、free、assign、pass、retval、ret、call、global、dead——每个都带函数和行号（第 11 张幻灯片，第 12 张做了分组；事实形式、prompt 和规则集在 backup 里）。Soufflé 在它们上面跑调用图可达性和 Andersen 风格的 points-to。DeepSeek 写得很可靠；Qwen3.5-4B 只在 67 % 的 DeadFree unit 上能解析。
+
+**How were the questions and rules chosen?（问题和规则是怎么选的？）**
+在任何 L4-D 数据之前就定了（backup "how L4-D was designed"）：问题正好是规则体里由模型提供的谓词（heap、exec_any、exec_all、rel、realloc_safe），用固定模板，并把目标语句遮住；规则遵循 prompt 里用的 leak 定义（可能被分配、不是必然被释放，再加上 realloc 失败）。用 gold 事实它们在 dev 上得 1.000，所以什么都没改；eval .991，错误只出现在 variant-12 的 good 上。模板、prompt、规则和推导脚本都用 sha256 冻结。规则在 Soufflé 里运行；Python 重新实现在每个 unit 上给出相同的判断（backup "why these five L4-D facts"）。
+
+**What is τ?（τ 是什么？）**
+decision model 的 P(Yes) 上的判定阈值：如果 P(Yes) ≥ τ，事实就是 Yes（对 unit 判断：P(Yes) ≥ τ 就是 leak）。我们的模型在每一折的 dev variant 上选 τ（fold 0：FT L4-D 是 0.818）；Jev 和 Intern-Decision 对每种策略都用 0.5。
+
+**Soundness?（可靠性 soundness？）**
+没有：事实来自模型。真实的分析器大多也只是 "soundy"（第 18 讲），但我们的系统还可能在被问到的事实上出错；oracle 表明规则本身在这些数据上几乎完美。
