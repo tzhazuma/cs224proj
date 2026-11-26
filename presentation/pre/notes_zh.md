@@ -272,6 +272,49 @@ L4 由 LLM（DeepSeek，或把 Qwen 当生成器用）直接写出 facts，每�
 - L1/L3：balanced CE + bad > good 的排序损失。L4-D：按（问题类型，标签）做 class-balanced CE。
 - dev 用来选 checkpoint 和 τ；每折 ≈68 分钟，两张 RTX 3090（DDP）。L2 不训练。
 
+<!-- zh-only -->
+**补充说明（自己理解和答问用，不必念）：训练用的标签从哪里来**
+
+一句话：**所有标签都是自动得到的。** 要么来自 Juliet 自带的 bad/good 标注，要么来自我们自己跑的动态分析。没有人工标注，也没有用 DeepSeek 之类的大模型来打标签。训练只用 Debiased（layer ①）里两个训练折的 unit；DeadFree、Placebo、Original 只用来测试，从不参与训练。
+
+**1. FT L1 / FT L3：unit 标签（这个 unit 泄漏还是不泄漏）**
+- **来源：** Juliet 本身。每个测试用例都有 NIST 写好的 bad 函数（有泄漏）和 good 函数（没有泄漏），我们直接沿用：bad unit 标 leak，good unit 标 no leak。
+- **核对：** 每个 unit 都编译并实际运行一遍 ASan/LSan，核对 Juliet 给的标签。
+  - 绝大多数一致。
+  - 不一致的只有三类，都是普通 LSan 看不到、但确实算泄漏的情况：程序结束时内存仍被全局指针拿着（68 组）；只在 realloc 失败时才泄漏（108 组）；flow variant 12 里随机分支没走到（8 组）。
+  - 增强版动态分析会做三件事：注入 realloc 失败、把全局变量仍持有的内存算作泄漏、variant 12 多跑几次。用它重新检查，在 eval 上和 Juliet 的标签全部一致（macro-F1 1.000）。所以 unit 标签是可靠的。
+- **训练数量：** 每折用另外两折的全部 unit，分别是 1,712、1,808、1,792 个，bad 和 good 各一半。
+- **问题：** 这种标签只告诉模型"整体泄不泄漏"，不告诉它为什么。模型就学到了"代码里有 free 就不泄漏"这条捷径，所以在 DeadFree 上崩掉了（FT L1 只有 .372）。
+
+**2. FT L4-D：fact 标签（每个 yes/no 问题的标准答案）**
+
+由脚本 `juliet_full/l4d/gold.py` 生成，做法如下：
+- **准备：** 把 unit 的代码拷一份，让每个位置的语句各占一行。然后加 `--coverage -O0 -g` 编译，并链接我们写的追踪库：
+  - 用 `-Wl,--wrap` 包装 malloc / calloc / realloc / free / strdup / wcsdup；
+  - C++ 再重载全局的 operator new / new[] / delete / delete[]；
+  - 每次分配、释放都记下调用栈，再用 addr2line 映射回源代码行号。
+- **exec_any / exec_all：** 用 gcov 覆盖率。每个程序跑 8 次，每次给 `time()` 一个不同的种子，这样 variant 12 里 rand() 决定的随机分支各种组合都会走到。
+  - 至少一次执行 → exec_any = 是。
+  - 8 次都执行 → exec_all = 是。
+  - 编译器根本没为这一行生成代码（比如永远到不了的 switch 分支）→ 两个都是"否"。
+- **heap：** 这一行执行时，追踪库是否记录到一次堆分配。这一行从没执行过的话就按名字判断：ALLOCA/alloca 为否，其余为是。
+- **rel(f, a)：** 在某次运行里，位置 f 的释放是否释放了位置 a 分配出来的那块内存。按内存地址配对，所以经过传参、拷贝都能对上。如果 f 或 a 从来不执行，这个问题没法观察，标为空，训练时丢掉。
+- **realloc_safe：** 对每个 realloc 调用单独重跑一遍，强制它失败、返回 NULL，看旧块之后是否还被释放。每次注入都被释放，才算"是"。
+
+**训练数据怎么组成：**
+- 题目只来自 Debiased（layer1）里另外两折的 unit，每折约 1,700–1,800 个 unit，每折抽 14,000 道题，标签为空的题丢掉。
+- 各类题的是/否很不平衡。例如 fold 0 的 exec_all 是 5,981 个"是"对 1,562 个"否"，realloc_safe 只有 54 个"否"。所以：
+  - 每个（问题类型，标签）格子最多取一定数量；
+  - 再用 class-balanced 权重：越少见的格子权重越大。
+- dev 的 660 个 unit 也按同样方法打标签，只用来选 checkpoint 和 τ，不参与训练。
+
+**为什么这样做是可信的：**
+- 标签是程序真实运行时观察到的事实，不是模型或人的主观判断。
+- 用这些标签替换模型的回答，再走同一套 Datalog 规则，dev 上 macro-F1 1.000，eval 上 .991。也就是说，标签和最终的 unit 标签（Juliet）是自洽的。
+- 打全部标签只用了 0.139 CPU 小时，很便宜，可以大规模生成。
+- **注意：** 训练时模型从来没见过 DeadFree 里的 dead free。它在 DeadFree 上的 .826 是迁移出来的：原版 Juliet 的 flow variant 02–22 本来就有很多"常量条件下永远不执行的分支"，模型在训练里学到了判断这类语句会不会执行。
+<!-- /zh-only -->
+
 ## 18. DeadFree removes the label shortcuts; one cue is left in G2B goods（DeadFree 去掉了标签捷径；G2B good 里还剩一个线索） (0:35)
 **讲：** "修复有效吗？grep 从 .935 掉到 .333，static-void 规则从 1.0 掉到 .333。还剩一个要老实承认的残留：good-to-bad 的 good 仍然用 ALLOCA 或 new 而不是 malloc，所以词法模型仍然能把它们分开。Clang SA 是参照行，.855。从这里开始，所有模型比较都在 DeadFree 上。"
 
