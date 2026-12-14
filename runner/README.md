@@ -1,5 +1,28 @@
 # SecVulEval 实验运行器
 
+## DeepSeek 独立集 200 条快速评测
+
+`deepseek_sec200.py` 是单独的 Python 3 标准库入口。在仓库根目录运行以下命令。
+
+```powershell
+python runner/deepseek_sec200.py --dry-run
+python runner/deepseek_sec200.py --model flash --thinking off --limit 2
+python runner/deepseek_sec200.py --model pro --thinking on
+python runner/deepseek_sec200.py
+```
+
+优先读取环境变量 `DEEPSEEK_API_KEY`，否则读取本地 `runner/deepseek_api_key.json`。若文件缺失，首次非 dry-run 启动会创建空模板。只在本地填写密钥，该文件已加入 Git 忽略规则。
+
+```json
+{"DEEPSEEK_API_KEY": ""}
+```
+
+- `--model flash|pro|all` 和 `--thinking off|on|both` 独立选择。默认四组各评测 200 条，首次共 800 个样本请求，重试可能额外计费。除 `--dry-run` 外，函数正文会发送给 DeepSeek。标签和项目元数据只用于本地评测。
+- `--limit N` 选取前 N 个函数。脚本在 `runner/runs/deepseek_sec200/` 按配置保存进度，结果索引从 0 开始，对应原始样本顺序。重复执行复用已有记录，`--retry-invalid` 额外重试无效输出。相同配置请勿并行启动。若要独立重复实验，先移走已有结果目录。
+- 每组的 `*_summary_200.json` 包含全量、开发集和测试集指标。全量包含开发集，正式比较旧基准时应看 test 的 160 条，并注意本脚本只请求布尔标签，提示词与旧运行器不同。无效回答按错误计分，coverage 表示有效回答占比。小样本汇总仅包含所选前 N 条。
+
+## 原版多策略实验运行器
+
 本目录实现一个**真实可运行、可恢复**的 LLM 实验运行器，用于在同一批 SecVulEval 数据上比较 2–3 种提示方法。运行器只使用 Python 标准库和 `httpx`，通过 OpenAI 兼容的 Chat Completions 接口调用模型。
 
 > 当前没有可用的有效 API 凭证。用户原有的 OpenCode Go key 已过期，真实请求返回 `401`；因此本目录**没有产生任何真实模型结果**。验证只使用了 WSL 本地临时 mock HTTP 服务；mock 结果不是模型实验结果，也没有写入项目报告或数据目录。
