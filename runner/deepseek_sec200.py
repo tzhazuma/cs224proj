@@ -1,12 +1,8 @@
 """Offline-checkable DeepSeek matrix for the frozen SecVulEval independent set."""
-import argparse
 import hashlib
-import http.client
 import json
 import os
 from pathlib import Path
-import sys
-import time
 
 HERE = Path(__file__).resolve().parent
 KEY_FILE = HERE / "deepseek_api_key.json"
@@ -58,49 +54,12 @@ def payload(model, mode, code):
         "model": MODELS[model],
         "thinking": {"type": THINKING[mode]},
         "response_format": {"type": "json_object"},
-        "max_tokens": 8192,
+        "max_tokens": 32768 if mode == "on" else 8192,
         "messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": code},
         ],
     }
-
-
-def predict(conn, key, body):
-    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
-    for attempt in range(3):
-        try:
-            conn.request("POST", "/chat/completions", json.dumps(body).encode(), headers)
-            response = conn.getresponse()
-            raw = response.read()
-            if response.status == 200:
-                break
-            error = f"HTTP {response.status}"
-            if response.status not in (408, 429, 500, 502, 503, 504):
-                raise SystemExit(f"DeepSeek {error}. Check credentials, balance and model.")
-        except (OSError, http.client.HTTPException) as exc:
-            error = type(exc).__name__
-        conn.close()
-        if attempt == 2:
-            raise SystemExit(f"DeepSeek {error} after 3 attempts. Rerun to resume.")
-        time.sleep(2 ** (attempt + 1))
-
-    # Never persist the reasoning trace, source text, response body or credential.
-    result = {"pred": None, "status": "invalid"}
-    try:
-        data = json.loads(raw)
-        usage = data.get("usage") or {}
-        result["tokens"] = usage.get("total_tokens")
-        choice = data["choices"][0]
-        if choice["finish_reason"] == "stop":
-            value = json.loads(choice["message"]["content"])
-            if isinstance(value, dict) and list(value) == ["is_vulnerable"] and type(value["is_vulnerable"]) is bool:
-                result.update(pred=value["is_vulnerable"], status="ok")
-        elif choice["finish_reason"] == "length":
-            result["status"] = "truncated"
-    except (ValueError, TypeError, IndexError, KeyError, AttributeError):
-        pass
-    return result
 
 
 def metrics(rows, results, split=None):
@@ -131,70 +90,6 @@ def save(path, obj):
     tmp.replace(path)
 
 
-def run(conn, key, model, mode, rows, retry_invalid):
-    name = f"{model}_thinking_{mode}"
-    path = OUTPUT / f"{name}.json"
-    config = {"dataset_sha256": DATA_HASH, "request_template": payload(model, mode, "")}
-    state = {"config": config, "results": {}}
-    if path.exists():
-        state = json.loads(path.read_bytes())
-        if state["config"] != config:
-            raise SystemExit(f"Settings changed. Archive {path} before rerunning.")
-    results = state["results"]
-    for i, (code, _, _) in enumerate(rows):
-        old = results.get(str(i))
-        if old and (old["status"] == "ok" or not retry_invalid):
-            continue
-        start = time.monotonic()
-        result = predict(conn, key, payload(model, mode, code))
-        result["seconds"] = round(time.monotonic() - start, 3)
-        results[str(i)] = result
-        save(path, state)
-        print(f"{name} {i+1}/{len(rows)} {result['status']}", flush=True)
-    scores = {part or "all": metrics(rows, results, part) for part in (None, "dev", "test")}
-    save(OUTPUT / f"{name}_summary_{len(rows)}.json", scores)
-    print(f"{name} n={len(rows)} macro-F1={scores['all']['macro_f1']:.4f} "
-          f"coverage={scores['all']['coverage']:.1%}")
-    return scores["all"]["valid"] == len(rows)
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", choices=["all", *MODELS], default="all")
-    parser.add_argument("--thinking", choices=["both", *THINKING], default="both")
-    parser.add_argument("--limit", type=int, default=200, help="First N samples, 1-200")
-    parser.add_argument("--dry-run", action="store_true", help="Validate without API calls")
-    parser.add_argument("--retry-invalid", action="store_true", help="Retry saved invalid outputs")
-    args = parser.parse_args()
-    if not 1 <= args.limit <= 200:
-        parser.error("--limit must be in [1, 200]")
-    rows = dataset()[:args.limit]
-    models = MODELS if args.model == "all" else [args.model]
-    modes = THINKING if args.thinking == "both" else [args.thinking]
-    print(f"{len(rows)} samples x {len(models)*len(modes)} settings; before resume/retries")
-    if args.dry_run:
-        for model in models:
-            for mode in modes:
-                for code, _, _ in rows:
-                    json.dumps(payload(model, mode, code))
-                print(MODELS[model], THINKING[mode], len(rows))
-        return 0
-    key = api_key()
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    conn = http.client.HTTPSConnection("api.deepseek.com", timeout=240)
-    complete = True
-    try:
-        for model in models:
-            for mode in modes:
-                complete &= run(conn, key, model, mode, rows, args.retry_invalid)
-    finally:
-        conn.close()
-    print(f"Results: {OUTPUT}")
-    if not complete:
-        print("Invalid responses saved. Use --retry-invalid to retry.", file=sys.stderr)
-        return 1
-    return 0
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from sec200_matrix import main
+    raise SystemExit(main("detection"))

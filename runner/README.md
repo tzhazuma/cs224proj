@@ -1,25 +1,76 @@
 # SecVulEval 实验运行器
 
-## DeepSeek 独立集 200 条快速评测
+## 八组独立入口
 
-`deepseek_sec200.py` 是单独的 Python 3 标准库入口。在仓库根目录运行以下命令。
+每个入口固定一种配置，默认检测 200 条、修复 200 条。首次可在命令末尾加 `--dry-run` 离线检查。去掉该参数会调用付费 API。
+
+| 模型 | Thinking | 上下文 | 仓库根目录下的命令 |
+|---|---|---|---|
+| flash | 关闭 | 无 | `python runner/flash_thinking_off_context_off.py` |
+| flash | 关闭 | 有 | `python runner/flash_thinking_off_context_on.py` |
+| flash | High | 无 | `python runner/flash_thinking_on_context_off.py` |
+| flash | High | 有 | `python runner/flash_thinking_on_context_on.py` |
+| pro | 关闭 | 无 | `python runner/pro_thinking_off_context_off.py` |
+| pro | 关闭 | 有 | `python runner/pro_thinking_off_context_on.py` |
+| pro | High | 无 | `python runner/pro_thinking_on_context_off.py` |
+| pro | High | 有 | `python runner/pro_thinking_on_context_on.py` |
+
+用 `--task detection` 或 `--task repair` 单独执行一项。每组单独保存断点及同名 `*_summary.json`，单组结果看各任务的 `all`。跨组 PNG 展示八组共同样本。八组共用 50 元累计估算上限，重启不会重置。请保留 runner/runs/deepseek_sec200/budget.sqlite，删除账本将丢失预算记录。Thinking High 上限为 32,768 Token，关闭时为 8,192 Token。
+
+## DeepSeek Sec200 上下文对照与参考修复评测
+
+在仓库根目录运行。检测使用 `datasets/independent_200.json`，修复只给出 `datasets/vulnerable_fixed_200_pairs.json` 中的错误版本。两项各有 Flash/Pro × Thinking 关闭/开启（high）× 无/有上下文八组，每组 200 条，合计 3,200 个请求。
 
 ```powershell
-python runner/deepseek_sec200.py --dry-run
-python runner/deepseek_sec200.py --model flash --thinking off --limit 2
-python runner/deepseek_sec200.py --model pro --thinking on
-python runner/deepseek_sec200.py
+# 离线检查和汇总。PNG 需要 Pillow 和微软雅黑或 Noto Sans CJK
+python runner/deepseek_sec200.py --task both --dry-run
+python runner/sec200_summary.py
+python runner/sec200_summary.py --json-only
+
+# 以下命令会发送基准函数及所选上下文给 DeepSeek，按用量收费
+python runner/deepseek_sec200.py --model flash --thinking off --context both --limit 2
+python runner/deepseek_repair200.py --model pro --thinking on --context on
+python runner/deepseek_sec200.py --task both --workers 2 --budget-cny 50
 ```
 
-优先读取环境变量 `DEEPSEEK_API_KEY`，否则读取本地 `runner/deepseek_api_key.json`。若文件缺失，首次非 dry-run 启动会创建空模板。只在本地填写密钥，该文件已加入 Git 忽略规则。
+优先读取环境变量 `DEEPSEEK_API_KEY`，否则读取 Git 忽略的 `runner/deepseek_api_key.json`。模板为 `{"DEEPSEEK_API_KEY":""}`，只在本地填写。
 
-```json
-{"DEEPSEEK_API_KEY": ""}
-```
+- 默认运行入口指定的任务。`--task both` 同时运行两项。`--model flash|pro|all`、`--thinking on|off|both`、`--context on|off|both` 可组合。样本范围为从 0 开始的 [start, limit)。上下文沿用仓库白名单，只取原始函数的环境、外部函数、参数、全局变量和类型声明。缺失时仅提供代码。参考函数和标签仅用于本地评分。
+- 开始前查询可用余额。默认 2 并发、八组累计估算预算 50 元，--budget-cny 仅可进一步限制单次运行。按 [DeepSeek 高峰单价](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) 预留在途请求的最大输出及输入估算费用，收到用量后调整。人民币账户再预留 1 元余量。本地估算不能代替平台硬限额，其他进程、费率变化和结算延迟都会影响账单。不要并行运行多个实例。
+- 单条响应保存在 `runner/runs/deepseek_sec200/{detection,repair}/`，按配置和样本序号归档。续跑跳过已收到的回答，仅重试传输失败及未开始项。`--retry-invalid` 会额外付费重试无效、截断及无法应用的回答并覆盖原记录。需要保留首轮记录时请先备份。脚本不保存密钥或推理原文，不执行生成的代码。
+- `summary.json` 的 `all` 是每组所有已返回样本，另有 dev/test、上下文可用性分层。`common` 是八组共同收到模型回答的样本，`summary.png` 使用此口径。排除 HTTP 402、429 等传输错误和未开始项。上下文增益仅在可提取上下文的相同样本上计算。
+- 检测严格指标将截断和无效输出算作错误，另列 `valid_only`。修复按下文的参考匹配规则计分。
+- 遇到 402、达到预算或有无效回答时，退出码为 1，已完成部分可离线汇总。
 
-- `--model flash|pro|all` 和 `--thinking off|on|both` 独立选择。默认四组各评测 200 条，首次共 800 个样本请求，重试可能额外计费。除 `--dry-run` 外，函数正文会发送给 DeepSeek。标签和项目元数据只用于本地评测。
-- `--limit N` 选取前 N 个函数。脚本在 `runner/runs/deepseek_sec200/` 按配置保存进度，结果索引从 0 开始，对应原始样本顺序。重复执行复用已有记录，`--retry-invalid` 额外重试无效输出。相同配置请勿并行启动。若要独立重复实验，先移走已有结果目录。
-- 每组的 `*_summary_200.json` 包含全量、开发集和测试集指标。全量包含开发集，正式比较旧基准时应看 test 的 160 条，并注意本脚本只请求布尔标签，提示词与旧运行器不同。无效回答按错误计分，coverage 表示有效回答占比。小样本汇总仅包含所选前 N 条。
+<a id="sec200-repair"></a>
+
+## SecVulEval 200 对函数的修复评价
+
+每组配置评测同一批 200 对函数，其中开发集 20 对、测试集 180 对。每对包含原始错误函数和开发者的参考修复。模型只收到错误函数，以及按配置提供的白名单上下文。参考修复留在本地，仅供评分使用。
+
+模型返回一组文本替换操作。每段待替换文本必须能在原函数中唯一定位，各处修改不能重叠。[编辑应用代码](sec200_matrix.py) 在本地重建函数，再由 [评分代码](sec200_summary.py) 中的 `assess()` 判定每条结果。
+
+| 判定 | 判定依据 | 计入通过数 |
+|---|---|---|
+| `pass` 通过 | 修改后的函数与参考版本文本一致，或在适用的情况下词法单元序列一致 | 是 |
+| `review` 待复核 | 改法与参考不同、存在结构警告，或代码对排版敏感且无法直接匹配 | 否 |
+| `fail` 未实质修改 | 结果为空、与原函数相同，或普通代码仅改动空白和注释 | 否 |
+| `no_submission` 未交付 | 模型响应被截断、格式无效或替换操作无法应用 | 否 |
+
+文本比较先统一换行并去除首尾空白。词法比较会忽略普通空白和注释，保留字符串内容并区分运算符。遇到预处理指令、原始字符串、反斜杠续行或 `__LINE__` 时，若修改后的文本与参考不一致，脚本会转入复核，避免忽略有意义的排版差异。
+
+### 通过率与分母
+
+`pass_rate = pass / (pass + review + fail + no_submission)`
+
+例如，若 200 条回答中有 60 条通过、100 条待复核、30 条未实质修改、10 条未交付，则参考修复匹配率为 **60 / 200 = 30%**。这是计分示例。待复核的其他改法可能同样正确。
+
+- 每个样本在每组配置中只计一次。截断和无效回答计入分母。未开始的请求和 HTTP 402、429 等传输失败不计入分母。分母为零时，匹配率为 `null`。
+- 在 `summary.json` 的各组 `repair` 下，`all` 汇总该组已返回的回答，`dev` 和 `test` 分别统计开发集与测试集。正式报告测试集结果时应注明实际样本数 `n`。
+- `summary.png` 使用八组均收到回答的共同样本 `common`。上下文对比进一步限定为能提取上下文的共同样本。实验未完成时，图表分母可能小于 200。
+- 逐条判定保存在 `runner/runs/deepseek_sec200/repair/<配置名>/assessment.json`。可按 `pair_id` 查找样本，查看 `verdict` 和 `reason`。
+
+**验证范围**：当前评分衡量模型复现参考修复的程度。脚本不编译或执行补丁，也未验证漏洞是否消除、原功能是否保持。即使参考匹配率达到 100%，仍需结合原项目构建和回归测试才能判断运行时表现。
 
 ## 原版多策略实验运行器
 
