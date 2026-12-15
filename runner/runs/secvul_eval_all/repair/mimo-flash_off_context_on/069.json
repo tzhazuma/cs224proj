@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 210,
+  "completion_tokens": 225,
+  "total_tokens": 435,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.24e-05,
+  "opencode_list_cost": 9.24e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"String StringUtil::Crypt(const String& input, const char *salt /* = \\\"\\\" */) {\\n  if (salt && salt[0] == '\\\\0') {\\n    raise_notice(\\\"crypt(): No salt parameter was specified.\\\"\\n      \\\" You must use a randomly generated salt and a strong\\\"\\n      \\\" hash function to produce a secure hash.\\\");\\n  }\\n  return String(string_crypt(input.c_str(), salt), AttachString);\\n}\",\"new\":\"String StringUtil::Crypt(const String& input, const char *salt /* = \\\"\\\" */) {\\n  if (salt && salt[0] == '\\\\0') {\\n    raise_notice(\\\"crypt(): No salt parameter was specified.\\\"\\n      \\\" You must use a randomly generated salt and a strong\\\"\\n      \\\" hash function to produce a secure hash.\\\");\\n  }\\n  char *ret = string_crypt(input.c_str(), salt);\\n  if (!ret) return empty_string().get();\\n  return String(ret, AttachString);\\n}\"}]}",
+  "edits": [
+    {
+      "old": "String StringUtil::Crypt(const String& input, const char *salt /* = \"\" */) {\n  if (salt && salt[0] == '\\0') {\n    raise_notice(\"crypt(): No salt parameter was specified.\"\n      \" You must use a randomly generated salt and a strong\"\n      \" hash function to produce a secure hash.\");\n  }\n  return String(string_crypt(input.c_str(), salt), AttachString);\n}",
+      "new": "String StringUtil::Crypt(const String& input, const char *salt /* = \"\" */) {\n  if (salt && salt[0] == '\\0') {\n    raise_notice(\"crypt(): No salt parameter was specified.\"\n      \" You must use a randomly generated salt and a strong\"\n      \" hash function to produce a secure hash.\");\n  }\n  char *ret = string_crypt(input.c_str(), salt);\n  if (!ret) return empty_string().get();\n  return String(ret, AttachString);\n}"
+    }
+  ],
+  "fixed_code": "String StringUtil::Crypt(const String& input, const char *salt /* = \"\" */) {\n  if (salt && salt[0] == '\\0') {\n    raise_notice(\"crypt(): No salt parameter was specified.\"\n      \" You must use a randomly generated salt and a strong\"\n      \" hash function to produce a secure hash.\");\n  }\n  char *ret = string_crypt(input.c_str(), salt);\n  if (!ret) return empty_string().get();\n  return String(ret, AttachString);\n}",
+  "seconds": 7.499,
+  "attempts": 1,
+  "utc": "2026-12-15T07:30:40+00:00",
+  "sha256": "ebeac1abd6e67b5d8ff70a308da02861db2f10bf29e5f54e4d7e90bed9d812a9",
+  "idx": 7919,
+  "pair_id": "7919:7920",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

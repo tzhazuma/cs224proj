@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 539,
+  "completion_tokens": 90,
+  "total_tokens": 629,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00427152,
+  "opencode_list_cost": 0.00106788,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"  if (!CopyMetafileDataToSharedMem(*metafile,\\n                                   &preview_page_params.metafile_data_handle)) {\",\n    \"new\": \"  if (!CopyMetafileDataToSharedMem(*metafile,\\n                                     &preview_page_params.metafile_data_handle)) {\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "  if (!CopyMetafileDataToSharedMem(*metafile,\n                                   &preview_page_params.metafile_data_handle)) {",
+      "new": "  if (!CopyMetafileDataToSharedMem(*metafile,\n                                     &preview_page_params.metafile_data_handle)) {"
+    }
+  ],
+  "fixed_code": "bool PrintRenderFrameHelper::PreviewPageRendered(int page_number,\n                                                 PdfMetafileSkia* metafile) {\n  DCHECK_GE(page_number, FIRST_PAGE_INDEX);\n\n  if (!print_preview_context_.IsModifiable() ||\n      !print_preview_context_.generate_draft_pages()) {\n    DCHECK(!metafile);\n    return true;\n  }\n\n  if (!metafile) {\n    NOTREACHED();\n    print_preview_context_.set_error(\n        PREVIEW_ERROR_PAGE_RENDERED_WITHOUT_METAFILE);\n    return false;\n   }\n \n   PrintHostMsg_DidPreviewPage_Params preview_page_params;\n  if (!CopyMetafileDataToSharedMem(*metafile,\n                                     &preview_page_params.metafile_data_handle)) {\n    LOG(ERROR) << \"CopyMetafileDataToSharedMem failed\";\n     print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\n     return false;\n   }\n\n  preview_page_params.data_size = metafile->GetDataSize();\n  preview_page_params.page_number = page_number;\n  preview_page_params.preview_request_id =\n      print_pages_params_->params.preview_request_id;\n\n  Send(new PrintHostMsg_DidPreviewPage(routing_id(), preview_page_params));\n  return true;\n}\n",
+  "seconds": 4.138,
+  "attempts": 1,
+  "utc": "2026-12-15T07:32:20+00:00",
+  "sha256": "fd4459efe72cb3be2006ea682ac806353d349998c8761df9e0dc699806d9e335",
+  "idx": 23418,
+  "pair_id": "23418:23422",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 738,
+  "completion_tokens": 3441,
+  "total_tokens": 4179,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 3087,
+  "content_preview": "{\"edits\":[{\"old\":\"\\tice_for_each_tx_ring(tx_ring, q_vector->tx) {\\n\\t\\tice_queue_set_napi(vsi, tx_ring->q_index, NETDEV_QUEUE_TYPE_TX,\\n\\t\\t\\t\\t   NULL);\\n\\t\\ttx_ring->q_vector = NULL;\\n\\t}\\n\\tice_for_each_rx_ring(rx_ring, q_vector->rx) {\\n\\t\\tice_queue_set_napi(vsi, rx_ring->q_index, NETDEV_QUEUE_TYPE_RX,\\n\\t\\t\\t\\t   NULL);\\n\\t\\trx_ring->q_vector = NULL;\\n\\t}\\n\\n\\t/* only VSI with an associated netdev is set up with NAPI */\\n\\tif (vsi->netdev)\\n\\t\\tnetif_napi_del(&q_vector->napi);\",\"new\":\"\\t/* only VSI with an associated netdev is set up with NAPI */\\n\\tif (vsi->netdev)\\n\\t\\tnetif_napi_del(&q_vector->napi);\\n\\n\\tice_for_each_tx_ring(tx_ring, q_vector->tx) {\\n\\t\\tice_queue_set_napi(vsi, tx_ring->q_index, NETDEV_QUEUE_TYPE_TX,\\n\\t\\t\\t\\t   NULL);\\n\\t\\ttx_ring->q_vector = NULL;\\n\\t}\\n\\tice_for_each_rx_ring(rx_ring, q_vector->rx) {\\n\\t\\tice_queue_set_napi(vsi, rx_ring->q_index, NETDEV_QUEUE_TYPE_RX,\\n\\t\\t\\t\\t   NULL);\\n\\t\\trx_ring->q_vector = NULL;\\n\\t}\"}]}",
+  "edits": [
+    {
+      "old": "\tice_for_each_tx_ring(tx_ring, q_vector->tx) {\n\t\tice_queue_set_napi(vsi, tx_ring->q_index, NETDEV_QUEUE_TYPE_TX,\n\t\t\t\t   NULL);\n\t\ttx_ring->q_vector = NULL;\n\t}\n\tice_for_each_rx_ring(rx_ring, q_vector->rx) {\n\t\tice_queue_set_napi(vsi, rx_ring->q_index, NETDEV_QUEUE_TYPE_RX,\n\t\t\t\t   NULL);\n\t\trx_ring->q_vector = NULL;\n\t}\n\n\t/* only VSI with an associated netdev is set up with NAPI */\n\tif (vsi->netdev)\n\t\tnetif_napi_del(&q_vector->napi);",
+      "new": "\t/* only VSI with an associated netdev is set up with NAPI */\n\tif (vsi->netdev)\n\t\tnetif_napi_del(&q_vector->napi);\n\n\tice_for_each_tx_ring(tx_ring, q_vector->tx) {\n\t\tice_queue_set_napi(vsi, tx_ring->q_index, NETDEV_QUEUE_TYPE_TX,\n\t\t\t\t   NULL);\n\t\ttx_ring->q_vector = NULL;\n\t}\n\tice_for_each_rx_ring(rx_ring, q_vector->rx) {\n\t\tice_queue_set_napi(vsi, rx_ring->q_index, NETDEV_QUEUE_TYPE_RX,\n\t\t\t\t   NULL);\n\t\trx_ring->q_vector = NULL;\n\t}"
+    }
+  ],
+  "fixed_code": "static void ice_free_q_vector(struct ice_vsi *vsi, int v_idx)\n{\n\tstruct ice_q_vector *q_vector;\n\tstruct ice_pf *pf = vsi->back;\n\tstruct ice_tx_ring *tx_ring;\n\tstruct ice_rx_ring *rx_ring;\n\tstruct device *dev;\n\n\tdev = ice_pf_to_dev(pf);\n\tif (!vsi->q_vectors[v_idx]) {\n\t\tdev_dbg(dev, \"Queue vector at index %d not found\\n\", v_idx);\n\t\treturn;\n\t}\n\tq_vector = vsi->q_vectors[v_idx];\n\n\t/* only VSI with an associated netdev is set up with NAPI */\n\tif (vsi->netdev)\n\t\tnetif_napi_del(&q_vector->napi);\n\n\tice_for_each_tx_ring(tx_ring, q_vector->tx) {\n\t\tice_queue_set_napi(vsi, tx_ring->q_index, NETDEV_QUEUE_TYPE_TX,\n\t\t\t\t   NULL);\n\t\ttx_ring->q_vector = NULL;\n\t}\n\tice_for_each_rx_ring(rx_ring, q_vector->rx) {\n\t\tice_queue_set_napi(vsi, rx_ring->q_index, NETDEV_QUEUE_TYPE_RX,\n\t\t\t\t   NULL);\n\t\trx_ring->q_vector = NULL;\n\t}\n\n\t/* release MSIX interrupt if q_vector had interrupt allocated */\n\tif (q_vector->irq.index < 0)\n\t\tgoto free_q_vector;\n\n\t/* only free last VF ctrl vsi interrupt */\n\tif (vsi->type == ICE_VSI_CTRL && vsi->vf &&\n\t    ice_get_vf_ctrl_vsi(pf, vsi))\n\t\tgoto free_q_vector;\n\n\tice_free_irq(pf, q_vector->irq);\n\nfree_q_vector:\n\tkfree(q_vector);\n\tvsi->q_vectors[v_idx] = NULL;\n}\n",
+  "seconds": 27.386,
+  "attempts": 1,
+  "utc": "2026-12-15T07:51:23+00:00",
+  "sha256": "802176203f0dc701c03cf6e4b88b2241134299e2af8c70000a59f37a7ff9a49e",
+  "idx": 3026,
+  "pair_id": "3026:3027",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

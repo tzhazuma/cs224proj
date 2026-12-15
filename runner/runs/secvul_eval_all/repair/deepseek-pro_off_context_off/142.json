@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 598,
+  "completion_tokens": 216,
+  "total_tokens": 814,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00657888,
+  "opencode_list_cost": 0.00164472,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"\\tsc_unlock(card);\\n\\tif (r) {\\n\\t\\tfprintf(stderr, \\\"SELECT FILE failed: %s\\\\n\\\", sc_strerror(r));\",\n    \"new\": \"\\tif (r == SC_SUCCESS)\\n\\t\\tsc_unlock(card);\\n\\tif (r) {\\n\\t\\tfprintf(stderr, \\\"SELECT FILE failed: %s\\\\n\\\", sc_strerror(r));\"\n  },\n    {\n    \"old\": \"\\t\\tif (r == SC_SUCCESS)\\n\\t\\t\\tr = sc_list_files(card, files, sizeof(files));\\n\\t\\tsc_unlock(card);\",\n    \"new\": \"\\t\\tif (r == SC_SUCCESS)\\n\\t\\t\\tr = sc_list_files(card, files, sizeof(files));\\n\\t\\tif (r == SC_SUCCESS)\\n\\t\\t\\tsc_unlock(card);\"\n  }\n  ]\n}",
+  "edits": [
+    {
+      "old": "\tsc_unlock(card);\n\tif (r) {\n\t\tfprintf(stderr, \"SELECT FILE failed: %s\\n\", sc_strerror(r));",
+      "new": "\tif (r == SC_SUCCESS)\n\t\tsc_unlock(card);\n\tif (r) {\n\t\tfprintf(stderr, \"SELECT FILE failed: %s\\n\", sc_strerror(r));"
+    },
+    {
+      "old": "\t\tif (r == SC_SUCCESS)\n\t\t\tr = sc_list_files(card, files, sizeof(files));\n\t\tsc_unlock(card);",
+      "new": "\t\tif (r == SC_SUCCESS)\n\t\t\tr = sc_list_files(card, files, sizeof(files));\n\t\tif (r == SC_SUCCESS)\n\t\t\tsc_unlock(card);"
+    }
+  ],
+  "fixed_code": "static int enum_dir(sc_path_t path, int depth)\n {\n \tsc_file_t *file;\n \tint r, file_type;\n\tu8 files[SC_MAX_APDU_BUFFER_SIZE];\n \n \tr = sc_lock(card);\n \tif (r == SC_SUCCESS)\n\t\tr = sc_select_file(card, &path, &file);\n\tif (r == SC_SUCCESS)\n\t\tsc_unlock(card);\n\tif (r) {\n\t\tfprintf(stderr, \"SELECT FILE failed: %s\\n\", sc_strerror(r));\n\t\treturn 1;\n\t}\n\tprint_file(card, file, &path, depth);\n\tfile_type = file->type;\n\tsc_file_free(file);\n\tif (file_type == SC_FILE_TYPE_DF) {\n\t\tint i;\n\n\t\tr = sc_lock(card);\n\t\tif (r == SC_SUCCESS)\n\t\t\tr = sc_list_files(card, files, sizeof(files));\n\t\tif (r == SC_SUCCESS)\n\t\t\tsc_unlock(card);\n\t\tif (r < 0) {\n\t\t\tfprintf(stderr, \"sc_list_files() failed: %s\\n\", sc_strerror(r));\n\t\t\treturn 1;\n \t\t}\n \t\tif (r == 0) {\n \t\t\tprintf(\"Empty directory\\n\");\n\t\t} else\n\t\tfor (i = 0; i < r/2; i++) {\n\t\t\tsc_path_t tmppath;\n\t\t\tmemset(&tmppath, 0, sizeof(tmppath));\n\t\t\tmemcpy(&tmppath, &path, sizeof(path));\n\t\t\tmemcpy(tmppath.value + tmppath.len, files + 2*i, 2);\n\t\t\ttmppath.len += 2;\n\t\t\tenum_dir(tmppath, depth + 1);\n \t\t}\n \t}\n \treturn 0;\n}\n",
+  "seconds": 4.816,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:54+00:00",
+  "sha256": "0735029a1cf6044e0b3875a3fe7c81072b2c41d9c29085db92be202cb890c593",
+  "idx": 19988,
+  "pair_id": "19988:19989",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

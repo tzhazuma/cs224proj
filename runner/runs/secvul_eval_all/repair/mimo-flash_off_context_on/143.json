@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 700,
+  "completion_tokens": 305,
+  "total_tokens": 1005,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0001834,
+  "opencode_list_cost": 0.0001834,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\tdp += len;\\n\\t\\tgoto next_tag;\\n\\t}\\n\\n\\tif (unlikely(len == ASN1_INDEFINITE_LENGTH)) {\",\"new\":\"\\t\\tdp += len;\\n\\t\\tif (dp > datalen)\\n\\t\\t\\tgoto data_overrun_error;\\n\\t\\tgoto next_tag;\\n\\t}\\n\\n\\tif (unlikely(len == ASN1_INDEFINITE_LENGTH)) {\"},{\"old\":\"\\tdp += len;\\n\\tgoto next_tag;\\n\\nlength_too_long:\",\"new\":\"\\tdp += len;\\n\\tif (dp > datalen)\\n\\t\\tgoto data_overrun_error;\\n\\tgoto next_tag;\\n\\nlength_too_long:\"},{\"old\":\"\\t/* Extract a tag from the data */\\n\\ttag = data[dp++];\\n\\tif (tag == 0) {\\n\\t\\t/* It appears to be an EOC. */\\n\\t\\tif (data[dp++] != 0)\",\"new\":\"\\t/* Extract a tag from the data */\\n\\ttag = data[dp++];\\n\\tif (tag == 0) {\\n\\t\\t/* It appears to be an EOC. */\\n\\t\\tif (dp >= datalen)\\n\\t\\t\\tgoto data_overrun_error;\\n\\t\\tif (data[dp++] != 0)\"}]}",
+  "edits": [
+    {
+      "old": "\t\tdp += len;\n\t\tgoto next_tag;\n\t}\n\n\tif (unlikely(len == ASN1_INDEFINITE_LENGTH)) {",
+      "new": "\t\tdp += len;\n\t\tif (dp > datalen)\n\t\t\tgoto data_overrun_error;\n\t\tgoto next_tag;\n\t}\n\n\tif (unlikely(len == ASN1_INDEFINITE_LENGTH)) {"
+    },
+    {
+      "old": "\tdp += len;\n\tgoto next_tag;\n\nlength_too_long:",
+      "new": "\tdp += len;\n\tif (dp > datalen)\n\t\tgoto data_overrun_error;\n\tgoto next_tag;\n\nlength_too_long:"
+    },
+    {
+      "old": "\t/* Extract a tag from the data */\n\ttag = data[dp++];\n\tif (tag == 0) {\n\t\t/* It appears to be an EOC. */\n\t\tif (data[dp++] != 0)",
+      "new": "\t/* Extract a tag from the data */\n\ttag = data[dp++];\n\tif (tag == 0) {\n\t\t/* It appears to be an EOC. */\n\t\tif (dp >= datalen)\n\t\t\tgoto data_overrun_error;\n\t\tif (data[dp++] != 0)"
+    }
+  ],
+  "fixed_code": "static int asn1_find_indefinite_length(const unsigned char *data, size_t datalen,\n\t\t\t\t       size_t *_dp, size_t *_len,\n\t\t\t\t       const char **_errmsg)\n{\n\tunsigned char tag, tmp;\n\tsize_t dp = *_dp, len, n;\n\tint indef_level = 1;\n\nnext_tag:\n\tif (unlikely(datalen - dp < 2)) {\n\t\tif (datalen == dp)\n\t\t\tgoto missing_eoc;\n\t\tgoto data_overrun_error;\n\t}\n\n\t/* Extract a tag from the data */\n\ttag = data[dp++];\n\tif (tag == 0) {\n\t\t/* It appears to be an EOC. */\n\t\tif (dp >= datalen)\n\t\t\tgoto data_overrun_error;\n\t\tif (data[dp++] != 0)\n\t\t\tgoto invalid_eoc;\n\t\tif (--indef_level <= 0) {\n\t\t\t*_len = dp - *_dp;\n\t\t\t*_dp = dp;\n\t\t\treturn 0;\n\t\t}\n\t\tgoto next_tag;\n\t}\n\n\tif (unlikely((tag & 0x1f) == ASN1_LONG_TAG)) {\n\t\tdo {\n\t\t\tif (unlikely(datalen - dp < 2))\n\t\t\t\tgoto data_overrun_error;\n\t\t\ttmp = data[dp++];\n\t\t} while (tmp & 0x80);\n\t}\n\n\t/* Extract the length */\n\tlen = data[dp++];\n\tif (len <= 0x7f) {\n\t\tdp += len;\n\t\tif (dp > datalen)\n\t\t\tgoto data_overrun_error;\n\t\tgoto next_tag;\n\t}\n\n\tif (unlikely(len == ASN1_INDEFINITE_LENGTH)) {\n\t\t/* Indefinite length */\n\t\tif (unlikely((tag & ASN1_CONS_BIT) == ASN1_PRIM << 5))\n\t\t\tgoto indefinite_len_primitive;\n\t\tindef_level++;\n\t\tgoto next_tag;\n\t}\n\n\tn = len - 0x80;\n\tif (unlikely(n > sizeof(size_t) - 1))\n\t\tgoto length_too_long;\n\tif (unlikely(n > datalen - dp))\n\t\tgoto data_overrun_error;\n\tfor (len = 0; n > 0; n--) {\n\t\tlen <<= 8;\n\t\tlen |= data[dp++];\n\t}\n\tdp += len;\n\tif (dp > datalen)\n\t\tgoto data_overrun_error;\n\tgoto next_tag;\n\nlength_too_long:\n\t*_errmsg = \"Unsupported length\";\n\tgoto error;\nindefinite_len_primitive:\n\t*_errmsg = \"Indefinite len primitive not permitted\";\n\tgoto error;\ninvalid_eoc:\n\t*_errmsg = \"Invalid length EOC\";\n\tgoto error;\ndata_overrun_error:\n\t*_errmsg = \"Data overrun error\";\n\tgoto error;\nmissing_eoc:\n\t*_errmsg = \"Missing EOC in indefinite len cons\";\nerror:\n\t*_dp = dp;\n\treturn -1;\n}",
+  "seconds": 6.566,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:00+00:00",
+  "sha256": "75adf8818b3b912db64db97039081abdad5e0e9a12b207381122eff014f15d47",
+  "idx": 5251,
+  "pair_id": "5251:5252",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

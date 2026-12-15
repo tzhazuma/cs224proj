@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 366,
+  "completion_tokens": 52,
+  "total_tokens": 418,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010332,
+  "opencode_list_cost": 0.0001722,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  if (coreml_version >= 3) {\\n    return false;\\n  }\",\"new\":\"  if (coreml_version >= 3) {\\n    return true;\\n  }\"}]}",
+  "edits": [
+    {
+      "old": "  if (coreml_version >= 3) {\n    return false;\n  }",
+      "new": "  if (coreml_version >= 3) {\n    return true;\n  }"
+    }
+  ],
+  "fixed_code": "bool IsReshapeOpSupported(const TfLiteRegistration* registration,\n                          const TfLiteNode* node, TfLiteContext* context,\n                          int coreml_version) {\n  if (coreml_version >= 3) {\n    return true;\n  }\n  if (node->inputs->size == 1) {\n    const auto* params =\n        reinterpret_cast<TfLiteReshapeParams*>(node->builtin_data);\n    return params->num_dimensions == 3 || params->num_dimensions == 4;\n  }\n\n  const int kShapeTensor = 1;\n  const auto* shape = GetInput(context, node, kShapeTensor);\n  if (shape->allocation_type != kTfLiteMmapRo) {\n    TF_LITE_KERNEL_LOG(context, \"Reshape has non-const shape.\");\n    return false;\n  }\n  const bool is_shape_tensor =\n      shape->dims->size == 1 && shape->type == kTfLiteInt32;\n  return is_shape_tensor &&\n         (shape->dims->data[0] == 3 || shape->dims->data[0] == 4);\n}",
+  "seconds": 2.217,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:51+00:00",
+  "sha256": "9cf8c6dc3cff0015467efcd18d95ca0ec731a15c5eb2fe5fa7058ba54d27a3a1",
+  "idx": 12557,
+  "pair_id": "12557:12558",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

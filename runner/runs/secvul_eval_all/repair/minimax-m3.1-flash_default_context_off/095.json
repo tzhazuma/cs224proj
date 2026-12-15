@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 461,
+  "completion_tokens": 3553,
+  "total_tokens": 4014,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 3503,
+  "content_preview": "{\"edits\":[{\"old\":\"PRIMARY_DRAWING_ORDER_FIELD_BYTES[orderInfo->orderType]);\",\"new\":\"PRIMARY_DRAWING_ORDER_FIELD_BYTES[orderInfo->orderType & 0x1F]);\"}]}",
+  "edits": [
+    {
+      "old": "PRIMARY_DRAWING_ORDER_FIELD_BYTES[orderInfo->orderType]);",
+      "new": "PRIMARY_DRAWING_ORDER_FIELD_BYTES[orderInfo->orderType & 0x1F]);"
+    }
+  ],
+  "fixed_code": "static int update_write_order_info(rdpContext* context, wStream* s, ORDER_INFO* orderInfo,\n                                   size_t offset)\n{\n\tsize_t position;\n\tWINPR_UNUSED(context);\n\tposition = Stream_GetPosition(s);\n\tStream_SetPosition(s, offset);\n\tStream_Write_UINT8(s, orderInfo->controlFlags); /* controlFlags (1 byte) */\n\n\tif (orderInfo->controlFlags & ORDER_TYPE_CHANGE)\n\t\tStream_Write_UINT8(s, orderInfo->orderType); /* orderType (1 byte) */\n\n\tupdate_write_field_flags(s, orderInfo->fieldFlags, orderInfo->controlFlags,\n\t                         PRIMARY_DRAWING_ORDER_FIELD_BYTES[orderInfo->orderType & 0x1F]);\n\tupdate_write_bounds(s, orderInfo);\n\tStream_SetPosition(s, position);\n\treturn 0;\n}",
+  "seconds": 29.218,
+  "attempts": 1,
+  "utc": "2026-12-15T07:42:22+00:00",
+  "sha256": "c7156caa7278ca1e327d5d5ffc69b5c6961275bf443e6a8fd3daf3e03a4b09b4",
+  "idx": 7341,
+  "pair_id": "7341:7343",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

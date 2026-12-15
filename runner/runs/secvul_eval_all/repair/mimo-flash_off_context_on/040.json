@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 317,
+  "completion_tokens": 52,
+  "total_tokens": 369,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 5.016e-05,
+  "opencode_list_cost": 5.016e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"struct mkiss *ax;\\n\\n\\twrite_lock_irq\",\"new\":\"struct mkiss *ax;\\n\\n\\t/* Refcount is now zero; no further users possible. */\\n\\twrite_lock_irq\"}]}",
+  "edits": [
+    {
+      "old": "struct mkiss *ax;\n\n\twrite_lock_irq",
+      "new": "struct mkiss *ax;\n\n\t/* Refcount is now zero; no further users possible. */\n\twrite_lock_irq"
+    }
+  ],
+  "fixed_code": "static void mkiss_close(struct tty_struct *tty)\n{\n\tstruct mkiss *ax;\n\n\t/* Refcount is now zero; no further users possible. */\n\twrite_lock_irq(&disc_data_lock);\n\tax = tty->disc_data;\n\ttty->disc_data = NULL;\n\twrite_unlock_irq(&disc_data_lock);\n\n\tif (!ax)\n\t\treturn;\n\n\t/*\n\t * We have now ensured that nobody can start using ap from now on, but\n\t * we have to wait for all existing users to finish.\n\t */\n\tif (!refcount_dec_and_test(&ax->refcnt))\n\t\twait_for_completion(&ax->dead);\n\t/*\n\t * Halt the transmit queue so that a new transmit cannot scribble\n\t * on our buffers\n\t */\n\tnetif_stop_queue(ax->dev);\n\n\t/* Free all AX25 frame buffers. */\n\tkfree(ax->rbuff);\n\tkfree(ax->xbuff);\n\n\tax->tty = NULL;\n\n\tunregister_netdev(ax->dev);\n\tfree_netdev(ax->dev);\n}\n",
+  "seconds": 3.316,
+  "attempts": 1,
+  "utc": "2026-12-15T07:28:12+00:00",
+  "sha256": "96f9e20a56c73186fbe8302274512ed466b74d54c1bc6a3eef000c56a80bc050",
+  "idx": 1491,
+  "pair_id": "1491:1492",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

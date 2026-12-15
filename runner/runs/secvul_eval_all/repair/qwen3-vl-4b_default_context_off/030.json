@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 481,
+  "completion_tokens": 59,
+  "total_tokens": 540,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \"static const char* ConvertOneFloat(PyObject* v, T* out) {\",\n      \"new\": \"static const char* ConvertOneFloat(PyObject* v, T* out) {\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "static const char* ConvertOneFloat(PyObject* v, T* out) {",
+      "new": "static const char* ConvertOneFloat(PyObject* v, T* out) {"
+    }
+  ],
+  "fixed_code": "static const char* ConvertOneFloat(PyObject* v, T* out) {\n  if (PyErr_Occurred()) {\n    return nullptr;\n  }\n  if (TF_PREDICT_TRUE(PyFloat_Check(v))) {\n    const double as_double = PyFloat_AS_DOUBLE(v);\n    *out = static_cast<T>(as_double);\n    // Check for overflow\n    if (TF_PREDICT_FALSE(sizeof(T) < sizeof(double) && std::isinf(*out) &&\n                         std::isfinite(as_double))) {\n      return ErrorOutOfRangeDouble;\n    }\n    return nullptr;\n  }\n#if PY_MAJOR_VERSION < 3\n  if (PyInt_Check(v)) {\n    *out = PyInt_AS_LONG(v);\n    return nullptr;\n  }\n#endif\n  if (PyLong_Check(v)) {\n    *out = PyLong_AsDouble(v);\n    if (PyErr_Occurred()) return ErrorOutOfRangeDouble;\n    return nullptr;\n  }\n  if (PyIsInstance(v, &PyFloatingArrType_Type)) {  // NumPy float types\n    Safe_PyObjectPtr as_float = make_safe(PyNumber_Float(v));\n    if (PyErr_Occurred()) {\n      return nullptr;\n    }\n    return ConvertOneFloat<T>(as_float.get(), out);\n  }\n  if (PyIsInstance(v, &PyIntegerArrType_Type)) {  // NumPy integers\n#if PY_MAJOR_VERSION < 3\n    Safe_PyObjectPtr as_int = make_safe(PyNumber_Int(v));\n#else\n    Safe_PyObjectPtr as_int = make_safe(PyNumber_Long(v));\n#endif\n    if (PyErr_Occurred()) {\n      return nullptr;\n    }\n    return ConvertOneFloat<T>(as_int.get(), out);\n  }\n  return ErrorMixedTypes;\n}",
+  "seconds": 12.48,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:46+00:00",
+  "sha256": "f14b1b833a8d44398ff41cfd4172d46e3abbc6744d501cad2b38b1cdcb40158d",
+  "idx": 12528,
+  "pair_id": "12528:12525",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

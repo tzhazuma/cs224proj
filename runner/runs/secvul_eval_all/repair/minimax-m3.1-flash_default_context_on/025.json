@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 511,
+  "completion_tokens": 528,
+  "total_tokens": 1039,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 440,
+  "content_preview": "{\"edits\":[{\"old\":\"    if (!(mask & KADM5_ATTRIBUTES) ||\\n        !(entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\\n        return;\",\"new\":\"    if ((mask & KADM5_ATTRIBUTES) &&\\n        (entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\\n        return;\"}]}",
+  "edits": [
+    {
+      "old": "    if (!(mask & KADM5_ATTRIBUTES) ||\n        !(entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\n        return;",
+      "new": "    if ((mask & KADM5_ATTRIBUTES) &&\n        (entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\n        return;"
+    }
+  ],
+  "fixed_code": "check_1_6_dummy(kadm5_principal_ent_t entry, long mask,\n                int n_ks_tuple, krb5_key_salt_tuple *ks_tuple, char **passptr)\n{\n    int i;\n    char *password = *passptr;\n\n    /* Old-style randkey operations disallowed tickets to start. */\n    if ((mask & KADM5_ATTRIBUTES) &&\n        (entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\n        return;\n\n    /* The 1.6 dummy password was the octets 1..255. */\n    for (i = 0; (unsigned char) password[i] == i + 1; i++);\n    if (password[i] != '\\0' || i != 255)\n        return;\n\n    /* This will make the caller use a random password instead. */\n    *passptr = NULL;\n}",
+  "seconds": 5.235,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:42+00:00",
+  "sha256": "b90ca4d1e814a4ccb15fdd2da06b273a77fee7298917e7607a0660e50125c9ec",
+  "idx": 3266,
+  "pair_id": "3266:3267",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

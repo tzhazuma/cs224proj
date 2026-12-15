@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 432,
+  "completion_tokens": 512,
+  "total_tokens": 944,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 440,
+  "content_preview": "{\"edits\":[{\"old\":\"if (last_resource_id_ ==\\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))\",\"new\":\"if (last_resource_id_ >=\\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))\"}]}",
+  "edits": [
+    {
+      "old": "if (last_resource_id_ ==\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))",
+      "new": "if (last_resource_id_ >=\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))"
+    }
+  ],
+  "fixed_code": " PP_Resource ResourceTracker::AddResource(Resource* resource) {\n   if (last_resource_id_ >=\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))\n    return 0;\n\n  PP_Resource new_id = MakeTypedId(++last_resource_id_, PP_ID_TYPE_RESOURCE);\n  live_resources_.insert(std::make_pair(new_id, std::make_pair(resource, 1)));\n\n   PP_Instance pp_instance = resource->instance()->pp_instance();\n   DCHECK(instance_map_.find(pp_instance) != instance_map_.end());\n  instance_map_[pp_instance]->resources.insert(new_id);\n   return new_id;\n }\n",
+  "seconds": 4.575,
+  "attempts": 1,
+  "utc": "2026-12-15T07:50:30+00:00",
+  "sha256": "8ff234ff0acbe7dde6484b598ce69adf1cc18b614652263a6f5f79a61117282d",
+  "idx": 20677,
+  "pair_id": "20677:20681",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 532,
+  "completion_tokens": 978,
+  "total_tokens": 1510,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 891,
+  "content_preview": "{\"edits\":[{\"old\":\"while (fscanf(maps, \\\"%*x-%*x %*s %zx %s %ld %s\\\\n\\\", &offset, device, &inode,\",\"new\":\"while (fscanf(maps, \\\"%*x-%*x %*s %zx %9s %ld %4095s\\\\n\\\", &offset, device, &inode,\"}]}",
+  "edits": [
+    {
+      "old": "while (fscanf(maps, \"%*x-%*x %*s %zx %s %ld %s\\n\", &offset, device, &inode,",
+      "new": "while (fscanf(maps, \"%*x-%*x %*s %zx %9s %ld %4095s\\n\", &offset, device, &inode,"
+    }
+  ],
+  "fixed_code": " static void print_maps(struct pid_info_t* info)\n {\n     FILE *maps;\n     size_t offset;\n     char device[10];\n     long int inode;\n    char file[PATH_MAX];\n \n     strlcat(info->path, \"maps\", sizeof(info->path));\n \n    maps = fopen(info->path, \"r\");\n\n     if (!maps)\n         goto out;\n \n    while (fscanf(maps, \"%*x-%*x %*s %zx %9s %ld %4095s\\n\", &offset, device, &inode,\n            file) == 4) {\n         if (inode == 0 || !strcmp(device, \"00:00\"))\n             continue;\n\n        printf(\"%-9s %5d %10s %4s %9s %18s %9zd %10ld %s\\n\",\n                info->cmdline, info->pid, info->user, \"mem\",\n \"???\", device, offset, inode, file);\n }\n\n    fclose(maps);\n\nout:\n    info->path[info->parent_length] = '\\0';\n}\n",
+  "seconds": 10.414,
+  "attempts": 1,
+  "utc": "2026-12-15T07:42:36+00:00",
+  "sha256": "29f5a648e89718494ddee78cfbf5bee5a7232fedea28c8e7480b682347672649",
+  "idx": 24513,
+  "pair_id": "24513:24514",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

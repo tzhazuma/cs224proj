@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 495,
+  "completion_tokens": 80,
+  "total_tokens": 575,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0001467,
+  "opencode_list_cost": 0.0002445,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"while (pos < stop) {\\n long long id, size;\\n const long status = ParseElementHeader(pReader, pos, stop, id, size);\",\"new\":\"while (pos < stop) {\\n long long id, size;\\n const long status = ParseElementHeader(pReader, pos, stop, id, size);\"}]}",
+  "edits": [
+    {
+      "old": "while (pos < stop) {\n long long id, size;\n const long status = ParseElementHeader(pReader, pos, stop, id, size);",
+      "new": "while (pos < stop) {\n long long id, size;\n const long status = ParseElementHeader(pReader, pos, stop, id, size);"
+    }
+  ],
+  "fixed_code": "long Track::ParseContentEncodingsEntry(long long start, long long size) {\n IMkvReader* const pReader = m_pSegment->m_pReader;\n  assert(pReader);\n\n long long pos = start;\n const long long stop = start + size;\n\n int count = 0;\n while (pos < stop) {\n long long id, size;\n const long status = ParseElementHeader(pReader, pos, stop, id, size);\n if (status < 0) // error\n return status;\n\n if (id == 0x2240) // ContentEncoding ID\n\n       ++count;\n \n     pos += size;  // consume payload\n    assert(pos <= stop);\n   }\n \n   if (count <= 0)\n     return -1;\n \n  content_encoding_entries_ = new (std::nothrow) ContentEncoding* [count];\n   if (!content_encoding_entries_)\n     return -1;\n \n  content_encoding_entries_end_ = content_encoding_entries_;\n\n  pos = start;\n while (pos < stop) {\n long long id, size;\n long status = ParseElementHeader(pReader, pos, stop, id, size);\n if (status < 0) // error\n return status;\n\n if (id == 0x2240) { // ContentEncoding ID\n ContentEncoding* const content_encoding =\n new (std::nothrow) ContentEncoding();\n if (!content_encoding)\n return -1;\n\n      status = content_encoding->ParseContentEncodingEntry(pos, size, pReader);\n if (status) {\n delete content_encoding;\n return status;\n }\n\n *content_encoding_entries_end_++ = content_encoding;\n\n     }\n \n     pos += size;  // consume payload\n    assert(pos <= stop);\n   }\n \n  assert(pos == stop);\n \n   return 0;\n }\n",
+  "seconds": 2.662,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:55+00:00",
+  "sha256": "11ec0ee19e22049b125d352389bb17d3cd50d176ada5b6fb38f03e9b32d2876f",
+  "idx": 24636,
+  "pair_id": "24636:24699",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

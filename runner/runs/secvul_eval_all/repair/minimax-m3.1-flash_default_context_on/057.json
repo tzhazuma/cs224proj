@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 502,
+  "completion_tokens": 157,
+  "total_tokens": 659,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 111,
+  "content_preview": "{\"edits\":[{\"old\":\"if (nla->nla_len > A - skb->len)\",\"new\":\"if (nla->nla_len > skb->len - A)\"}]}",
+  "edits": [
+    {
+      "old": "if (nla->nla_len > A - skb->len)",
+      "new": "if (nla->nla_len > skb->len - A)"
+    }
+  ],
+  "fixed_code": "static u64 __skb_get_nlattr_nest(u64 ctx, u64 A, u64 X, u64 r4, u64 r5)\n{\n\tstruct sk_buff *skb = (struct sk_buff *)(long) ctx;\n\tstruct nlattr *nla;\n\n\tif (skb_is_nonlinear(skb))\n\t\treturn 0;\n\n\tif (A > skb->len - sizeof(struct nlattr))\n\t\treturn 0;\n\n\tnla = (struct nlattr *) &skb->data[A];\n\tif (nla->nla_len > skb->len - A)\n\t\treturn 0;\n\n\tnla = nla_find_nested(nla, X);\n\tif (nla)\n\t\treturn (void *) nla - (void *) skb->data;\n\n\treturn 0;\n}\n",
+  "seconds": 2.292,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:05+00:00",
+  "sha256": "44691cd8d2e74976bc149e472b477cb8b29d4ee3a3818723700e69b74bac40cc",
+  "idx": 304,
+  "pair_id": "304:306",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

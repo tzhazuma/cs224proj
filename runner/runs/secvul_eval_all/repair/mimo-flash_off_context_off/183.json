@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 351,
+  "completion_tokens": 215,
+  "total_tokens": 566,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010934,
+  "opencode_list_cost": 0.00010934,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    if (s->seekable == -1 && s->is_mediagateway && s->filesize == 2000000000)\\n        h->is_streamed = 1; /* we can in fact _not_ seek */\\n\\n    // add any new cookies into the existing cookie string\\n    cookie_string(s->cookie_dict, &s->cookies);\\n    av_dict_free(&s->cookie_dict);\",\"new\":\"    if (s->seekable == -1 && s->is_mediagateway && s->filesize == 2000000000)\\n        h->is_streamed = 1; /* we can in fact _not_ seek */\\n\\n    // add any new cookies into the existing cookie string\\n    if (s->cookie_dict) {\\n        cookie_string(s->cookie_dict, &s->cookies);\\n        av_dict_free(&s->cookie_dict);\\n    }\"}]}",
+  "edits": [
+    {
+      "old": "    if (s->seekable == -1 && s->is_mediagateway && s->filesize == 2000000000)\n        h->is_streamed = 1; /* we can in fact _not_ seek */\n\n    // add any new cookies into the existing cookie string\n    cookie_string(s->cookie_dict, &s->cookies);\n    av_dict_free(&s->cookie_dict);",
+      "new": "    if (s->seekable == -1 && s->is_mediagateway && s->filesize == 2000000000)\n        h->is_streamed = 1; /* we can in fact _not_ seek */\n\n    // add any new cookies into the existing cookie string\n    if (s->cookie_dict) {\n        cookie_string(s->cookie_dict, &s->cookies);\n        av_dict_free(&s->cookie_dict);\n    }"
+    }
+  ],
+  "fixed_code": "static int http_read_header(URLContext *h, int *new_location)\n{\n    HTTPContext *s = h->priv_data;\n    char line[MAX_URL_SIZE];\n    int err = 0;\n\n    s->chunksize = -1;\n\n    for (;;) {\n        if ((err = http_get_line(s, line, sizeof(line))) < 0)\n            return err;\n\n        av_log(h, AV_LOG_TRACE, \"header='%s'\\n\", line);\n\n        err = process_line(h, line, s->line_count, new_location);\n        if (err < 0)\n            return err;\n        if (err == 0)\n            break;\n        s->line_count++;\n    }\n\n    if (s->seekable == -1 && s->is_mediagateway && s->filesize == 2000000000)\n        h->is_streamed = 1; /* we can in fact _not_ seek */\n\n    // add any new cookies into the existing cookie string\n    if (s->cookie_dict) {\n        cookie_string(s->cookie_dict, &s->cookies);\n        av_dict_free(&s->cookie_dict);\n    }\n\n    return err;\n}",
+  "seconds": 12.493,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:21+00:00",
+  "sha256": "104cbbd8aa5f97d58f77ef090a8b5f38c404a590ef18c7f6b6ffae857ea386f0",
+  "idx": 6436,
+  "pair_id": "6436:6446",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

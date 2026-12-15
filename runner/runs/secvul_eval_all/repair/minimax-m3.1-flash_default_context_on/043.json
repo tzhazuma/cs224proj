@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 524,
+  "completion_tokens": 708,
+  "total_tokens": 1232,
+  "prompt_cache_hit_tokens": 186,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 501,
+  "content_preview": "{\"edits\":[{\"old\":\"\\tstats->virtmem = jiffies_to_usecs(p->acct_vm_mem1) * PAGE_SIZE / MB;\\n\\tif (p->mm) {\",\"new\":\"\\tstats->virtmem = jiffies_to_usecs(p->acct_vm_mem1) * PAGE_SIZE / MB;\\n\\tstruct mm_struct *mm = get_task_mm(p);\\n\\tif (mm) {\"},{\"old\":\"\\t\\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\\n\\t\\tstats->hiwater_vm    = p->mm->hiwater_vm * PAGE_SIZE / KB;\\n\\t}\",\"new\":\"\\t\\tstats->hiwater_rss   = mm->hiwater_rss * PAGE_SIZE / KB;\\n\\t\\tstats->hiwater_vm    = mm->hiwater_vm * PAGE_SIZE / KB;\\n\\t\\tmmput(mm);\\n\\t}\"}]}",
+  "edits": [
+    {
+      "old": "\tstats->virtmem = jiffies_to_usecs(p->acct_vm_mem1) * PAGE_SIZE / MB;\n\tif (p->mm) {",
+      "new": "\tstats->virtmem = jiffies_to_usecs(p->acct_vm_mem1) * PAGE_SIZE / MB;\n\tstruct mm_struct *mm = get_task_mm(p);\n\tif (mm) {"
+    },
+    {
+      "old": "\t\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\n\t\tstats->hiwater_vm    = p->mm->hiwater_vm * PAGE_SIZE / KB;\n\t}",
+      "new": "\t\tstats->hiwater_rss   = mm->hiwater_rss * PAGE_SIZE / KB;\n\t\tstats->hiwater_vm    = mm->hiwater_vm * PAGE_SIZE / KB;\n\t\tmmput(mm);\n\t}"
+    }
+  ],
+  "fixed_code": "void xacct_add_tsk(struct taskstats *stats, struct task_struct *p)\n{\n\t/* convert pages-jiffies to Mbyte-usec */\n\tstats->coremem = jiffies_to_usecs(p->acct_rss_mem1) * PAGE_SIZE / MB;\n\tstats->virtmem = jiffies_to_usecs(p->acct_vm_mem1) * PAGE_SIZE / MB;\n\tstruct mm_struct *mm = get_task_mm(p);\n\tif (mm) {\n\t\t/* adjust to KB unit */\n\t\tstats->hiwater_rss   = mm->hiwater_rss * PAGE_SIZE / KB;\n\t\tstats->hiwater_vm    = mm->hiwater_vm * PAGE_SIZE / KB;\n\t\tmmput(mm);\n\t}\n\tstats->read_char\t= p->rchar;\n\tstats->write_char\t= p->wchar;\n\tstats->read_syscalls\t= p->syscr;\n\tstats->write_syscalls\t= p->syscw;\n}",
+  "seconds": 4.893,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:02+00:00",
+  "sha256": "c8d0ea12f511a05c8ebaef9406d0874d01d67ca0f85b2f8a89d737b8a41bdc81",
+  "idx": 3538,
+  "pair_id": "3538:3539",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

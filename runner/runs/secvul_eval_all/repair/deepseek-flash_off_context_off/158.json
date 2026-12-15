@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 498,
+  "completion_tokens": 154,
+  "total_tokens": 652,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00020052,
+  "opencode_list_cost": 0.0003342,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t * XXX - todo:\\n\\t * Flush named pipe should drain writes.\\n\\t */\\n\\tif ((of->f_node->flags & NODE_FLAGS_WRITE_THROUGH) == 0)\\n\\t\\t(void) smb_fsop_commit(sr, of->f_cr, of->f_node);\",\"new\":\"\\t * XXX - todo:\\n\\t * Flush named pipe should drain writes.\\n\\t */\\n\\tif (of->f_ftype == SMB_FTYPE_DISK)\\n\\t\\t(void) smb_fsop_commit(sr, of->f_cr, of->f_node);\"}]}",
+  "edits": [
+    {
+      "old": "\t * XXX - todo:\n\t * Flush named pipe should drain writes.\n\t */\n\tif ((of->f_node->flags & NODE_FLAGS_WRITE_THROUGH) == 0)\n\t\t(void) smb_fsop_commit(sr, of->f_cr, of->f_node);",
+      "new": "\t * XXX - todo:\n\t * Flush named pipe should drain writes.\n\t */\n\tif (of->f_ftype == SMB_FTYPE_DISK)\n\t\t(void) smb_fsop_commit(sr, of->f_cr, of->f_node);"
+    }
+  ],
+  "fixed_code": "smb2_flush(smb_request_t *sr)\n{\n\tsmb_ofile_t *of = NULL;\n\tuint16_t StructSize;\n\tuint16_t reserved1;\n\tuint32_t reserved2;\n\tsmb2fid_t smb2fid;\n\tuint32_t status;\n\tint rc = 0;\n\n\t/*\n\t * SMB2 Flush request\n\t */\n\trc = smb_mbc_decodef(\n\t    &sr->smb_data, \"wwlqq\",\n\t    &StructSize,\t\t/* w */\n\t    &reserved1,\t\t\t/* w */\n\t    &reserved2,\t\t\t/* l */\n\t    &smb2fid.persistent,\t/* q */\n\t    &smb2fid.temporal);\t\t/* q */\n\tif (rc)\n\t\treturn (SDRC_ERROR);\n\tif (StructSize != 24)\n\t\treturn (SDRC_ERROR);\n\n\tstatus = smb2sr_lookup_fid(sr, &smb2fid);\n\tif (status) {\n\t\tsmb2sr_put_error(sr, status);\n\t\treturn (SDRC_SUCCESS);\n\t}\n\tof = sr->fid_ofile;\n\n\t/*\n\t * XXX - todo:\n\t * Flush named pipe should drain writes.\n\t */\n\tif (of->f_ftype == SMB_FTYPE_DISK)\n\t\t(void) smb_fsop_commit(sr, of->f_cr, of->f_node);\n\n\t/*\n\t * SMB2 Flush reply\n\t */\n\t(void) smb_mbc_encodef(\n\t    &sr->reply, \"wwl\",\n\t    4,\t/* StructSize */\t/* w */\n\t    0); /* reserved */\t\t/* w */\n\n\treturn (SDRC_SUCCESS);\n}",
+  "seconds": 2.972,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:41+00:00",
+  "sha256": "5ebe4f127345ee149f6bc1e1ae3a79265331fce2e0f4ed8f7b27b84847ac7222",
+  "idx": 8497,
+  "pair_id": "8497:8498",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

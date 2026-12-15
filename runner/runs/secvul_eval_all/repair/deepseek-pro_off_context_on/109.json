@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 482,
+  "completion_tokens": 60,
+  "total_tokens": 542,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00349536,
+  "opencode_list_cost": 0.00087384,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"struct emac_adapter *adpt = netdev_priv(netdev);\",\n    \"new\": \"struct emac_adapter *adpt = netdev_priv(netdev);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "struct emac_adapter *adpt = netdev_priv(netdev);",
+      "new": "struct emac_adapter *adpt = netdev_priv(netdev);"
+    }
+  ],
+  "fixed_code": "static int emac_remove(struct platform_device *pdev)\n{\n\tstruct net_device *netdev = dev_get_drvdata(&pdev->dev);\n\tstruct emac_adapter *adpt = netdev_priv(netdev);\n\n\tunregister_netdev(netdev);\n\tnetif_napi_del(&adpt->rx_q.napi);\n\n\temac_clks_teardown(adpt);\n\n\tput_device(&adpt->phydev->mdio.dev);\n\tmdiobus_unregister(adpt->mii_bus);\n\n\tif (adpt->phy.digital)\n\t\tiounmap(adpt->phy.digital);\n\tiounmap(adpt->phy.base);\n\n\tfree_netdev(netdev);\n\n\treturn 0;\n}\n",
+  "seconds": 3.442,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:40+00:00",
+  "sha256": "1f2f60a440b48c5a609da02cdc86404be3951dca4be4806a6635fd50d3d630a4",
+  "idx": 1002,
+  "pair_id": "1002:1003",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 226,
+  "completion_tokens": 76,
+  "total_tokens": 302,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 5.292e-05,
+  "opencode_list_cost": 5.292e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"opt = req_inet->opt;\\n\\tif (opt == NULL || opt->cipso == 0)\\n\\t\\treturn;\",\"new\":\"opt = req_inet->opt;\\n\\tif (opt == NULL || opt->opt.__data[opt->cipso] == 0)\\n\\t\\treturn;\"}]}",
+  "edits": [
+    {
+      "old": "opt = req_inet->opt;\n\tif (opt == NULL || opt->cipso == 0)\n\t\treturn;",
+      "new": "opt = req_inet->opt;\n\tif (opt == NULL || opt->opt.__data[opt->cipso] == 0)\n\t\treturn;"
+    }
+  ],
+  "fixed_code": "void cipso_v4_req_delattr(struct request_sock *req)\n{\n\tstruct ip_options *opt;\n\tstruct inet_request_sock *req_inet;\n\n\treq_inet = inet_rsk(req);\n\topt = req_inet->opt;\n\tif (opt == NULL || opt->opt.__data[opt->cipso] == 0)\n\t\treturn;\n\n\tcipso_v4_delopt(&req_inet->opt);\n}",
+  "seconds": 5.691,
+  "attempts": 1,
+  "utc": "2026-12-15T07:25:20+00:00",
+  "sha256": "a4cc7f2311e08ba371958a9ef07f47ed1e1f73673fcf14f6f76a03c7567d5534",
+  "idx": 3822,
+  "pair_id": "3822:3828",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

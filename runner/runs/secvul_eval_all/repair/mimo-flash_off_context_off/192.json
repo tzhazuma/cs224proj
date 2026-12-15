@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 336,
+  "completion_tokens": 90,
+  "total_tokens": 426,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 7.224e-05,
+  "opencode_list_cost": 7.224e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"/* i.MX boards use device trees now.  For build tests without CONFIG_OF, do nothing */\\n// #ifdef CONFIG_OF\\n\\tif (imx_keep_uart_clocks) {\",\"new\":\"/* i.MX boards use device trees now.  For build tests without CONFIG_OF, do nothing */\\n#ifdef CONFIG_OF\\n\\tif (imx_keep_uart_clocks) {\"}]}",
+  "edits": [
+    {
+      "old": "/* i.MX boards use device trees now.  For build tests without CONFIG_OF, do nothing */\n// #ifdef CONFIG_OF\n\tif (imx_keep_uart_clocks) {",
+      "new": "/* i.MX boards use device trees now.  For build tests without CONFIG_OF, do nothing */\n#ifdef CONFIG_OF\n\tif (imx_keep_uart_clocks) {"
+    }
+  ],
+  "fixed_code": "void imx_register_uart_clocks(unsigned int clk_count)\n{\n\timx_enabled_uart_clocks = 0;\n\n/* i.MX boards use device trees now.  For build tests without CONFIG_OF, do nothing */\n#ifdef CONFIG_OF\n\tif (imx_keep_uart_clocks) {\n\t\tint i;\n\n\t\timx_uart_clocks = kcalloc(clk_count, sizeof(struct clk *), GFP_KERNEL);\n\n\t\tif (!of_stdout)\n\t\t\treturn;\n\n\t\tfor (i = 0; i < clk_count; i++) {\n\t\t\timx_uart_clocks[imx_enabled_uart_clocks] = of_clk_get(of_stdout, i);\n\n\t\t\t/* Stop if there are no more of_stdout references */\n\t\t\tif (IS_ERR(imx_uart_clocks[imx_enabled_uart_clocks]))\n\t\t\t\treturn;\n\n\t\t\t/* Only enable the clock if it's not NULL */\n\t\t\tif (imx_uart_clocks[imx_enabled_uart_clocks])\n\t\t\t\tclk_prepare_enable(imx_uart_clocks[imx_enabled_uart_clocks++]);\n\t\t}\n\t}\n#endif\n}\n",
+  "seconds": 3.485,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:55+00:00",
+  "sha256": "6f2b7366d8d8788f1353e15629a97e0d783d058aee01f5bfbede6d1a999d77b2",
+  "idx": 2948,
+  "pair_id": "2948:2949",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

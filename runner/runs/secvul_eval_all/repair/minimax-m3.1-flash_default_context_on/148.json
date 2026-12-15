@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 482,
+  "completion_tokens": 176,
+  "total_tokens": 658,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 111,
+  "content_preview": "{\"edits\":[{\"old\":\"// #if N_FDC > 1\\n\\tset_dor(1 - fdc, ~8, 0);\",\"new\":\"#if N_FDC > 1\\n\\tset_dor(1 - fdc, ~8, 0);\"}]}",
+  "edits": [
+    {
+      "old": "// #if N_FDC > 1\n\tset_dor(1 - fdc, ~8, 0);",
+      "new": "#if N_FDC > 1\n\tset_dor(1 - fdc, ~8, 0);"
+    }
+  ],
+  "fixed_code": "static void set_fdc(int drive)\n{\n\tif (drive >= 0 && drive < N_DRIVE) {\n\t\tfdc = FDC(drive);\n\t\tcurrent_drive = drive;\n\t}\n\tif (fdc != 1 && fdc != 0) {\n\t\tpr_info(\"bad fdc value\\n\");\n\t\treturn;\n\t}\n\tset_dor(fdc, ~0, 8);\n#if N_FDC > 1\n\tset_dor(1 - fdc, ~8, 0);\n#endif\n\tif (FDCS->rawcmd == 2)\n\t\treset_fdc_info(1);\n\tif (fd_inb(FD_STATUS) != STATUS_READY)\n\t\tFDCS->reset = 1;\n}\n",
+  "seconds": 3.503,
+  "attempts": 1,
+  "utc": "2026-12-15T07:47:07+00:00",
+  "sha256": "6e59c7937b9df2139bbc9cb52512d0c6f98ea1b03152ad7714c40041ccd13996",
+  "idx": 350,
+  "pair_id": "350:351",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

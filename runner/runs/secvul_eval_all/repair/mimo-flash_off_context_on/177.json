@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 428,
+  "completion_tokens": 23,
+  "total_tokens": 451,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 6.636e-05,
+  "opencode_list_cost": 6.636e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"int sqlite3CheckObjectName(\",\"new\":\"int sqlite3CheckObjectName(\"}]}",
+  "edits": [
+    {
+      "old": "int sqlite3CheckObjectName(",
+      "new": "int sqlite3CheckObjectName("
+    }
+  ],
+  "fixed_code": "int sqlite3CheckObjectName(\n  Parse *pParse,            /* Parsing context */\n  const char *zName,        /* Name of the object to check */\n  const char *zType,        /* Type of this object */\n  const char *zTblName      /* Parent table name for triggers and indexes */\n){\n  sqlite3 *db = pParse->db;\n  if( sqlite3WritableSchema(db) || db->init.imposterTable ){\n    /* Skip these error checks for writable_schema=ON */\n    return SQLITE_OK;\n  }\n  if( db->init.busy ){\n    if( sqlite3_stricmp(zType, db->init.azInit[0])\n     || sqlite3_stricmp(zName, db->init.azInit[1])\n     || sqlite3_stricmp(zTblName, db->init.azInit[2])\n    ){\n      if( sqlite3Config.bExtraSchemaChecks ){\n        sqlite3ErrorMsg(pParse, \"\"); /* corruptSchema() will supply the error */\n        return SQLITE_ERROR;\n      }\n    }\n  }else{\n    if( pParse->nested==0 \n     && 0==sqlite3StrNICmp(zName, \"sqlite_\", 7)\n    ){\n      sqlite3ErrorMsg(pParse, \"object name reserved for internal use: %s\",\n                      zName);\n      return SQLITE_ERROR;\n    }\n  }\n  return SQLITE_OK;\n}",
+  "seconds": 3.066,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:52+00:00",
+  "sha256": "0e5f8ba137fd57659cae5920f204890c795e172f80ab2631b44e0106c3371dfa",
+  "idx": 15057,
+  "pair_id": "15057:15059",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

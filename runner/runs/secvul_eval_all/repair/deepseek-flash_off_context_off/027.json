@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 396,
+  "completion_tokens": 209,
+  "total_tokens": 605,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00022176,
+  "opencode_list_cost": 0.0003696,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tint err = 0;\\n\\tint status = BLKIF_RSP_OKAY;\\n\\tstruct block_device *bdev = blkif->vbd.bdev;\\n\\tunsigned long secure;\",\"new\":\"\\tint err = 0;\\n\\tint status = BLKIF_RSP_OKAY;\\n\\tunsigned long secure;\"},{\"old\":\"\\terr = blkdev_issue_discard(bdev, req->u.discard.sector_number,\\n\\t\\t\\t\\t   req->u.discard.nr_sectors,\\n\\t\\t\\t\\t   GFP_KERNEL, secure);\",\"new\":\"\\terr = blkdev_issue_discard(blkif->vbd.bdev, req->u.discard.sector_number,\\n\\t\\t\\t\\t   req->u.discard.nr_sectors,\\n\\t\\t\\t\\t   GFP_KERNEL, secure);\"}]}",
+  "edits": [
+    {
+      "old": "\tint err = 0;\n\tint status = BLKIF_RSP_OKAY;\n\tstruct block_device *bdev = blkif->vbd.bdev;\n\tunsigned long secure;",
+      "new": "\tint err = 0;\n\tint status = BLKIF_RSP_OKAY;\n\tunsigned long secure;"
+    },
+    {
+      "old": "\terr = blkdev_issue_discard(bdev, req->u.discard.sector_number,\n\t\t\t\t   req->u.discard.nr_sectors,\n\t\t\t\t   GFP_KERNEL, secure);",
+      "new": "\terr = blkdev_issue_discard(blkif->vbd.bdev, req->u.discard.sector_number,\n\t\t\t\t   req->u.discard.nr_sectors,\n\t\t\t\t   GFP_KERNEL, secure);"
+    }
+  ],
+  "fixed_code": "static int dispatch_discard_io(struct xen_blkif *blkif,\n\t\t\t\tstruct blkif_request *req)\n{\n\tint err = 0;\n\tint status = BLKIF_RSP_OKAY;\n\tunsigned long secure;\n\n\tblkif->st_ds_req++;\n\n\txen_blkif_get(blkif);\n\tsecure = (blkif->vbd.discard_secure &&\n\t\t (req->u.discard.flag & BLKIF_DISCARD_SECURE)) ?\n\t\t BLKDEV_DISCARD_SECURE : 0;\n\n\terr = blkdev_issue_discard(blkif->vbd.bdev, req->u.discard.sector_number,\n\t\t\t\t   req->u.discard.nr_sectors,\n\t\t\t\t   GFP_KERNEL, secure);\n\n\tif (err == -EOPNOTSUPP) {\n\t\tpr_debug(DRV_PFX \"discard op failed, not supported\\n\");\n\t\tstatus = BLKIF_RSP_EOPNOTSUPP;\n\t} else if (err)\n\t\tstatus = BLKIF_RSP_ERROR;\n\n\tmake_response(blkif, req->u.discard.id, req->operation, status);\n\txen_blkif_put(blkif);\n\treturn err;\n}\n",
+  "seconds": 3.864,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:04+00:00",
+  "sha256": "2ba4d884fd60f238ff4844a46f9fcba794ed55e170272c294d48b3423886321a",
+  "idx": 655,
+  "pair_id": "655:656",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

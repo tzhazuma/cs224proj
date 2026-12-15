@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 594,
+  "completion_tokens": 505,
+  "total_tokens": 1099,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 454,
+  "content_preview": "{\"edits\":[{\"old\":\"WLog_ERR(TAG, \\\"Incorrect negotiation request type %\\\" PRIu8 \\\"\\\", type);\",\"new\":\"WLog_ERR(TAG, \\\"Incorrect negotiation request type %\\\" PRIu8, type);\"}]}",
+  "edits": [
+    {
+      "old": "WLog_ERR(TAG, \"Incorrect negotiation request type %\" PRIu8 \"\", type);",
+      "new": "WLog_ERR(TAG, \"Incorrect negotiation request type %\" PRIu8, type);"
+    }
+  ],
+  "fixed_code": "BOOL nego_read_request(rdpNego* nego, wStream* s)\n{\n\tBYTE li;\n\tBYTE type;\n\tUINT16 length;\n\n\tif (!tpkt_read_header(s, &length))\n\t\treturn FALSE;\n\n\tif (!tpdu_read_connection_request(s, &li, length))\n\t\treturn FALSE;\n\n\tif (li != Stream_GetRemainingLength(s) + 6)\n\t{\n\t\tWLog_ERR(TAG, \"Incorrect TPDU length indicator.\");\n\t\treturn FALSE;\n\t}\n\n\tif (!nego_read_request_token_or_cookie(nego, s))\n\t{\n\t\tWLog_ERR(TAG, \"Failed to parse routing token or cookie.\");\n\t\treturn FALSE;\n\t}\n\n\tif (Stream_GetRemainingLength(s) >= 8)\n\t{\n\t\t/* rdpNegData (optional) */\n\t\tStream_Read_UINT8(s, type); /* Type */\n\n\t\tif (type != TYPE_RDP_NEG_REQ)\n\t\t{\n\t\t\tWLog_ERR(TAG, \"Incorrect negotiation request type %\" PRIu8, type);\n\t\t\treturn FALSE;\n\t\t}\n\n\t\tnego_process_negotiation_request(nego, s);\n\t}\n\n\treturn tpkt_ensure_stream_consumed(s, length);\n}",
+  "seconds": 3.988,
+  "attempts": 1,
+  "utc": "2026-12-15T07:46:30+00:00",
+  "sha256": "b0f5e8010f40f9251172faff6675a59605deb02a054593cf1e904f98c2a6dd36",
+  "idx": 7325,
+  "pair_id": "7325:7330",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

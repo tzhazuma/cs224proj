@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 522,
+  "completion_tokens": 248,
+  "total_tokens": 770,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00668448,
+  "opencode_list_cost": 0.00167112,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"if (L->hookmask & LUA_MASKRET) {  /* is return hook on? */\\n    int ftransfer;\\n    ci->func += delta;  /* if vararg, back to virtual 'func' */\\n    ftransfer = cast(unsigned short, firstres - ci->func);\\n    luaD_hook(L, LUA_HOOKRET, -1, ftransfer, nres);  /* call it */\\n    ci->func -= delta;\\n  }\",\n    \"new\": \"if (L->hookmask & LUA_MASKRET) {  /* is return hook on? */\\n    int ftransfer;\\n    ci->func += delta;  /* if vararg, back to virtual 'func' */\\n    ftransfer = cast(unsigned short, firstres - ci->func);\\n    luaD_hook(L, LUA_HOOKRET, -1, ftransfer, nres);  /* call it */\\n    ci->func -= delta;\\n  }\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "if (L->hookmask & LUA_MASKRET) {  /* is return hook on? */\n    int ftransfer;\n    ci->func += delta;  /* if vararg, back to virtual 'func' */\n    ftransfer = cast(unsigned short, firstres - ci->func);\n    luaD_hook(L, LUA_HOOKRET, -1, ftransfer, nres);  /* call it */\n    ci->func -= delta;\n  }",
+      "new": "if (L->hookmask & LUA_MASKRET) {  /* is return hook on? */\n    int ftransfer;\n    ci->func += delta;  /* if vararg, back to virtual 'func' */\n    ftransfer = cast(unsigned short, firstres - ci->func);\n    luaD_hook(L, LUA_HOOKRET, -1, ftransfer, nres);  /* call it */\n    ci->func -= delta;\n  }"
+    }
+  ],
+  "fixed_code": "static StkId rethook (lua_State *L, CallInfo *ci, StkId firstres, int nres) {\n  ptrdiff_t oldtop = savestack(L, L->top);  /* hook may change top */\n  int delta = 0;\n  if (isLuacode(ci)) {\n    Proto *p = clLvalue(s2v(ci->func))->p;\n    if (p->is_vararg)\n      delta = ci->u.l.nextraargs + p->numparams + 1;\n    if (L->top < ci->top)\n      L->top = ci->top;  /* correct top to run hook */\n  }\n  if (L->hookmask & LUA_MASKRET) {  /* is return hook on? */\n    int ftransfer;\n    ci->func += delta;  /* if vararg, back to virtual 'func' */\n    ftransfer = cast(unsigned short, firstres - ci->func);\n    luaD_hook(L, LUA_HOOKRET, -1, ftransfer, nres);  /* call it */\n    ci->func -= delta;\n  }\n  if (isLua(ci->previous))\n    L->oldpc = ci->previous->u.l.savedpc;  /* update 'oldpc' */\n  return restorestack(L, oldtop);\n}",
+  "seconds": 4.066,
+  "attempts": 1,
+  "utc": "2026-12-15T07:26:01+00:00",
+  "sha256": "2e4ae4687c52cfecbee5a4d0bc0b5fa3fd2967ad8040dcd10bbb700efd7dd71e",
+  "idx": 15421,
+  "pair_id": "15421:15420",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

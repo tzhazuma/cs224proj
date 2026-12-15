@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 235,
+  "completion_tokens": 83,
+  "total_tokens": 318,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010206,
+  "opencode_list_cost": 0.0001701,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0) {\",\"new\":\"\\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0 || ferror(f)) {\"}]}",
+  "edits": [
+    {
+      "old": "\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0) {",
+      "new": "\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0 || ferror(f)) {"
+    }
+  ],
+  "fixed_code": "writefile(const char *name, struct string *s)\n{\n\tFILE *f;\n\tint ret;\n\n\tf = fopen(name, \"w\");\n\tif (!f) {\n\t\twarn(\"open %s:\", name);\n\t\treturn -1;\n\t}\n\tret = 0;\n\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0 || ferror(f)) {\n\t\twarn(\"write %s:\", name);\n\t\tret = -1;\n\t}\n\tfclose(f);\n\n\treturn ret;\n}",
+  "seconds": 2.418,
+  "attempts": 1,
+  "utc": "2026-12-15T07:25:21+00:00",
+  "sha256": "3745573e9ff5bb0e9bc29e5da3dd3e8b2278a117a8f593b85db72bf2c5bc31bb",
+  "idx": 17457,
+  "pair_id": "17457:17458",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

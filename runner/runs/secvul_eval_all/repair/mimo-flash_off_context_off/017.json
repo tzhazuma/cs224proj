@@ -1,0 +1,118 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 3593,
+  "completion_tokens": 2449,
+  "total_tokens": 6042,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00118874,
+  "opencode_list_cost": 0.00118874,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"        ND_TCHECK2(*message, 2 + len);\\n        ICHECK(i, 2 + len);\\n\\n        switch(type) {\",\"new\":\"        if (len > length || i > length - 4 || len + 2 > length - 4 - i)\\n            goto trunc;\\n\\n        switch(type) {\"},{\"old\":\"        case MESSAGE_ACK_REQ: {\\n            u_short nonce, interval;\\n            if (!ndo->ndo_vflag)\\n                ND_PRINT((ndo, \\\" ack-req\\\"));\\n            else {\\n                ND_PRINT((ndo, \\\"\\\\n\\\\tAcknowledgment Request \\\"));\\n                if(len < 6) goto invalid;\",\"new\":\"        case MESSAGE_ACK_REQ: {\\n            u_short nonce, interval;\\n            if (!ndo->ndo_vflag)\\n                ND_PRINT((ndo, \\\" ack-req\\\"));\\n            else {\\n                ND_PRINT((ndo, \\\"\\\\n\\\\tAcknowledgment Request \\\"));\\n                if(len < 6) goto trunc;\"},{\"old\":\"        case MESSAGE_ACK: {\\n            u_short nonce;\\n            if (!ndo->ndo_vflag)\\n                ND_PRINT((ndo, \\\" ack\\\"));\\n            else {\\n        ",
+  "edits": [
+    {
+      "old": "        ND_TCHECK2(*message, 2 + len);\n        ICHECK(i, 2 + len);\n\n        switch(type) {",
+      "new": "        if (len > length || i > length - 4 || len + 2 > length - 4 - i)\n            goto trunc;\n\n        switch(type) {"
+    },
+    {
+      "old": "        case MESSAGE_ACK_REQ: {\n            u_short nonce, interval;\n            if (!ndo->ndo_vflag)\n                ND_PRINT((ndo, \" ack-req\"));\n            else {\n                ND_PRINT((ndo, \"\\n\\tAcknowledgment Request \"));\n                if(len < 6) goto invalid;",
+      "new": "        case MESSAGE_ACK_REQ: {\n            u_short nonce, interval;\n            if (!ndo->ndo_vflag)\n                ND_PRINT((ndo, \" ack-req\"));\n            else {\n                ND_PRINT((ndo, \"\\n\\tAcknowledgment Request \"));\n                if(len < 6) goto trunc;"
+    },
+    {
+      "old": "        case MESSAGE_ACK: {\n            u_short nonce;\n            if (!ndo->ndo_vflag)\n                ND_PRINT((ndo, \" ack\"));\n            else {\n                ND_PRINT((ndo, \"\\n\\tAcknowledgment \"));\n                if(len < 2) goto invalid;",
+      "new": "        case MESSAGE_ACK: {\n            u_short nonce;\n            if (!ndo->ndo_vflag)\n                ND_PRINT((ndo, \" ack\"));\n            else {\n                ND_PRINT((ndo, \"\\n\\tAcknowledgment \"));\n                if(len < 2) goto trunc;"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tHello \"));\n                if(len < 6) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tHello \"));\n                if(len < 6) goto trunc;"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tIHU \"));\n                if(len < 6) goto invalid;\n                txcost = EXTRACT_16BITS(message + 4);\n                interval = EXTRACT_16BITS(message + 6);\n                rc = network_address(message[2], message + 8, len - 6, address);\n                if(rc < 0) { ND_PRINT((ndo, \"%s\", tstr)); break; }",
+      "new": "                ND_PRINT((ndo, \"\\n\\tIHU \"));\n                if(len < 6) goto trunc;\n                txcost = EXTRACT_16BITS(message + 4);\n                interval = EXTRACT_16BITS(message + 6);\n                rc = network_address(message[2], message + 8, len - 6, address);\n                if(rc < 0) goto trunc;"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tRouter Id\"));\n                if(len < 10) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tRouter Id\"));\n                if(len < 10) goto trunc;"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tNext Hop\"));\n                if(len < 2) goto invalid;\n                rc = network_address(message[2], message + 4, len - 2, nh);\n                if(rc < 0) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tNext Hop\"));\n                if(len < 2) goto trunc;\n                rc = network_address(message[2], message + 4, len - 2, nh);\n                if(rc < 0) goto trunc;"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tUpdate\"));\n                if(len < 10) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tUpdate\"));\n                if(len < 10) goto trunc;"
+    },
+    {
+      "old": "                if(rc < 0) goto invalid;\n                interval = EXTRACT_16BITS(message + 6);",
+      "new": "                if(rc < 0) goto trunc;\n                interval = EXTRACT_16BITS(message + 6);"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tRequest \"));\n                if(len < 2) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tRequest \"));\n                if(len < 2) goto trunc;"
+    },
+    {
+      "old": "                if(rc < 0) goto invalid;\n                ND_PRINT((ndo, \"for %s\",",
+      "new": "                if(rc < 0) goto trunc;\n                ND_PRINT((ndo, \"for %s\","
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tMH-Request \"));\n                if(len < 14) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tMH-Request \"));\n                if(len < 14) goto trunc;"
+    },
+    {
+      "old": "                if(rc < 0) goto invalid;\n                plen = message[3] + (message[2] == 1 ? 96 : 0);",
+      "new": "                if(rc < 0) goto trunc;\n                plen = message[3] + (message[2] == 1 ? 96 : 0);"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tTS/PC \"));\n                if(len < 6) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tTS/PC \"));\n                if(len < 6) goto trunc;"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tHMAC \"));\n                if(len < 18) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tHMAC \"));\n                if(len < 18) goto trunc;"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tSS-Update\"));\n                if(len < 10) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tSS-Update\"));\n                if(len < 10) goto trunc;"
+    },
+    {
+      "old": "                                    len - parsed_len, prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    plen += 96;\n                parsed_len += rc;\n                rc = network_prefix(ae, src_plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, src_prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    src_plen += 96;\n                parsed_len += rc;\n\n                ND_PRINT((ndo, \" %s from\", format_prefix(ndo, prefix, plen)));",
+      "new": "                                    len - parsed_len, prefix);\n                if(rc < 0) goto trunc;\n                if(ae == 1)\n                    plen += 96;\n                parsed_len += rc;\n                rc = network_prefix(ae, src_plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, src_prefix);\n                if(rc < 0) goto trunc;\n                if(ae == 1)\n                    src_plen += 96;\n                parsed_len += rc;\n\n                ND_PRINT((ndo, \" %s from\", format_prefix(ndo, prefix, plen)));"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tSS-Request \"));\n                if(len < 3) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tSS-Request \"));\n                if(len < 3) goto trunc;"
+    },
+    {
+      "old": "                rc = network_prefix(ae, plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    plen += 96;\n                parsed_len += rc;\n                rc = network_prefix(ae, src_plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, src_prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    src_plen += 96;\n                parsed_len += rc;\n                if(ae == 0) {",
+      "new": "                rc = network_prefix(ae, plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, prefix);\n                if(rc < 0) goto trunc;\n                if(ae == 1)\n                    plen += 96;\n                parsed_len += rc;\n                rc = network_prefix(ae, src_plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, src_prefix);\n                if(rc < 0) goto trunc;\n                if(ae == 1)\n                    src_plen += 96;\n                parsed_len += rc;\n                if(ae == 0) {"
+    },
+    {
+      "old": "                ND_PRINT((ndo, \"\\n\\tSS-MH-Request \"));\n                if(len < 14) goto invalid;",
+      "new": "                ND_PRINT((ndo, \"\\n\\tSS-MH-Request \"));\n                if(len < 14) goto trunc;"
+    },
+    {
+      "old": "                rc = network_prefix(ae, plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    plen += 96;\n                parsed_len += rc;\n                rc = network_prefix(ae, src_plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, src_prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    src_plen += 96;\n                ND_PRINT((ndo, \"(%u hops) for (%s, \",",
+      "new": "                rc = network_prefix(ae, plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, prefix);\n                if(rc < 0) goto trunc;\n                if(ae == 1)\n                    plen += 96;\n                parsed_len += rc;\n                rc = network_prefix(ae, src_plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, src_prefix);\n                if(rc < 0) goto trunc;\n                if(ae == 1)\n                    src_plen += 96;\n                ND_PRINT((ndo, \"(%u hops) for (%s, \","
+    },
+    {
+      "old": "        switch(type) {\n        case MESSAGE_PADN: {",
+      "new": "        switch(type) {\n        case MESSAGE_PADN: {\n            /* nothing to check */"
+    }
+  ],
+  "seconds": 33.53,
+  "attempts": 1,
+  "utc": "2026-12-15T07:26:55+00:00",
+  "sha256": "2b54424d0aae46e348ff6350eead89ea347723931758daf0849855294767496a",
+  "idx": 20228,
+  "pair_id": "20228:20229",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

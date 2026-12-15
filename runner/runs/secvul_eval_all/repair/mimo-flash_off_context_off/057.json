@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 276,
+  "completion_tokens": 58,
+  "total_tokens": 334,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 5.488e-05,
+  "opencode_list_cost": 5.488e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif (nla->nla_len > A - skb->len)\\n\\t\\treturn 0;\",\"new\":\"\\tif (nla->nla_len > skb->len - A)\\n\\t\\treturn 0;\"}]}",
+  "edits": [
+    {
+      "old": "\tif (nla->nla_len > A - skb->len)\n\t\treturn 0;",
+      "new": "\tif (nla->nla_len > skb->len - A)\n\t\treturn 0;"
+    }
+  ],
+  "fixed_code": "static u64 __skb_get_nlattr_nest(u64 ctx, u64 A, u64 X, u64 r4, u64 r5)\n{\n\tstruct sk_buff *skb = (struct sk_buff *)(long) ctx;\n\tstruct nlattr *nla;\n\n\tif (skb_is_nonlinear(skb))\n\t\treturn 0;\n\n\tif (A > skb->len - sizeof(struct nlattr))\n\t\treturn 0;\n\n\tnla = (struct nlattr *) &skb->data[A];\n\tif (nla->nla_len > skb->len - A)\n\t\treturn 0;\n\n\tnla = nla_find_nested(nla, X);\n\tif (nla)\n\t\treturn (void *) nla - (void *) skb->data;\n\n\treturn 0;\n}\n",
+  "seconds": 3.872,
+  "attempts": 1,
+  "utc": "2026-12-15T07:29:38+00:00",
+  "sha256": "671d77f152048d09939a4a0bee218d886241737123216393b04a9c3a110288c4",
+  "idx": 304,
+  "pair_id": "304:306",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

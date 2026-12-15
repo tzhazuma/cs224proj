@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 650,
+  "completion_tokens": 62,
+  "total_tokens": 712,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010836,
+  "opencode_list_cost": 0.00010836,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\tprintf(\\\"modify_bar_registration: bypass for pci-gvt\\\\n\\\");\\n\\t\\treturn;\",\"new\":\"\\t\\tprintf(\\\"modify_bar_registration: bypass for pci-gvt\\\\n\\\");\\n\\t\\treturn 0;\"}]}",
+  "edits": [
+    {
+      "old": "\t\tprintf(\"modify_bar_registration: bypass for pci-gvt\\n\");\n\t\treturn;",
+      "new": "\t\tprintf(\"modify_bar_registration: bypass for pci-gvt\\n\");\n\t\treturn 0;"
+    }
+  ],
+  "fixed_code": "modify_bar_registration(struct pci_vdev *dev, int idx, int registration)\n{\n\tint error;\n\tstruct inout_port iop;\n\tstruct mem_range mr;\n\n\tif (is_pci_gvt(dev)) {\n\t\t/* GVT device is the only one who traps the pci bar access and\n\t\t * intercepts the corresponding contents in kernel. It needs\n\t\t * register pci resource only, but no need to register the\n\t\t * region.\n\t\t *\n\t\t * FIXME: This is a short term solution. This patch will be\n\t\t * obsoleted with the migration of using OVMF to do bar\n\t\t * addressing and generate ACPI PCI resource from using\n\t\t * acrn-dm.\n\t\t */\n\t\tprintf(\"modify_bar_registration: bypass for pci-gvt\\n\");\n\t\treturn 0;\n\t}\n\tswitch (dev->bar[idx].type) {\n\tcase PCIBAR_IO:\n\t\tbzero(&iop, sizeof(struct inout_port));\n\t\tiop.name = dev->name;\n\t\tiop.port = dev->bar[idx].addr;\n\t\tiop.size = dev->bar[idx].size;\n\t\tif (registration) {\n\t\t\tiop.flags = IOPORT_F_INOUT;\n\t\t\tiop.handler = pci_emul_io_handler;\n\t\t\tiop.arg = dev;\n\t\t\terror = register_inout(&iop);\n\t\t} else\n\t\t\terror = unregister_inout(&iop);\n\t\tbreak;\n\tcase PCIBAR_MEM32:\n\tcase PCIBAR_MEM64:\n\t\tbzero(&mr, sizeof(struct mem_range));\n\t\tmr.name = dev->name;\n\t\tmr.base = dev->bar[idx].addr;\n\t\tmr.size = dev->bar[idx].size;\n\t\tif (registration) {\n\t\t\tmr.flags = MEM_F_RW;\n\t\t\tmr.handler = pci_emul_mem_handler;\n\t\t\tmr.arg1 = dev;\n\t\t\tmr.arg2 = idx;\n\t\t\terror = register_mem(&mr);\n\t\t} else\n\t\t\terror = unregister_mem(&mr);\n\t\tbreak;\n\tdefault:\n\t\terror = EINVAL;\n\t\tbreak;\n\t}\n\tassert(error == 0);\n}",
+  "seconds": 4.487,
+  "attempts": 1,
+  "utc": "2026-12-15T07:32:14+00:00",
+  "sha256": "bb47895bd3eb5192a35c438fd2fcc233ef0b37d80f4ed175dfea02ef224234ee",
+  "idx": 15009,
+  "pair_id": "15009:15033",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

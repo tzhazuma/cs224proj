@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 690,
+  "completion_tokens": 141,
+  "total_tokens": 831,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00587664,
+  "opencode_list_cost": 0.00146916,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    /* Copy entries from the old table. */\\n    to_process = self->mt_used;\\n    for (oldentry = oldtable; to_process > 0; oldentry++) {\\n        if (oldentry->me_key != NULL) {\\n            to_process--;\",\"new\":\"    /* Copy entries from the old table. */\\n    to_process = self->mt_used;\\n    for (oldentry = oldtable; to_process > 0; oldentry++) {\\n        if (oldentry->me_key == NULL) {\\n            continue;\\n        }\\n        to_process--;\"}]}",
+  "edits": [
+    {
+      "old": "    /* Copy entries from the old table. */\n    to_process = self->mt_used;\n    for (oldentry = oldtable; to_process > 0; oldentry++) {\n        if (oldentry->me_key != NULL) {\n            to_process--;",
+      "new": "    /* Copy entries from the old table. */\n    to_process = self->mt_used;\n    for (oldentry = oldtable; to_process > 0; oldentry++) {\n        if (oldentry->me_key == NULL) {\n            continue;\n        }\n        to_process--;"
+    }
+  ],
+  "fixed_code": "_PyMemoTable_ResizeTable(PyMemoTable *self, Py_ssize_t min_size)\n{\n    PyMemoEntry *oldtable = NULL;\n    PyMemoEntry *oldentry, *newentry;\n    Py_ssize_t new_size = MT_MINSIZE;\n    Py_ssize_t to_process;\n\n    assert(min_size > 0);\n\n    /* Find the smallest valid table size >= min_size. */\n    while (new_size < min_size && new_size > 0)\n        new_size <<= 1;\n    if (new_size <= 0) {\n        PyErr_NoMemory();\n        return -1;\n    }\n    /* new_size needs to be a power of two. */\n    assert((new_size & (new_size - 1)) == 0);\n\n    /* Allocate new table. */\n    oldtable = self->mt_table;\n    self->mt_table = PyMem_NEW(PyMemoEntry, new_size);\n    if (self->mt_table == NULL) {\n        self->mt_table = oldtable;\n        PyErr_NoMemory();\n        return -1;\n    }\n    self->mt_allocated = new_size;\n    self->mt_mask = new_size - 1;\n    memset(self->mt_table, 0, sizeof(PyMemoEntry) * new_size);\n\n    /* Copy entries from the old table. */\n    to_process = self->mt_used;\n    for (oldentry = oldtable; to_process > 0; oldentry++) {\n        if (oldentry->me_key == NULL) {\n            continue;\n        }\n        to_process--;\n            /* newentry is a pointer to a chunk of the new\n               mt_table, so we're setting the key:value pair\n               in-place. */\n            newentry = _PyMemoTable_Lookup(self, oldentry->me_key);\n            newentry->me_key = oldentry->me_key;\n            newentry->me_value = oldentry->me_value;\n        }\n    }\n\n    /* Deallocate the old table. */\n    PyMem_FREE(oldtable);\n    return 0;\n}",
+  "seconds": 15.212,
+  "attempts": 1,
+  "utc": "2026-12-15T07:31:33+00:00",
+  "sha256": "a228390773342fbd0c4a18df9e4333a1617f2b04089f0cae3f8f83145d012f10",
+  "idx": 12381,
+  "pair_id": "12381:12371",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

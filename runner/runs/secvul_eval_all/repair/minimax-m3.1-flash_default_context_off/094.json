@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 2145,
+  "completion_tokens": 2012,
+  "total_tokens": 4157,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1951,
+  "content_preview": "{\"edits\":[{\"old\":\"case 0xbf: // bsr\\n\\t\\top->type = R_ANAL_OP_TYPE_CALL;\",\"new\":\"case 0xbf: // jmp\\n\\t\\top->type = R_ANAL_OP_TYPE_JMP;\"}]}",
+  "edits": [
+    {
+      "old": "case 0xbf: // bsr\n\t\top->type = R_ANAL_OP_TYPE_CALL;",
+      "new": "case 0xbf: // jmp\n\t\top->type = R_ANAL_OP_TYPE_JMP;"
+    }
+  ],
+  "fixed_code": "static int analop(RAnal *a, RAnalOp *op, ut64 addr, const ut8 *buf, int len, RAnalOpMask mask) {\n\tint opsize = -1;\n\top->type = -1;\n\topsize = 2;\n\tswitch (buf[0]) {\n\tcase 0x3f:\n\tcase 0x4f:\n\t\top->type = R_ANAL_OP_TYPE_MOV;\n\t\topsize = 4;\n\t\tbreak;\n\tcase 0x6f:\n\t\top->type = R_ANAL_OP_TYPE_MOV;\n\t\topsize = 6;\n\t\tbreak;\n\tcase 0x7f:\n\t\top->type = R_ANAL_OP_TYPE_LEA;\n\t\tif (len > 5) {\n\t\t\top->ptr = buf[2];\n\t\t\top->ptr |= buf[3]<<8;\n\t\t\top->ptr |= buf[4]<<16;\n\t\t\top->ptr |= ((ut32)(0xff&buf[5]))<<24;\n\t\t\top->ptr += addr;\n\t\t\topsize = 6;\n\t\t} else {\n\t\t\t// error\n\t\t\top->ptr = UT64_MAX;\n\t\t}\n\t\tbreak;\n\tcase 0xbf: // jmp\n\t\top->type = R_ANAL_OP_TYPE_JMP;\n\t\tif (len > 5) {\n\t\t\tst32 delta = buf[2];\n\t\t\tdelta |= buf[3]<<8;\n\t\t\tdelta |= buf[4]<<16;\n\t\t\tdelta |= buf[5]<<24;\n\t\t\top->jump = addr + delta;\n\t\t} else {\n\t\t\top->jump = UT64_MAX;\n\t\t}\n\t\top->fail = addr + 6;\n\t\topsize = 6;\n\t\tbreak;\n\tcase 0x00:\n\t\tif (buf[1] == 0x00) {\n\t\t\top->type = R_ANAL_OP_TYPE_TRAP;\n\t\t} else {\n\t\t\top->type = R_ANAL_OP_TYPE_JMP;\n\t\t\t{\n\t\t\t\tst8 delta = buf[0];\n\t\t\t\top->jump = addr + delta;\n\t\t\t}\n\t\t}\n\t\tbreak;\n\tcase 0xf0:\n\t\tif (buf[1]==0xb9) {\n\t\t\top->type = R_ANAL_OP_TYPE_RET;\n\t\t}\n\t\tbreak;\n\tdefault:\n\t\tswitch (buf[1]) {\n\t\tcase 0x00:\n\t\t\top->type = R_ANAL_OP_TYPE_CJMP; // BCC\n\t\t\tbreak;\n\t\tcase 0xf3:\n\t\t\top->type = R_ANAL_OP_TYPE_SHR;\n\t\t\tbreak;\n\t\tcase 0x96: // move.d r, r\n\t\t\tif (buf[0] >=0xc0) {\n\t\t\t\top->type = R_ANAL_OP_TYPE_CMP;\n\t\t\t} else {\n\t\t\t\top->type = R_ANAL_OP_TYPE_MOV;\n\t\t\t}\n\t\t\tbreak;\n\t\tcase 0xf2:\n\t\tcase 0x0b:\n\t\tcase 0x72:\n\t\t\top->type = R_ANAL_OP_TYPE_CMP;\n\t\t\tbreak;\n\t\tcase 0x05:\n\t\t\tif (buf[0] == 0xb0) {\n\t\t\t\top->type = R_ANAL_OP_TYPE_NOP;\n\t\t\t}\n\t\t\tbreak;\n\t\tcase 0x01:\n\t\tcase 0x02:\n\t\tcase 0xc2:\n\t\tcase 0xf5:\n\t\tcase 0x91:\n\t\tcase 0x41:\n\t\tcase 0x61:\n\t\tcase 0x65:\n\t\t\top->type = R_ANAL_OP_TYPE_ADD;\n\t\t\tbreak;\n\t\tcase 0x12:\n\t\tcase 0xf6:\n\t\tcase 0xe2:\n\t\t\top->type = R_ANAL_OP_TYPE_SUB;\n\t\t\tbreak;\n\t\tcase 0x82: // moveq i, r\n\t\tcase 0xba: // move.d [r], r\n\t\tcase 0xeb: // move.d r, [r]\n\t\tcase 0xc6: // move.d r, r\n\t\tcase 0x92: // moveq i, r\n\t\tcase 0x9b: // move.d i, r\n\t\tcase 0xbe: // move [sp+], srp\n\t\tcase 0x06:\n\t\tcase 0x26:\n\t\tcase 0xfb:\n\t\tcase 0x9a:\n\t\tcase 0xb2:\n\t\tcase 0xda:\n\t\tcase 0x2b:\n\t\tcase 0x6f:\n\t\tcase 0xa2:\n\t\tcase 0x2f:\n\t\tcase 0x8b:\n\t\tcase 0x1b:\n\t\tcase 0xaa:\n\t\tcase 0xa6:\n\t\tcase 0xb6:\n\t\t\top->type = R_ANAL_OP_TYPE_MOV;\n\t\t\tbreak;\n\t\tcase 0xe0:\n\t\t\top->type = R_ANAL_OP_TYPE_JMP;\n\t\t\t{\n\t\t\t\tst8 delta = buf[0];\n\t\t\t\top->jump = addr + delta;\n\t\t\t}\n\t\t\tbreak;\n\t\tcase 0x10:\n\t\tcase 0x30:\n\t\tcase 0x20:\n\t\tcase 0x2d:\n\t\t\top->type = R_ANAL_OP_TYPE_CJMP;\n\t\t\top->jump = addr + buf[0];\n\t\t\top->fail = addr + 2; // delay slot here?\n\t\t\tbreak;\n\t\tcase 0xbf:\n\t\t\top->type = R_ANAL_OP_TYPE_CALL; // bsr\n\t\t\tbreak;\n\t\tcase 0xb9:\n\t\t\top->type = R_ANAL_OP_TYPE_UJMP; // jsr reg\n\t\t\tbreak;\n\t\t}\n\t}\n#if 0\n\tswitch (*buf) {\n\tcase 0x3f: // adds.w N, R\n\t\topsize = 4;\n\tcase 0x01:\n\tcase 0x53: // addi, acr.w, r3, acr\n\tcase 0x04:\n\tcase 0x61:\n\tcase 0x62:\n\tcase 0x63:\n\t\top->type = R_ANAL_OP_TYPE_ADD;\n\t\tbreak;\n\tcase 0x88:\n\tcase 0x84:\n\tcase 0x81:\n\tcase 0x8c:\n\tcase 0xad:\n\t\top->type = R_ANAL_OP_TYPE_SUB;\n\t\tbreak;\n\tcase 0x7f: // lapc <addr>, <reg>\n\t\top->type = R_ANAL_OP_TYPE_LEA;\n\t\tbreak;\n\tcase 0xcf:\n\tcase 0xbe:\n\tcase 0x60:\n\tcase 0x6f:\n\tcase 0x6a: // move.d reg, reg\n\tcase 0x7e:\n\tcase 0xfe:\n\t\top->type = R_ANAL_OP_TYPE_MOV;\n\t\tbreak;\n\tcase 0x00:\n\t\top->type = R_ANAL_OP_TYPE_JMP;\n\t\t// jsr acr\n\t\tbreak;\n\tcase 0xff:\n\t\topsize = 6;\n\tcase 0x14:\n\tcase 0x0e:\n\tcase 0x1a:\n\tcase 0x9c:\n\tcase 0x6d: // bne\n\t\top->type = R_ANAL_OP_TYPE_CJMP;\n\t\t// jsr acr\n\t\tbreak;\n\tcase 0xbf:\n\t\topsize = 6;\n\tcase 0xb1:\n\tcase 0xb2:\n\tcase 0xb3:\n\tcase 0xb4:\n\tcase 0xb5:\n\tcase 0xb6:\n\tcase 0xb7:\n\tcase 0xb8:\n\tcase 0xb9:\n\t\top->type = R_ANAL_OP_TYPE_UJMP;\n\t\t// jsr acr\n\t\tbreak;\n\tcase 0x8f: // test.b [acr]\n\tcase 0xc0:\n\tcase 0xe1:\n\tcase 0xaa:\n\t\top->type = R_ANAL_OP_TYPE_CMP;\n\t\tbreak;\n\tdefault:\n\t\tswitch (*w) {\n\t\tcase 0xb0b9: //// jsr r0\n\t\t\top->type = R_ANAL_OP_TYPE_CJMP;\n\t\t\tbreak;\n\t\tcase 0xb005:\n\t\tcase 0x05b0:\n\t\t\top->type = R_ANAL_OP_TYPE_NOP;\n\t\t\tbreak;\n\t\tcase 0xf0b9:\n\t\tcase 0xb9f0:\n\t\t\top->type = R_ANAL_OP_TYPE_RET;\n\t\t\tbreak;\n\t\tdefault:\n\t\t\top->type = R_ANAL_OP_TYPE_MOV;\n\t\t\tbreak;\n\t\t}\n\t}\n#endif\n\top->size = opsize;\n\t//op->delay = 1;\n\treturn opsize;\n}",
+  "seconds": 14.451,
+  "attempts": 1,
+  "utc": "2026-12-15T07:42:01+00:00",
+  "sha256": "8fd18948c87e15006b5edfb4e9c7bf3942ab75427f1bb0b46794d10c98cea6ee",
+  "idx": 11081,
+  "pair_id": "11081:11082",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 342,
+  "completion_tokens": 94,
+  "total_tokens": 436,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00329472,
+  "opencode_list_cost": 0.00082368,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"  BrowserThread::PostTask(\\n       BrowserThread::IO, FROM_HERE,\\n       base::BindOnce(\\n           &ClearCookiesOnIO,\",\n    \"new\": \"  BrowserThread::PostTask(\\n       BrowserThread::IO, FROM_HERE,\\n       base::BindOnce(\\n           &ClearCookiesOnIO,\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "  BrowserThread::PostTask(\n       BrowserThread::IO, FROM_HERE,\n       base::BindOnce(\n           &ClearCookiesOnIO,",
+      "new": "  BrowserThread::PostTask(\n       BrowserThread::IO, FROM_HERE,\n       base::BindOnce(\n           &ClearCookiesOnIO,"
+    }
+  ],
+  "fixed_code": " void NetworkHandler::ClearBrowserCookies(\n     std::unique_ptr<ClearBrowserCookiesCallback> callback) {\n  if (!process_) {\n     callback->sendFailure(Response::InternalError());\n     return;\n   }\n\n  BrowserThread::PostTask(\n       BrowserThread::IO, FROM_HERE,\n       base::BindOnce(\n           &ClearCookiesOnIO,\n          base::Unretained(\n              process_->GetStoragePartition()->GetURLRequestContext()),\n           std::move(callback)));\n }\n",
+  "seconds": 3.563,
+  "attempts": 1,
+  "utc": "2026-12-15T07:29:01+00:00",
+  "sha256": "9cc74c32e2dd90ff06d7c01bb1347199a877f649c2b4c5ad2643b125d934caf8",
+  "idx": 23247,
+  "pair_id": "23247:23259",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

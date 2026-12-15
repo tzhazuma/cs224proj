@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 469,
+  "completion_tokens": 3216,
+  "total_tokens": 3685,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 3125,
+  "content_preview": "{\"edits\":[{\"old\":\"    putPrivmsg(serverEncode(bufferInfo.bufferName()), encMsg, network()->cipher(bufferInfo.bufferName()));\",\"new\":\"    putPrivmsg(bufferInfo.bufferName(), encMsg, network()->cipher(bufferInfo.bufferName()));\"},{\"old\":\"    putPrivmsg(serverEncode(bufferInfo.bufferName()), encMsg);\",\"new\":\"    putPrivmsg(bufferInfo.bufferName(), encMsg);\"}]}",
+  "edits": [
+    {
+      "old": "    putPrivmsg(serverEncode(bufferInfo.bufferName()), encMsg, network()->cipher(bufferInfo.bufferName()));",
+      "new": "    putPrivmsg(bufferInfo.bufferName(), encMsg, network()->cipher(bufferInfo.bufferName()));"
+    },
+    {
+      "old": "    putPrivmsg(serverEncode(bufferInfo.bufferName()), encMsg);",
+      "new": "    putPrivmsg(bufferInfo.bufferName(), encMsg);"
+    }
+  ],
+  "fixed_code": "void CoreUserInputHandler::handleSay(const BufferInfo &bufferInfo, const QString &msg)\n{\n    if (bufferInfo.bufferName().isEmpty() || !bufferInfo.acceptsRegularMessages())\n        return;  // server buffer\n\n    QByteArray encMsg = channelEncode(bufferInfo.bufferName(), msg);\n#ifdef HAVE_QCA2\n    putPrivmsg(bufferInfo.bufferName(), encMsg, network()->cipher(bufferInfo.bufferName()));\n#else\n    putPrivmsg(bufferInfo.bufferName(), encMsg);\n#endif\n    emit displayMsg(Message::Plain, bufferInfo.type(), bufferInfo.bufferName(), msg, network()->myNick(), Message::Self);\n}",
+  "seconds": 26.862,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:19+00:00",
+  "sha256": "44d2e8b2c1d5cf9ce955c27cc5d930c6c4fc8ce5c62d9a043d0af20956526999",
+  "idx": 7565,
+  "pair_id": "7565:7568",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

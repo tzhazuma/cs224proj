@@ -118,10 +118,13 @@ def paired(task, rows, off, on):
     losses = sum(correct(i,off[i]) and not correct(i,on[i]) for i in ids)
     out = dict(n=len(ids), gained=gains, lost=losses,
                delta_rate_pp=100*(gains-losses)/len(ids) if ids else None)
-    if task=="detection" and ids:
-        def f1(recs):
-            return detection_scores([(rows[i],recs[i]) for i in ids])["strict"]["macro_f1"]
-        out["delta_macro_f1"] = f1(on)-f1(off)
+    if task=="detection":
+        if ids:
+            def f1(recs):
+                return detection_scores([(rows[i],recs[i]) for i in ids])["strict"]["macro_f1"]
+            out["delta_macro_f1"] = f1(on)-f1(off)
+        else:
+            out["delta_macro_f1"] = None
     return out
 
 

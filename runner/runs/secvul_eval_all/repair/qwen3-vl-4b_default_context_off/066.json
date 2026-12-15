@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 471,
+  "completion_tokens": 73,
+  "total_tokens": 544,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \"frag6_print(netdissect_options *ndo, register const u_char *bp, register const u_char *bp2)\",\n      \"new\": \"frag6_print(netdissect_options *ndo, const u_char *bp, const u_char *bp2)\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "frag6_print(netdissect_options *ndo, register const u_char *bp, register const u_char *bp2)",
+      "new": "frag6_print(netdissect_options *ndo, const u_char *bp, const u_char *bp2)"
+    }
+  ],
+  "fixed_code": "frag6_print(netdissect_options *ndo, const u_char *bp, const u_char *bp2)\n{\n\tregister const struct ip6_frag *dp;\n\tregister const struct ip6_hdr *ip6;\n\n\tdp = (const struct ip6_frag *)bp;\n\tip6 = (const struct ip6_hdr *)bp2;\n\n\tND_TCHECK(dp->ip6f_offlg);\n\n\tif (ndo->ndo_vflag) {\n\t\tND_PRINT((ndo, \"frag (0x%08x:%d|%ld)\",\n\t\t       EXTRACT_32BITS(&dp->ip6f_ident),\n\t\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\n\t\t       sizeof(struct ip6_hdr) + EXTRACT_16BITS(&ip6->ip6_plen) -\n\t\t\t       (long)(bp - bp2) - sizeof(struct ip6_frag)));\n\t} else {\n\t\tND_PRINT((ndo, \"frag (%d|%ld)\",\n\t\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\n\t\t       sizeof(struct ip6_hdr) + EXTRACT_16BITS(&ip6->ip6_plen) -\n\t\t\t       (long)(bp - bp2) - sizeof(struct ip6_frag)));\n\t}\n\n\t/* it is meaningless to decode non-first fragment */\n\tif ((EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK) != 0)\n\t\treturn -1;\n\telse\n\t{\n\t\tND_PRINT((ndo, \" \"));\n\t\treturn sizeof(struct ip6_frag);\n\t}\ntrunc:\n\tND_PRINT((ndo, \"[|frag]\"));\n\treturn -1;\n}",
+  "seconds": 21.611,
+  "attempts": 1,
+  "utc": "2026-12-15T07:41:23+00:00",
+  "sha256": "9f4e23ef82d4dba4b94993fcf4747d0bfc47fd7498d57401ad2ccb04c30df7d1",
+  "idx": 8378,
+  "pair_id": "8378:8377",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

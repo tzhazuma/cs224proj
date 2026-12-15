@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 373,
+  "completion_tokens": 70,
+  "total_tokens": 443,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00011754,
+  "opencode_list_cost": 0.0001959,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tioctlsocket (s->fd, FIONBIO, (u_long FAR*)&block);\",\"new\":\"\\tu_long mode = block? 0: 1;\\n\\tioctlsocket (s->fd, FIONBIO, &mode);\"}]}",
+  "edits": [
+    {
+      "old": "\tioctlsocket (s->fd, FIONBIO, (u_long FAR*)&block);",
+      "new": "\tu_long mode = block? 0: 1;\n\tioctlsocket (s->fd, FIONBIO, &mode);"
+    }
+  ],
+  "fixed_code": "R_API int r_socket_block_time(RSocket *s, int block, int sec, int usec) {\n#if __UNIX__\n\tint ret, flags;\n#endif\n\tif (!s) {\n\t\treturn false;\n\t}\n#if __UNIX__\n\tflags = fcntl (s->fd, F_GETFL, 0);\n\tif (flags < 0) {\n\t\treturn false;\n\t}\n\tret = fcntl (s->fd, F_SETFL, block?\n\t\t\t(flags & ~O_NONBLOCK):\n\t\t\t(flags | O_NONBLOCK));\n\tif (ret < 0) {\n\t\treturn false;\n\t}\n#elif __WINDOWS__\n\tu_long mode = block? 0: 1;\n\tioctlsocket (s->fd, FIONBIO, &mode);\n#endif\n\tif (sec > 0 || usec > 0) {\n\t\tstruct timeval tv = {0};\n\t\ttv.tv_sec = sec;\n\t\ttv.tv_usec = usec;\n\t\tif (setsockopt (s->fd, SOL_SOCKET, SO_RCVTIMEO, (char *)&tv, sizeof (tv)) < 0) {\n\t\t\treturn false;\n\t\t}\n\t}\n\treturn true;\n}",
+  "seconds": 2.239,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:35+00:00",
+  "sha256": "5007e393ea3cdf65c842a80940b924158b934c8df32ef82e832bffad9ed2c75d",
+  "idx": 10942,
+  "pair_id": "10942:10937",
+  "split": "test",
+  "context_available": false,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

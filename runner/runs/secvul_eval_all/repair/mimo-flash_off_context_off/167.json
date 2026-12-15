@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 232,
+  "completion_tokens": 111,
+  "total_tokens": 343,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 6.356e-05,
+  "opencode_list_cost": 6.356e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif (aux->native)\\n\\t\\tdp_aux_native_handler(aux, isr);\\n\\telse\\n\\t\\tdp_aux_i2c_handler(aux, isr);\\n\\n\\tcomplete(&aux->comp);\",\"new\":\"\\tif (aux->native)\\n\\t\\tdp_aux_native_handler(aux, isr);\\n\\telse\\n\\t\\tdp_aux_i2c_handler(aux, isr);\\n\\n\\taux->cmd_busy = false;\\n\\tcomplete(&aux->comp);\"}]}",
+  "edits": [
+    {
+      "old": "\tif (aux->native)\n\t\tdp_aux_native_handler(aux, isr);\n\telse\n\t\tdp_aux_i2c_handler(aux, isr);\n\n\tcomplete(&aux->comp);",
+      "new": "\tif (aux->native)\n\t\tdp_aux_native_handler(aux, isr);\n\telse\n\t\tdp_aux_i2c_handler(aux, isr);\n\n\taux->cmd_busy = false;\n\tcomplete(&aux->comp);"
+    }
+  ],
+  "fixed_code": "void dp_aux_isr(struct drm_dp_aux *dp_aux)\n{\n\tu32 isr;\n\tstruct dp_aux_private *aux;\n\n\tif (!dp_aux) {\n\t\tDRM_ERROR(\"invalid input\\n\");\n\t\treturn;\n\t}\n\n\taux = container_of(dp_aux, struct dp_aux_private, dp_aux);\n\n\tisr = dp_catalog_aux_get_irq(aux->catalog);\n\n\tif (!aux->cmd_busy)\n\t\treturn;\n\n\tif (aux->native)\n\t\tdp_aux_native_handler(aux, isr);\n\telse\n\t\tdp_aux_i2c_handler(aux, isr);\n\n\taux->cmd_busy = false;\n\tcomplete(&aux->comp);\n}\n",
+  "seconds": 7.071,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:20+00:00",
+  "sha256": "e8b48686c72d2f0f7b0b7a2a668ad9cff867323b20c1fbb5be745f32f058ba33",
+  "idx": 875,
+  "pair_id": "875:876",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

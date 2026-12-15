@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 857,
+  "completion_tokens": 471,
+  "total_tokens": 1328,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 306,
+  "content_preview": "{\"edits\":[{\"old\":\"         if((value & PHSTAT3_SPDDPX1) != 0)\\n         {\\n            interface->linkSpeed = NIC_LINK_SPEED_100MBPS;\",\"new\":\"         if((value & PHSTAT3_SPDDPX2) != 0)\\n         {\\n            interface->linkSpeed = NIC_LINK_SPEED_100MBPS;\"},{\"old\":\"         if((value & PHSTAT3_SPDDPX2) != 0)\\n         {\\n            interface->duplexMode = NIC_FULL_DUPLEX_MODE;\",\"new\":\"         if((value & PHSTAT3_SPDDPX1) != 0)\\n         {\\n            interface->duplexMode = NIC_FULL_DUPLEX_MODE;\"}]}",
+  "edits": [
+    {
+      "old": "         if((value & PHSTAT3_SPDDPX1) != 0)\n         {\n            interface->linkSpeed = NIC_LINK_SPEED_100MBPS;",
+      "new": "         if((value & PHSTAT3_SPDDPX2) != 0)\n         {\n            interface->linkSpeed = NIC_LINK_SPEED_100MBPS;"
+    },
+    {
+      "old": "         if((value & PHSTAT3_SPDDPX2) != 0)\n         {\n            interface->duplexMode = NIC_FULL_DUPLEX_MODE;",
+      "new": "         if((value & PHSTAT3_SPDDPX1) != 0)\n         {\n            interface->duplexMode = NIC_FULL_DUPLEX_MODE;"
+    }
+  ],
+  "fixed_code": "void enc624j600EventHandler(NetInterface *interface)\n{\n   error_t error;\n   uint16_t status;\n   uint16_t value;\n\n   //Read interrupt status register\n   status = enc624j600ReadReg(interface, ENC624J600_REG_EIR);\n\n   //Check whether the link state has changed\n   if((status & EIR_LINKIF) != 0)\n   {\n      //Clear interrupt flag\n      enc624j600ClearBit(interface, ENC624J600_REG_EIR, EIR_LINKIF);\n      //Read Ethernet status register\n      value = enc624j600ReadReg(interface, ENC624J600_REG_ESTAT);\n\n      //Check link state\n      if((value & ESTAT_PHYLNK) != 0)\n      {\n         //Read PHY status register 3\n         value = enc624j600ReadPhyReg(interface, ENC624J600_PHY_REG_PHSTAT3);\n\n         //Get current speed\n         if((value & PHSTAT3_SPDDPX2) != 0)\n         {\n            interface->linkSpeed = NIC_LINK_SPEED_100MBPS;\n         }\n         else\n         {\n            interface->linkSpeed = NIC_LINK_SPEED_10MBPS;\n         }\n\n         //Determine the new duplex mode\n         if((value & PHSTAT3_SPDDPX1) != 0)\n         {\n            interface->duplexMode = NIC_FULL_DUPLEX_MODE;\n         }\n         else\n         {\n            interface->duplexMode = NIC_HALF_DUPLEX_MODE;\n         }\n\n         //Link is up\n         interface->linkState = TRUE;\n\n         //Update MAC configuration parameters for proper operation\n         enc624j600UpdateMacConfig(interface);\n      }\n      else\n      {\n         //Link is down\n         interface->linkState = FALSE;\n      }\n\n      //Process link state change event\n      nicNotifyLinkChange(interface);\n   }\n\n   //Check whether a packet has been received?\n   if((status & EIR_PKTIF) != 0)\n   {\n      //Clear interrupt flag\n      enc624j600ClearBit(interface, ENC624J600_REG_EIR, EIR_PKTIF);\n\n      //Process all pending packets\n      do\n      {\n         //Read incoming packet\n         error = enc624j600ReceivePacket(interface);\n\n         //No more data in the receive buffer?\n      } while(error != ERROR_BUFFER_EMPTY);\n   }\n\n   //Re-enable LINKIE and PKTIE interrupts\n   enc624j600SetBit(interface, ENC624J600_REG_EIE, EIE_LINKIE | EIE_PKTIE);\n}",
+  "seconds": 3.612,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:14+00:00",
+  "sha256": "8b1a6a01f78e7ce8fa4aa51b91a8833cc2f4af49ca563aea26a53e45f1fdf54b",
+  "idx": 17345,
+  "pair_id": "17345:17355",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

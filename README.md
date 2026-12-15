@@ -20,6 +20,10 @@ DeepSeek 在 SecVulEval 200 对函数上的修复评测以**参考修复匹配�
 > **2026-11-22 下一轮审计：** [`audit/next_iteration_audit.md`](audit/next_iteration_audit.md)，覆盖本轮五个新目录（`interpretable_baseline`、`pair_diff`、`codeql_triage`、`verifier_conservative`、`dynamic_coverage`）与 `research/next_iteration_rationale.md`；当前为 **Overall `PASS_WITH_WARNINGS`：40 PASS / 0 FAIL / 1 WARN（41 checks）**。当前仅剩 E5 方法学 WARN（预注册时间戳不可从产物验证）；F3/F4 已修复；本 README 已改用 `audit/next_iteration_audit.md` 与 `benchmark/results/NEXT_ITERATION.md`）。发布门禁 FAIL=0，但 WARN 必须与结果一起读；审计重跑后以文件 `Overall:` / `Checks:` 行为准。本轮数字均为**单次运行**；`verifier_conservative` 是 post-hoc/test-seen，`codeql_triage` 只有 MiMo 有结果，不能当作独立确认。
 
 
+> **2026-12-15 补充：SecVulEval 多模型修复、语义评判与 SEC Agent**
+> 新增 OpenCode Go DeepSeek Flash/Pro、MiMo V2.6 Flash、MiniMax M3.1 Flash 与本地 qwen3-vl-4b 在 SecVulEval 上的统一评测（检测/修复、上下文开关），使用另一 LLM（GPT-6-Luna → GPT-6.1-sol → MiMo Pro-ultraspeed 兜底）对修复做语义一致性评判，并新增有界 SEC agent（检测自检 + 修复结构校验/重试）。
+> 完整报告：[`report/secvul_eval_llm_repair_2026-12-15.md`](report/secvul_eval_llm_repair_2026-12-15.md)；新增代码：`runner/secvul_eval_all.py`、`runner/secvul_judge.py`、`runner/secvul_summary.py`、`runner/secvul_agent.py`、`runner/run_agent_kimi.py`。
+
 ## 0. 2026-11 主线：Juliet CWE-401 全集 — *Near-Cloud Quality on a Local Device?*
 
 > 2026-11-23/24 起，课程展示与最终报告的主线是 **Juliet v1.3 CWE-401 全集（1,658 组 / 3,316 单元）上的内存泄漏检测**：

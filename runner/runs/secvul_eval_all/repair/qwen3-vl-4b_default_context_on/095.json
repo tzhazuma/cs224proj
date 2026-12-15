@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 290,
+  "completion_tokens": 26,
+  "total_tokens": 316,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"Stream_SetPosition(s, offset);\",\"new\":\"Stream_SetPosition(s, offset);\"}]}",
+  "edits": [
+    {
+      "old": "Stream_SetPosition(s, offset);",
+      "new": "Stream_SetPosition(s, offset);"
+    }
+  ],
+  "fixed_code": "static int update_write_order_info(rdpContext* context, wStream* s, ORDER_INFO* orderInfo,\n                                   size_t offset)\n{\n\tsize_t position;\n\tWINPR_UNUSED(context);\n\tposition = Stream_GetPosition(s);\n\tStream_SetPosition(s, offset);\n\tStream_Write_UINT8(s, orderInfo->controlFlags); /* controlFlags (1 byte) */\n\n\tif (orderInfo->controlFlags & ORDER_TYPE_CHANGE)\n\t\tStream_Write_UINT8(s, orderInfo->orderType); /* orderType (1 byte) */\n\n\tupdate_write_field_flags(s, orderInfo->fieldFlags, orderInfo->controlFlags,\n\t                         PRIMARY_DRAWING_ORDER_FIELD_BYTES[orderInfo->orderType]);\n\tupdate_write_bounds(s, orderInfo);\n\tStream_SetPosition(s, position);\n\treturn 0;\n}",
+  "seconds": 17.303,
+  "attempts": 1,
+  "utc": "2026-12-15T07:44:20+00:00",
+  "sha256": "6e3d5e0ca705b6c32ba734108321163e362bf80570804e20ba015d4c6c922a81",
+  "idx": 7341,
+  "pair_id": "7341:7343",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 475,
+  "completion_tokens": 85,
+  "total_tokens": 560,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.03e-05,
+  "opencode_list_cost": 9.03e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t/* release MSIX interrupt if q_vector had interrupt allocated */\\n\\tif (q_vector->irq.index < 0)\\n\\t\\tgoto free_q_vector;\",\"new\":\"\\t/* release MSIX interrupt if q_vector had interrupt allocated */\\n\\tif (q_vector->irq.index < 0)\\n\\t\\tgoto free_q_vector;\\n\"}]}",
+  "edits": [
+    {
+      "old": "\t/* release MSIX interrupt if q_vector had interrupt allocated */\n\tif (q_vector->irq.index < 0)\n\t\tgoto free_q_vector;",
+      "new": "\t/* release MSIX interrupt if q_vector had interrupt allocated */\n\tif (q_vector->irq.index < 0)\n\t\tgoto free_q_vector;\n"
+    }
+  ],
+  "fixed_code": "static void ice_free_q_vector(struct ice_vsi *vsi, int v_idx)\n{\n\tstruct ice_q_vector *q_vector;\n\tstruct ice_pf *pf = vsi->back;\n\tstruct ice_tx_ring *tx_ring;\n\tstruct ice_rx_ring *rx_ring;\n\tstruct device *dev;\n\n\tdev = ice_pf_to_dev(pf);\n\tif (!vsi->q_vectors[v_idx]) {\n\t\tdev_dbg(dev, \"Queue vector at index %d not found\\n\", v_idx);\n\t\treturn;\n\t}\n\tq_vector = vsi->q_vectors[v_idx];\n\n\tice_for_each_tx_ring(tx_ring, q_vector->tx) {\n\t\tice_queue_set_napi(vsi, tx_ring->q_index, NETDEV_QUEUE_TYPE_TX,\n\t\t\t\t   NULL);\n\t\ttx_ring->q_vector = NULL;\n\t}\n\tice_for_each_rx_ring(rx_ring, q_vector->rx) {\n\t\tice_queue_set_napi(vsi, rx_ring->q_index, NETDEV_QUEUE_TYPE_RX,\n\t\t\t\t   NULL);\n\t\trx_ring->q_vector = NULL;\n\t}\n\n\t/* only VSI with an associated netdev is set up with NAPI */\n\tif (vsi->netdev)\n\t\tnetif_napi_del(&q_vector->napi);\n\n\t/* release MSIX interrupt if q_vector had interrupt allocated */\n\tif (q_vector->irq.index < 0)\n\t\tgoto free_q_vector;\n\n\n\t/* only free last VF ctrl vsi interrupt */\n\tif (vsi->type == ICE_VSI_CTRL && vsi->vf &&\n\t    ice_get_vf_ctrl_vsi(pf, vsi))\n\t\tgoto free_q_vector;\n\n\tice_free_irq(pf, q_vector->irq);\n\nfree_q_vector:\n\tkfree(q_vector);\n\tvsi->q_vectors[v_idx] = NULL;\n}\n",
+  "seconds": 3.902,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:16+00:00",
+  "sha256": "35766f8f6ffc4946fa95bb8a907c2afb43f5a02be482ae17914fa4019428db57",
+  "idx": 3026,
+  "pair_id": "3026:3027",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

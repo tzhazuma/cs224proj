@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 1330,
+  "completion_tokens": 2541,
+  "total_tokens": 3871,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 2449,
+  "content_preview": "{\"edits\":[{\"old\":\"pReplyData == NULL || *replySize != sizeof(int32_t)) {\\n             return -EINVAL;\\n         }\\n         *(int32_t *)pReplyData = 0;\",\"new\":\"pReplyData == NULL || *replySize < sizeof(int32_t)) {\\n             return -EINVAL;\\n         }\\n         *(int32_t *)pReplyData = 0;\"}]}",
+  "edits": [
+    {
+      "old": "pReplyData == NULL || *replySize != sizeof(int32_t)) {\n             return -EINVAL;\n         }\n         *(int32_t *)pReplyData = 0;",
+      "new": "pReplyData == NULL || *replySize < sizeof(int32_t)) {\n             return -EINVAL;\n         }\n         *(int32_t *)pReplyData = 0;"
+    }
+  ],
+  "fixed_code": "int LE_command(effect_handle_t self, uint32_t cmdCode, uint32_t cmdSize,\n void *pCmdData, uint32_t *replySize, void *pReplyData) {\n\n LoudnessEnhancerContext * pContext = (LoudnessEnhancerContext *)self;\n int retsize;\n\n if (pContext == NULL || pContext->mState == LOUDNESS_ENHANCER_STATE_UNINITIALIZED) {\n return -EINVAL;\n }\n\n switch (cmdCode) {\n case EFFECT_CMD_INIT:\n if (pReplyData == NULL || *replySize != sizeof(int)) {\n return -EINVAL;\n }\n *(int *) pReplyData = LE_init(pContext);\n\n         break;\n     case EFFECT_CMD_SET_CONFIG:\n         if (pCmdData == NULL || cmdSize != sizeof(effect_config_t)\n                || pReplyData == NULL || *replySize != sizeof(int)) {\n             return -EINVAL;\n         }\n         *(int *) pReplyData = LE_setConfig(pContext,\n (effect_config_t *) pCmdData);\n break;\n case EFFECT_CMD_GET_CONFIG:\n if (pReplyData == NULL ||\n *replySize != sizeof(effect_config_t)) {\n return -EINVAL;\n }\n        LE_getConfig(pContext, (effect_config_t *)pReplyData);\n break;\n case EFFECT_CMD_RESET:\n\n         LE_reset(pContext);\n         break;\n     case EFFECT_CMD_ENABLE:\n        if (pReplyData == NULL || *replySize != sizeof(int)) {\n             return -EINVAL;\n         }\n         if (pContext->mState != LOUDNESS_ENHANCER_STATE_INITIALIZED) {\n return -ENOSYS;\n }\n        pContext->mState = LOUDNESS_ENHANCER_STATE_ACTIVE;\n        ALOGV(\"EFFECT_CMD_ENABLE() OK\");\n *(int *)pReplyData = 0;\n break;\n case EFFECT_CMD_DISABLE:\n if (pReplyData == NULL || *replySize != sizeof(int)) {\n return -EINVAL;\n }\n if (pContext->mState != LOUDNESS_ENHANCER_STATE_ACTIVE) {\n return -ENOSYS;\n }\n        pContext->mState = LOUDNESS_ENHANCER_STATE_INITIALIZED;\n        ALOGV(\"EFFECT_CMD_DISABLE() OK\");\n *(int *)pReplyData = 0;\n break;\n\n     case EFFECT_CMD_GET_PARAM: {\n         if (pCmdData == NULL ||\n             cmdSize != (int)(sizeof(effect_param_t) + sizeof(uint32_t)) ||\n            pReplyData == NULL ||\n             *replySize < (int)(sizeof(effect_param_t) + sizeof(uint32_t) + sizeof(uint32_t))) {\n             return -EINVAL;\n         }\n        memcpy(pReplyData, pCmdData, sizeof(effect_param_t) + sizeof(uint32_t));\n effect_param_t *p = (effect_param_t *)pReplyData;\n        p->status = 0;\n *replySize = sizeof(effect_param_t) + sizeof(uint32_t);\n if (p->psize != sizeof(uint32_t)) {\n            p->status = -EINVAL;\n break;\n }\n switch (*(uint32_t *)p->data) {\n case LOUDNESS_ENHANCER_PARAM_TARGET_GAIN_MB:\n            ALOGV(\"get target gain(mB) = %d\", pContext->mTargetGainmB);\n *((int32_t *)p->data + 1) = pContext->mTargetGainmB;\n            p->vsize = sizeof(int32_t);\n *replySize += sizeof(int32_t);\n break;\n default:\n            p->status = -EINVAL;\n }\n } break;\n\n     case EFFECT_CMD_SET_PARAM: {\n         if (pCmdData == NULL ||\n             cmdSize != (int)(sizeof(effect_param_t) + sizeof(uint32_t) + sizeof(uint32_t)) ||\n            pReplyData == NULL || *replySize < sizeof(int32_t)) {\n             return -EINVAL;\n         }\n         *(int32_t *)pReplyData = 0;\n effect_param_t *p = (effect_param_t *)pCmdData;\n if (p->psize != sizeof(uint32_t) || p->vsize != sizeof(uint32_t)) {\n *(int32_t *)pReplyData = -EINVAL;\n break;\n }\n switch (*(uint32_t *)p->data) {\n case LOUDNESS_ENHANCER_PARAM_TARGET_GAIN_MB:\n            pContext->mTargetGainmB = *((int32_t *)p->data + 1);\n            ALOGV(\"set target gain(mB) = %d\", pContext->mTargetGainmB);\n            LE_reset(pContext); // apply parameter update\n break;\n default:\n *(int32_t *)pReplyData = -EINVAL;\n }\n } break;\n case EFFECT_CMD_SET_DEVICE:\n case EFFECT_CMD_SET_VOLUME:\n case EFFECT_CMD_SET_AUDIO_MODE:\n break;\n\n default:\n        ALOGW(\"LE_command invalid command %d\",cmdCode);\n return -EINVAL;\n }\n\n return 0;\n}\n",
+  "seconds": 17.803,
+  "attempts": 1,
+  "utc": "2026-12-15T07:48:30+00:00",
+  "sha256": "e92178af45882318499deca8f496c501addcbf0f468c82aec4a1af42fac40c37",
+  "idx": 24158,
+  "pair_id": "24158:24160",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

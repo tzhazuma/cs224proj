@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 775,
+  "completion_tokens": 274,
+  "total_tokens": 1049,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 198,
+  "content_preview": "{\"edits\":[{\"old\":\"    if (njs_slow_path(njs_is_function(reviver) && njs_is_object(&value))) {\",\"new\":\"    if (njs_slow_path(njs_is_function(reviver) &&\\n                    (njs_is_object(&value) || njs_is_array(&value)))) {\"}]}",
+  "edits": [
+    {
+      "old": "    if (njs_slow_path(njs_is_function(reviver) && njs_is_object(&value))) {",
+      "new": "    if (njs_slow_path(njs_is_function(reviver) &&\n                    (njs_is_object(&value) || njs_is_array(&value)))) {"
+    }
+  ],
+  "fixed_code": "njs_json_parse(njs_vm_t *vm, njs_value_t *args, njs_uint_t nargs,\n    njs_index_t unused)\n{\n    njs_int_t             ret;\n    njs_value_t           *text, value, lvalue;\n    const u_char          *p, *end;\n    njs_json_parse_t      *parse, json_parse;\n    const njs_value_t     *reviver;\n    njs_string_prop_t     string;\n    njs_json_parse_ctx_t  ctx;\n\n    parse = &json_parse;\n\n    text = njs_lvalue_arg(&lvalue, args, nargs, 1);\n\n    if (njs_slow_path(!njs_is_string(text))) {\n        ret = njs_value_to_string(vm, text, text);\n        if (njs_slow_path(ret != NJS_OK)) {\n            return ret;\n        }\n    }\n\n    (void) njs_string_prop(&string, text);\n\n    p = string.start;\n    end = p + string.size;\n\n    ctx.vm = vm;\n    ctx.pool = vm->mem_pool;\n    ctx.depth = NJS_JSON_MAX_DEPTH;\n    ctx.start = string.start;\n    ctx.end = end;\n\n    p = njs_json_skip_space(p, end);\n    if (njs_slow_path(p == end)) {\n        njs_json_parse_exception(&ctx, \"Unexpected end of input\", p);\n        return NJS_ERROR;\n    }\n\n    p = njs_json_parse_value(&ctx, &value, p);\n    if (njs_slow_path(p == NULL)) {\n        return NJS_ERROR;\n    }\n\n    p = njs_json_skip_space(p, end);\n    if (njs_slow_path(p != end)) {\n        njs_json_parse_exception(&ctx, \"Unexpected token\", p);\n        return NJS_ERROR;\n    }\n\n    reviver = njs_arg(args, nargs, 2);\n\n    if (njs_slow_path(njs_is_function(reviver) &&\n                    (njs_is_object(&value) || njs_is_array(&value)))) {\n        parse->function = njs_function(reviver);\n        parse->depth = 0;\n\n        return njs_json_parse_iterator(vm, parse, &value);\n    }\n\n    vm->retval = value;\n\n    return NJS_OK;\n}",
+  "seconds": 3.628,
+  "attempts": 1,
+  "utc": "2026-12-15T07:47:01+00:00",
+  "sha256": "394045b4ef0662e2c0a958e716f2ce94854038e8a1b61426093cea05485c6fbf",
+  "idx": 17967,
+  "pair_id": "17967:17966",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

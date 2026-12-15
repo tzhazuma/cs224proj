@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 429,
+  "completion_tokens": 315,
+  "total_tokens": 744,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 171,
+  "content_preview": "{\"edits\":[{\"old\":\"   DevToolsMap copy = g_devtools_instances.Get();\\n   for (DevToolsMap::iterator it(copy.begin()); it != copy.end(); ++it) {\\n     DevToolsAgentHostImpl* agent_host = it->second;\\n    agent_host->ForceDetachAllClients();\\n   }\",\"new\":\"  DevToolsMap copy = g_devtools_instances.Get();\\n  for (DevToolsMap::iterator it(copy.begin()); it != copy.end(); ++it) {\\n    DevToolsAgentHostImpl* agent_host = it->second;\\n    agent_host->ForceDetachAllClients();\\n  }\"}]}",
+  "edits": [
+    {
+      "old": "   DevToolsMap copy = g_devtools_instances.Get();\n   for (DevToolsMap::iterator it(copy.begin()); it != copy.end(); ++it) {\n     DevToolsAgentHostImpl* agent_host = it->second;\n    agent_host->ForceDetachAllClients();\n   }",
+      "new": "  DevToolsMap copy = g_devtools_instances.Get();\n  for (DevToolsMap::iterator it(copy.begin()); it != copy.end(); ++it) {\n    DevToolsAgentHostImpl* agent_host = it->second;\n    agent_host->ForceDetachAllClients();\n  }"
+    }
+  ],
+  "fixed_code": "void DevToolsAgentHost::DetachAllClients() {\n  if (!g_devtools_instances.IsCreated())\n    return;\n\n  DevToolsMap copy = g_devtools_instances.Get();\n  for (DevToolsMap::iterator it(copy.begin()); it != copy.end(); ++it) {\n    DevToolsAgentHostImpl* agent_host = it->second;\n    agent_host->ForceDetachAllClients();\n  }\n }\n",
+  "seconds": 5.081,
+  "attempts": 1,
+  "utc": "2026-12-15T07:40:26+00:00",
+  "sha256": "c4c0b0a65fd8ebf17e4e171001f957e39116a385929d5850254421bc1189d116",
+  "idx": 24007,
+  "pair_id": "24007:24012",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

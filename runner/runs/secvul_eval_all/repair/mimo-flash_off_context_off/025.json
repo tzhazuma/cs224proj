@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 297,
+  "completion_tokens": 290,
+  "total_tokens": 587,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.000114,
+  "opencode_list_cost": 0.000114,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    int i;\\n    char *password = *passptr;\\n\\n    /* Old-style randkey operations disallowed tickets to start. */\\n    if (!(mask & KADM5_ATTRIBUTES) ||\\n        !(entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\\n        return;\\n\\n    /* The 1.6 dummy password was the octets 1..255. */\\n    for (i = 0; (unsigned char) password[i] == i + 1; i++);\\n    if (password[i] != '\\\\0' || i != 255)\\n        return;\",\"new\":\"    int i;\\n    char *password = *passptr;\\n\\n    /* Old-style randkey operations disallowed tickets to start. */\\n    if (!(mask & KADM5_ATTRIBUTES) ||\\n        (entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\\n        return;\\n\\n    /* The 1.6 dummy password was the octets 1..255. */\\n    for (i = 0; (unsigned char) password[i] == i + 1; i++);\\n    if (password[i] != '\\\\0' || i != 255)\\n        return;\"}]}",
+  "edits": [
+    {
+      "old": "    int i;\n    char *password = *passptr;\n\n    /* Old-style randkey operations disallowed tickets to start. */\n    if (!(mask & KADM5_ATTRIBUTES) ||\n        !(entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\n        return;\n\n    /* The 1.6 dummy password was the octets 1..255. */\n    for (i = 0; (unsigned char) password[i] == i + 1; i++);\n    if (password[i] != '\\0' || i != 255)\n        return;",
+      "new": "    int i;\n    char *password = *passptr;\n\n    /* Old-style randkey operations disallowed tickets to start. */\n    if (!(mask & KADM5_ATTRIBUTES) ||\n        (entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\n        return;\n\n    /* The 1.6 dummy password was the octets 1..255. */\n    for (i = 0; (unsigned char) password[i] == i + 1; i++);\n    if (password[i] != '\\0' || i != 255)\n        return;"
+    }
+  ],
+  "fixed_code": "check_1_6_dummy(kadm5_principal_ent_t entry, long mask,\n                int n_ks_tuple, krb5_key_salt_tuple *ks_tuple, char **passptr)\n{\n    int i;\n    char *password = *passptr;\n\n    /* Old-style randkey operations disallowed tickets to start. */\n    if (!(mask & KADM5_ATTRIBUTES) ||\n        (entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\n        return;\n\n    /* The 1.6 dummy password was the octets 1..255. */\n    for (i = 0; (unsigned char) password[i] == i + 1; i++);\n    if (password[i] != '\\0' || i != 255)\n        return;\n\n    /* This will make the caller use a random password instead. */\n    *passptr = NULL;\n}",
+  "seconds": 7.655,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:03+00:00",
+  "sha256": "993285e3998d85f5dd4c9a2d0c08a8ed656563b752f027663ce7b670947a708c",
+  "idx": 3266,
+  "pair_id": "3266:3267",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

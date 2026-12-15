@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 489,
+  "completion_tokens": 443,
+  "total_tokens": 932,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 227,
+  "content_preview": "{\"edits\":[{\"old\":\"value=(unsigned int) ((buffer[3] << 24) | (buffer[2] << 16) |\\n        (buffer[1] << 8 ) | (buffer[0]));\",\"new\":\"value=(unsigned int) (((unsigned int)buffer[3] << 24) |\\n        ((unsigned int)buffer[2] << 16) |\\n        ((unsigned int)buffer[1] << 8 ) | (unsigned int)buffer[0]);\"},{\"old\":\"value=(unsigned int) ((buffer[0] << 24) | (buffer[1] << 16) |\\n    (buffer[2] << 8) | buffer[3]);\",\"new\":\"value=(unsigned int) (((unsigned int)buffer[0] << 24) |\\n    ((unsigned int)buffer[1] << 16) |\\n    ((unsigned int)buffer[2] << 8) | (unsigned int)buffer[3]);\"}]}",
+  "edits": [
+    {
+      "old": "value=(unsigned int) ((buffer[3] << 24) | (buffer[2] << 16) |\n        (buffer[1] << 8 ) | (buffer[0]));",
+      "new": "value=(unsigned int) (((unsigned int)buffer[3] << 24) |\n        ((unsigned int)buffer[2] << 16) |\n        ((unsigned int)buffer[1] << 8 ) | (unsigned int)buffer[0]);"
+    },
+    {
+      "old": "value=(unsigned int) ((buffer[0] << 24) | (buffer[1] << 16) |\n    (buffer[2] << 8) | buffer[3]);",
+      "new": "value=(unsigned int) (((unsigned int)buffer[0] << 24) |\n    ((unsigned int)buffer[1] << 16) |\n    ((unsigned int)buffer[2] << 8) | (unsigned int)buffer[3]);"
+    }
+  ],
+  "fixed_code": "static inline signed int ReadPropertySignedLong(const EndianType endian,\n  const unsigned char *buffer)\n{\n  union\n  {\n    unsigned int\n      unsigned_value;\n\n    signed int\n      signed_value;\n  } quantum;\n\n  unsigned int\n    value;\n \n   if (endian == LSBEndian)\n     {\n      value=(unsigned int) (((unsigned int)buffer[3] << 24) |\n        ((unsigned int)buffer[2] << 16) |\n        ((unsigned int)buffer[1] << 8 ) | (unsigned int)buffer[0]);\n      quantum.unsigned_value=(value & 0xffffffff);\n       return(quantum.signed_value);\n     }\n  value=(unsigned int) (((unsigned int)buffer[0] << 24) |\n    ((unsigned int)buffer[1] << 16) |\n    ((unsigned int)buffer[2] << 8) | (unsigned int)buffer[3]);\n  quantum.unsigned_value=(value & 0xffffffff);\n   return(quantum.signed_value);\n }\n",
+  "seconds": 4.465,
+  "attempts": 1,
+  "utc": "2026-12-15T07:47:12+00:00",
+  "sha256": "25a41cdb25b62ba3ec33a961d978b2d8c375b602d417daf29030ce4c50a22090",
+  "idx": 20264,
+  "pair_id": "20264:20271",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

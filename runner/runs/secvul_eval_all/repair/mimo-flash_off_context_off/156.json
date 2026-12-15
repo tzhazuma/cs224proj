@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 548,
+  "completion_tokens": 454,
+  "total_tokens": 1002,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00020384,
+  "opencode_list_cost": 0.00020384,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  if (count == 0) {\\n    return error::kNoError;\\n  }\\n \\n   GLuint max_vertex_accessed = first + count - 1;\\n   if (IsDrawValid(max_vertex_accessed)) {\\n    bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\\n     bool simulated_fixed_attribs = false;\\n     if (SimulateFixedAttribs(max_vertex_accessed, &simulated_fixed_attribs)) {\\n       bool textures_set = SetBlackTextureForNonRenderableTextures();\\n      ApplyDirtyState();\\n      glDrawArrays(mode, first, count);\\n      if (textures_set) {\\n        RestoreStateForNonRenderableTextures();\\n      }\\n      if (simulated_fixed_attribs) {\\n        RestoreStateForSimulatedFixedAttribs();\\n      }\\n    }\\n    if (simulated_attrib_0) {\\n      RestoreStateForSimulatedAttrib0();\\n    }\",\"new\":\"  if (count == 0) {\\n    return error::kNoError;\\n  }\\n\\n  GLuint max_vertex_accessed = first + count - 1;\\n  if (IsDrawValid(max_vertex_accessed)) {\\n    bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\\n ",
+  "edits": [
+    {
+      "old": "  if (count == 0) {\n    return error::kNoError;\n  }\n \n   GLuint max_vertex_accessed = first + count - 1;\n   if (IsDrawValid(max_vertex_accessed)) {\n    bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\n     bool simulated_fixed_attribs = false;\n     if (SimulateFixedAttribs(max_vertex_accessed, &simulated_fixed_attribs)) {\n       bool textures_set = SetBlackTextureForNonRenderableTextures();\n      ApplyDirtyState();\n      glDrawArrays(mode, first, count);\n      if (textures_set) {\n        RestoreStateForNonRenderableTextures();\n      }\n      if (simulated_fixed_attribs) {\n        RestoreStateForSimulatedFixedAttribs();\n      }\n    }\n    if (simulated_attrib_0) {\n      RestoreStateForSimulatedAttrib0();\n    }",
+      "new": "  if (count == 0) {\n    return error::kNoError;\n  }\n\n  GLuint max_vertex_accessed = first + count - 1;\n  if (IsDrawValid(max_vertex_accessed)) {\n    bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\n    bool simulated_fixed_attribs = false;\n    if (SimulateFixedAttribs(max_vertex_accessed, &simulated_fixed_attribs)) {\n      bool textures_set = SetBlackTextureForNonRenderableTextures();\n      ApplyDirtyState();\n      glDrawArrays(mode, first, count);\n      if (textures_set) {\n        RestoreStateForNonRenderableTextures();\n      }\n      if (simulated_fixed_attribs) {\n        RestoreStateForSimulatedFixedAttribs();\n      }\n    } else {\n      ApplyDirtyState();\n      glDrawArrays(mode, first, count);\n    }\n    if (simulated_attrib_0) {\n      RestoreStateForSimulatedAttrib0();\n    }"
+    }
+  ],
+  "fixed_code": "error::Error GLES2DecoderImpl::HandleDrawArrays(\n    uint32 immediate_data_size, const gles2::DrawArrays& c) {\n  GLenum mode = static_cast<GLenum>(c.mode);\n  GLint first = static_cast<GLint>(c.first);\n  GLsizei count = static_cast<GLsizei>(c.count);\n  if (!validators_->draw_mode.IsValid(mode)) {\n    SetGLError(GL_INVALID_ENUM, \"glDrawArrays: mode GL_INVALID_ENUM\");\n    return error::kNoError;\n  }\n  if (count < 0) {\n    SetGLError(GL_INVALID_VALUE, \"glDrawArrays: count < 0\");\n    return error::kNoError;\n  }\n  if (!CheckFramebufferComplete(\"glDrawArrays\")) {\n    return error::kNoError;\n  }\n  if (first < 0) {\n    SetGLError(GL_INVALID_VALUE, \"glDrawArrays: first < 0\");\n    return error::kNoError;\n  }\n\n  if (count == 0) {\n    return error::kNoError;\n  }\n\n  GLuint max_vertex_accessed = first + count - 1;\n  if (IsDrawValid(max_vertex_accessed)) {\n    bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\n    bool simulated_fixed_attribs = false;\n    if (SimulateFixedAttribs(max_vertex_accessed, &simulated_fixed_attribs)) {\n      bool textures_set = SetBlackTextureForNonRenderableTextures();\n      ApplyDirtyState();\n      glDrawArrays(mode, first, count);\n      if (textures_set) {\n        RestoreStateForNonRenderableTextures();\n      }\n      if (simulated_fixed_attribs) {\n        RestoreStateForSimulatedFixedAttribs();\n      }\n    } else {\n      ApplyDirtyState();\n      glDrawArrays(mode, first, count);\n    }\n    if (simulated_attrib_0) {\n      RestoreStateForSimulatedAttrib0();\n    }\n    if (WasContextLost()) {\n      LOG(ERROR) << \"  GLES2DecoderImpl: Context lost during DrawArrays.\";\n      return error::kLostContext;\n    }\n  }\n  return error::kNoError;\n}\n",
+  "seconds": 20.645,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:55+00:00",
+  "sha256": "328771783baa067675c245575a9636a8bca10a2c4190b5ae35ddb7ce8e8c0626",
+  "idx": 20562,
+  "pair_id": "20562:20566",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

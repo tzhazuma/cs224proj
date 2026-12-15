@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 216,
+  "completion_tokens": 76,
+  "total_tokens": 292,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.36e-05,
+  "opencode_list_cost": 0.000156,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tipc_rcu_putref(sma);\\n\\tipc_unlock(&(sma)->sem_perm);\",\"new\":\"\\tipc_rcu_putref(sma, sem_rcu_free);\\n\\tipc_unlock(&(sma)->sem_perm);\"}]}",
+  "edits": [
+    {
+      "old": "\tipc_rcu_putref(sma);\n\tipc_unlock(&(sma)->sem_perm);",
+      "new": "\tipc_rcu_putref(sma, sem_rcu_free);\n\tipc_unlock(&(sma)->sem_perm);"
+    }
+  ],
+  "fixed_code": "static inline void sem_putref(struct sem_array *sma)\n{\n\tipc_lock_by_ptr(&sma->sem_perm);\n\tipc_rcu_putref(sma, sem_rcu_free);\n\tipc_unlock(&(sma)->sem_perm);\n}",
+  "seconds": 3.299,
+  "attempts": 1,
+  "utc": "2026-12-15T07:30:29+00:00",
+  "sha256": "ff60323618c65246635abab32588affea30019ca26c61ec3c756231c44e31b81",
+  "idx": 4386,
+  "pair_id": "4386:4400",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

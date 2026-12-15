@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 475,
+  "completion_tokens": 59,
+  "total_tokens": 534,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 8.302e-05,
+  "opencode_list_cost": 8.302e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);\",\"new\":\"  const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);\\n\\n  // TODO(aselle): Implement validation of seq_lengths\"}]}",
+  "edits": [
+    {
+      "old": "  const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);",
+      "new": "  const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);\n\n  // TODO(aselle): Implement validation of seq_lengths"
+    }
+  ],
+  "fixed_code": "TfLiteStatus ReverseSequenceImpl(TfLiteContext* context, TfLiteNode* node) {\n  const TfLiteTensor* input = GetInput(context, node, kInputTensor);\n  const TfLiteTensor* seq_lengths_tensor =\n      GetInput(context, node, kSeqLengthsTensor);\n  const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);\n\n  // TODO(aselle): Implement validation of seq_lengths\n\n  auto* params =\n      reinterpret_cast<TfLiteReverseSequenceParams*>(node->builtin_data);\n  int seq_dim = params->seq_dim;\n  int batch_dim = params->batch_dim;\n\n  TF_LITE_ENSURE(context, seq_dim >= 0);\n  TF_LITE_ENSURE(context, batch_dim >= 0);\n  TF_LITE_ENSURE(context, seq_dim != batch_dim);\n  TF_LITE_ENSURE(context, seq_dim < NumDimensions(input));\n  TF_LITE_ENSURE(context, batch_dim < NumDimensions(input));\n  TF_LITE_ENSURE_EQ(context, SizeOfDimension(seq_lengths_tensor, 0),\n                    SizeOfDimension(input, batch_dim));\n  for (int i = 0; i < NumDimensions(seq_lengths_tensor); ++i) {\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\n  }\n\n  TfLiteTensor* output = GetOutput(context, node, kOutputTensor);\n\n  reference_ops::ReverseSequence<T, TS>(\n      seq_lengths, seq_dim, batch_dim, GetTensorShape(input),\n      GetTensorData<T>(input), GetTensorShape(output),\n      GetTensorData<T>(output));\n\n  return kTfLiteOk;\n}",
+  "seconds": 4.596,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:53+00:00",
+  "sha256": "35ece05592caedf9e0c23b258c332334fc021c83625d44a91ad461372fbbb089",
+  "idx": 12972,
+  "pair_id": "12972:12976",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

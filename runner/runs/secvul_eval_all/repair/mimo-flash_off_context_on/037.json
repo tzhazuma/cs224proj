@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 357,
+  "completion_tokens": 227,
+  "total_tokens": 584,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00011354,
+  "opencode_list_cost": 0.00011354,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  if (coreml_version >= 3) {\\n    return false;\\n  }\",\"new\":\"  if (coreml_version >= 3) {\\n    if (node->inputs->size != 2) {\\n      TF_LITE_KERNEL_LOG(context, \\\"Reshape with dynamic shape not supported on CoreML 3.\\\");\\n      return false;\\n    }\\n    const int kShapeTensor = 1;\\n    const auto* shape = GetInput(context, node, kShapeTensor);\\n    if (shape->allocation_type != kTfLiteMmapRo) {\\n      TF_LITE_KERNEL_LOG(context, \\\"Reshape has non-const shape.\\\");\\n      return false;\\n    }\\n    if (shape->dims->size != 1 || shape->type != kTfLiteInt32) {\\n      return false;\\n    }\\n    return shape->dims->data[0] == 3 || shape->dims->data[0] == 4;\\n  }\"}]}",
+  "edits": [
+    {
+      "old": "  if (coreml_version >= 3) {\n    return false;\n  }",
+      "new": "  if (coreml_version >= 3) {\n    if (node->inputs->size != 2) {\n      TF_LITE_KERNEL_LOG(context, \"Reshape with dynamic shape not supported on CoreML 3.\");\n      return false;\n    }\n    const int kShapeTensor = 1;\n    const auto* shape = GetInput(context, node, kShapeTensor);\n    if (shape->allocation_type != kTfLiteMmapRo) {\n      TF_LITE_KERNEL_LOG(context, \"Reshape has non-const shape.\");\n      return false;\n    }\n    if (shape->dims->size != 1 || shape->type != kTfLiteInt32) {\n      return false;\n    }\n    return shape->dims->data[0] == 3 || shape->dims->data[0] == 4;\n  }"
+    }
+  ],
+  "fixed_code": "bool IsReshapeOpSupported(const TfLiteRegistration* registration,\n                          const TfLiteNode* node, TfLiteContext* context,\n                          int coreml_version) {\n  if (coreml_version >= 3) {\n    if (node->inputs->size != 2) {\n      TF_LITE_KERNEL_LOG(context, \"Reshape with dynamic shape not supported on CoreML 3.\");\n      return false;\n    }\n    const int kShapeTensor = 1;\n    const auto* shape = GetInput(context, node, kShapeTensor);\n    if (shape->allocation_type != kTfLiteMmapRo) {\n      TF_LITE_KERNEL_LOG(context, \"Reshape has non-const shape.\");\n      return false;\n    }\n    if (shape->dims->size != 1 || shape->type != kTfLiteInt32) {\n      return false;\n    }\n    return shape->dims->data[0] == 3 || shape->dims->data[0] == 4;\n  }\n  if (node->inputs->size == 1) {\n    const auto* params =\n        reinterpret_cast<TfLiteReshapeParams*>(node->builtin_data);\n    return params->num_dimensions == 3 || params->num_dimensions == 4;\n  }\n\n  const int kShapeTensor = 1;\n  const auto* shape = GetInput(context, node, kShapeTensor);\n  if (shape->allocation_type != kTfLiteMmapRo) {\n    TF_LITE_KERNEL_LOG(context, \"Reshape has non-const shape.\");\n    return false;\n  }\n  const bool is_shape_tensor =\n      shape->dims->size == 1 && shape->type == kTfLiteInt32;\n  return is_shape_tensor &&\n         (shape->dims->data[0] == 3 || shape->dims->data[0] == 4);\n}",
+  "seconds": 5.554,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:59+00:00",
+  "sha256": "601a3a314d15947afabc2177759cb662f8b6a2e63c02008ef7779b110278d173",
+  "idx": 12557,
+  "pair_id": "12557:12558",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

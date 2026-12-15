@@ -6,6 +6,7 @@ import hashlib
 import http.client
 import json
 import math
+import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -28,11 +29,11 @@ REPAIR = (
     "No ellipses, markdown, commentary, or tests."
 )
 local = threading.local()
-TOTAL_CNY = 50.0
+TOTAL_CNY = float(os.environ.get("SEC200_TOTAL_CNY", "50"))
 
 # CNY per million tokens. Conservative peak rates for the two model IDs.
 # https://api-docs.deepseek.com/zh-cn/quick_start/pricing/
-PEAK = {"deepseek-flash": (2.0, 0.04, 8.0), "deepseek-v4-pro": (9.0, 0.30, 27.0)}
+PEAK = {"deepseek-v4.1-flash": (2.0, 0.04, 8.0), "deepseek-v4-pro": (9.0, 0.30, 27.0)}
 
 
 def peak_cost(model, usage):
@@ -171,6 +172,10 @@ def decode(raw, task, row, key):
         for field in ("prompt_tokens", "completion_tokens", "total_tokens", "prompt_cache_hit_tokens", "prompt_cache_miss_tokens"):
             result[field] = usage.get(field)
         result["reasoning_tokens"] = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens")
+        opencode = usage.get("opencode")
+        if isinstance(opencode, dict):
+            result["opencode_allowance"] = opencode.get("allowance")
+            result["opencode_list_cost"] = opencode.get("list_cost")
         choice = data["choices"][0]
         if choice["finish_reason"] != "stop":
             result["status"] = "truncated" if choice["finish_reason"] == "length" else "incomplete"
@@ -193,7 +198,13 @@ def decode(raw, task, row, key):
 
 
 def call(task, row, payload, key, stop, budget, context_mode=None):
-    headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
+    import deepseek_sec200 as detect
+    settings = detect.endpoint_settings()
+    headers = {
+        "Authorization": "Bearer " + key,
+        "Content-Type": "application/json",
+        **settings["headers"],
+    }
     start = time.monotonic()
     for attempt in range(3):
         if stop.is_set():
@@ -204,10 +215,13 @@ def call(task, row, payload, key, stop, budget, context_mode=None):
             print("Estimated spending limit reached. No further requests.",flush=True)
             return None
         if not hasattr(local, "conn"):
-            local.conn = http.client.HTTPSConnection("api.deepseek.com", timeout=1200)
+            if settings["scheme"] == "https":
+                local.conn = http.client.HTTPSConnection(settings["host"], settings["port"], timeout=1200)
+            else:
+                local.conn = http.client.HTTPConnection(settings["host"], settings["port"], timeout=1200)
         c = local.conn
         try:
-            c.request("POST", "/chat/completions", payload, headers)
+            c.request("POST", settings["path"], payload, headers)
             response = c.getresponse()
             raw = response.read()
             if response.status == 200:
@@ -299,7 +313,8 @@ def main(default, *, preset=None):
     if args.dry_run or not jobs:
         return 0
     key = detect.api_key()
-    available = available_cny(key)
+    settings = detect.endpoint_settings()
+    available = available_cny(key) if settings["host"] == "api.deepseek.com" else None
     cap = args.budget_cny if available is None else min(args.budget_cny, max(0,available-1))
     budget = Budget(min(cap,TOTAL_CNY), OUT/"budget.sqlite")
     with closing(sqlite3.connect(budget.ledger)) as db:

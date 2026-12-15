@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 240,
+  "completion_tokens": 173,
+  "total_tokens": 413,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 8.204e-05,
+  "opencode_list_cost": 8.204e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tchar *buf_code;\\n\\tchar *begin;\",\"new\":\"\\tchar *buf_code;\\n\\tchar *begin;\\n\\tchar *buf_begin;\"},{\"old\":\"\\t/* Allocate the room */\\n\\tbuf_code = (char *)MALLOC(10);\",\"new\":\"\\t/* Allocate the room */\\n\\tbuf_code = (char *)MALLOC(10);\\n\\tbuf_code[0] = '\\\\0';\"},{\"old\":\"\\tbegin = buffer;\\n\\twhile (buffer < end && *buffer++ != ' ')\\n\\t\\tinc++;\",\"new\":\"\\tbuf_begin = buffer;\\n\\twhile (buffer < end && *buffer++ != ' ')\\n\\t\\tinc++;\\n\\tbegin = buf_begin;\"}]}",
+  "edits": [
+    {
+      "old": "\tchar *buf_code;\n\tchar *begin;",
+      "new": "\tchar *buf_code;\n\tchar *begin;\n\tchar *buf_begin;"
+    },
+    {
+      "old": "\t/* Allocate the room */\n\tbuf_code = (char *)MALLOC(10);",
+      "new": "\t/* Allocate the room */\n\tbuf_code = (char *)MALLOC(10);\n\tbuf_code[0] = '\\0';"
+    },
+    {
+      "old": "\tbegin = buffer;\n\twhile (buffer < end && *buffer++ != ' ')\n\t\tinc++;",
+      "new": "\tbuf_begin = buffer;\n\twhile (buffer < end && *buffer++ != ' ')\n\t\tinc++;\n\tbegin = buf_begin;"
+    }
+  ],
+  "fixed_code": " int extract_status_code(char *buffer, size_t size)\n {\n\tchar *buf_code;\n\tchar *begin;\n\tchar *buf_begin;\n \tchar *end = buffer + size;\n\tsize_t inc = 0;\n\tint code;\n\t/* Allocate the room */\n\tbuf_code = (char *)MALLOC(10);\n\tbuf_code[0] = '\\0';\n \n \t/* Status-Code extraction */\n\twhile (buffer < end && *buffer++ != ' ') ;\n\tbuf_begin = buffer;\n\twhile (buffer < end && *buffer++ != ' ')\n\t\tinc++;\n\tbegin = buf_begin;\n\tstrncat(buf_code, begin, inc);\n\tcode = atoi(buf_code);\n\tFREE(buf_code);\n \treturn code;\n }\n",
+  "seconds": 4.185,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:05+00:00",
+  "sha256": "5216d9fec69f19d0aedd95be74f99da1f6de48357625f990d1dfdc50a95b1bdd",
+  "idx": 19923,
+  "pair_id": "19923:19924",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

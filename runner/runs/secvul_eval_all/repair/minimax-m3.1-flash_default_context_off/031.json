@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 436,
+  "completion_tokens": 784,
+  "total_tokens": 1220,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 683,
+  "content_preview": "{\"edits\":[{\"old\":\"    if (bufferInfo.bufferName().isEmpty() || !bufferInfo.acceptsRegularMessages())\\n        return;  // server buffer\\n\\n    QByteArray encMsg\",\"new\":\"    if (bufferInfo.bufferName().isEmpty() || !bufferInfo.acceptsRegularMessages())\\n        return;  // server buffer\\n    if (msg.isEmpty())\\n        return;\\n\\n    QByteArray encMsg\"}]}",
+  "edits": [
+    {
+      "old": "    if (bufferInfo.bufferName().isEmpty() || !bufferInfo.acceptsRegularMessages())\n        return;  // server buffer\n\n    QByteArray encMsg",
+      "new": "    if (bufferInfo.bufferName().isEmpty() || !bufferInfo.acceptsRegularMessages())\n        return;  // server buffer\n    if (msg.isEmpty())\n        return;\n\n    QByteArray encMsg"
+    }
+  ],
+  "fixed_code": "void CoreUserInputHandler::handleSay(const BufferInfo &bufferInfo, const QString &msg)\n{\n    if (bufferInfo.bufferName().isEmpty() || !bufferInfo.acceptsRegularMessages())\n        return;  // server buffer\n    if (msg.isEmpty())\n        return;\n\n    QByteArray encMsg = channelEncode(bufferInfo.bufferName(), msg);\n#ifdef HAVE_QCA2\n    putPrivmsg(serverEncode(bufferInfo.bufferName()), encMsg, network()->cipher(bufferInfo.bufferName()));\n#else\n    putPrivmsg(serverEncode(bufferInfo.bufferName()), encMsg);\n#endif\n    emit displayMsg(Message::Plain, bufferInfo.type(), bufferInfo.bufferName(), msg, network()->myNick(), Message::Self);\n}",
+  "seconds": 6.23,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:58+00:00",
+  "sha256": "5dee43ba0e860ace63ed45613eaf318fc8632623240be964462d1d282ebdd630",
+  "idx": 7565,
+  "pair_id": "7565:7568",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

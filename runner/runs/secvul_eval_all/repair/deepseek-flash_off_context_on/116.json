@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 631,
+  "completion_tokens": 44,
+  "total_tokens": 675,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00014526,
+  "opencode_list_cost": 0.0002421,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  DCHECK(LookupById(stream_id) == NULL);\\n\",\"new\":\"  DCHECK(LookupById(stream_id) == nullptr);\\n\"}]}",
+  "edits": [
+    {
+      "old": "  DCHECK(LookupById(stream_id) == NULL);\n",
+      "new": "  DCHECK(LookupById(stream_id) == nullptr);\n"
+    }
+  ],
+  "fixed_code": "void AudioInputRendererHost::OnCreateStream(\n    int stream_id, const media::AudioParameters& params,\n    const std::string& device_id, bool automatic_gain_control) {\n   VLOG(1) << \"AudioInputRendererHost::OnCreateStream(stream_id=\"\n           << stream_id << \")\";\n   DCHECK(BrowserThread::CurrentlyOn(BrowserThread::IO));\n  DCHECK(LookupById(stream_id) == nullptr);\n \n   media::AudioParameters audio_params(params);\n \n  if (media_stream_manager_->audio_input_device_manager()->\n      ShouldUseFakeDevice()) {\n    audio_params.Reset(media::AudioParameters::AUDIO_FAKE,\n                       params.channel_layout(), params.sample_rate(),\n                       params.bits_per_sample(), params.frames_per_buffer());\n  } else if (WebContentsCaptureUtil::IsWebContentsDeviceId(device_id)) {\n    audio_params.Reset(media::AudioParameters::AUDIO_VIRTUAL,\n                       params.channel_layout(), params.sample_rate(),\n                        params.bits_per_sample(), params.frames_per_buffer());\n   }\n \n  DCHECK_GT(audio_params.frames_per_buffer(), 0);\n   uint32 buffer_size = audio_params.GetBytesPerBuffer();\n \n  scoped_ptr<AudioEntry> entry(new AudioEntry());\n\n  uint32 mem_size = sizeof(media::AudioInputBufferParameters) + buffer_size;\n\n  if (!entry->shared_memory.CreateAndMapAnonymous(mem_size)) {\n    SendErrorMessage(stream_id);\n    return;\n  }\n\n  scoped_ptr<AudioInputSyncWriter> writer(\n      new AudioInputSyncWriter(&entry->shared_memory));\n\n  if (!writer->Init()) {\n    SendErrorMessage(stream_id);\n    return;\n  }\n\n  entry->writer.reset(writer.release());\n  entry->controller = media::AudioInputController::CreateLowLatency(\n      audio_manager_,\n      this,\n      audio_params,\n      device_id,\n      entry->writer.get());\n\n  if (!entry->controller) {\n    SendErrorMessage(stream_id);\n    return;\n  }\n\n  if (params.format() == media::AudioParameters::AUDIO_PCM_LOW_LATENCY)\n    entry->controller->SetAutomaticGainControl(automatic_gain_control);\n\n  entry->stream_id = stream_id;\n\n  audio_entries_.insert(std::make_pair(stream_id, entry.release()));\n}\n",
+  "seconds": 2.129,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:09+00:00",
+  "sha256": "550c926fc6a9840072ceee5ee53e60bd0fe846e155e863a418c4bc8a41f3d177",
+  "idx": 21817,
+  "pair_id": "21817:21818",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

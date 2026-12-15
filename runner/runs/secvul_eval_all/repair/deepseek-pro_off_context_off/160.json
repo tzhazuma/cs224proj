@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 453,
+  "completion_tokens": 74,
+  "total_tokens": 527,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.003564,
+  "opencode_list_cost": 0.000891,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"rc = skb_copy_datagram_iovec(skb, 0, msg->msg_iov, copied);\",\n    \"new\": \"rc = skb_copy_datagram_iovec(skb, 0, msg->msg_iov, copied);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "rc = skb_copy_datagram_iovec(skb, 0, msg->msg_iov, copied);",
+      "new": "rc = skb_copy_datagram_iovec(skb, 0, msg->msg_iov, copied);"
+    }
+  ],
+  "fixed_code": "static int rawsock_recvmsg(struct kiocb *iocb, struct socket *sock,\n\t\t\t   struct msghdr *msg, size_t len, int flags)\n{\n\tint noblock = flags & MSG_DONTWAIT;\n\tstruct sock *sk = sock->sk;\n\tstruct sk_buff *skb;\n\tint copied;\n\tint rc;\n\n\tpr_debug(\"sock=%p sk=%p len=%zu flags=%d\\n\", sock, sk, len, flags);\n\n\tskb = skb_recv_datagram(sk, flags, noblock, &rc);\n\tif (!skb)\n\t\treturn rc;\n\n\tmsg->msg_namelen = 0;\n\n\tcopied = skb->len;\n\tif (len < copied) {\n\t\tmsg->msg_flags |= MSG_TRUNC;\n\t\tcopied = len;\n\t}\n\n\trc = skb_copy_datagram_iovec(skb, 0, msg->msg_iov, copied);\n\n\tskb_free_datagram(sk, skb);\n\n\treturn rc ? : copied;\n}\n",
+  "seconds": 2.75,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:51+00:00",
+  "sha256": "c31d22711a62ab98fd5778aeab1a55275897e9fb94452ec83e74949f34f04809",
+  "idx": 802,
+  "pair_id": "802:803",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 808,
+  "completion_tokens": 1921,
+  "total_tokens": 2729,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1811,
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\t\\tw = snd_soc_dai_get_widget(cpu_dai, hdac_stream(hext_stream)->direction);\\n\\t\\t\\tswidget = w->dobj.private;\",\"new\":\"\\t\\t\\tw = snd_soc_dai_get_widget(cpu_dai, hdac_stream(hext_stream)->direction);\\n\\t\\t\\tif (!w)\\n\\t\\t\\t\\treturn -EINVAL;\\n\\t\\t\\tswidget = w->dobj.private;\"}]}",
+  "edits": [
+    {
+      "old": "\t\t\tw = snd_soc_dai_get_widget(cpu_dai, hdac_stream(hext_stream)->direction);\n\t\t\tswidget = w->dobj.private;",
+      "new": "\t\t\tw = snd_soc_dai_get_widget(cpu_dai, hdac_stream(hext_stream)->direction);\n\t\t\tif (!w)\n\t\t\t\treturn -EINVAL;\n\t\t\tswidget = w->dobj.private;"
+    }
+  ],
+  "fixed_code": "static int hda_dai_suspend(struct hdac_bus *bus)\n{\n\tstruct snd_soc_pcm_runtime *rtd;\n\tstruct hdac_ext_stream *hext_stream;\n\tstruct hdac_stream *s;\n\tint ret;\n\n\t/* set internal flag for BE */\n\tlist_for_each_entry(s, &bus->stream_list, list) {\n\n\t\thext_stream = stream_to_hdac_ext_stream(s);\n\n\t\t/*\n\t\t * clear stream. This should already be taken care for running\n\t\t * streams when the SUSPEND trigger is called. But paused\n\t\t * streams do not get suspended, so this needs to be done\n\t\t * explicitly during suspend.\n\t\t */\n\t\tif (hext_stream->link_substream) {\n\t\t\tconst struct hda_dai_widget_dma_ops *ops;\n\t\t\tstruct snd_sof_widget *swidget;\n\t\t\tstruct snd_soc_dapm_widget *w;\n\t\t\tstruct snd_soc_dai *cpu_dai;\n\t\t\tstruct snd_sof_dev *sdev;\n\t\t\tstruct snd_sof_dai *sdai;\n\n\t\t\trtd = snd_soc_substream_to_rtd(hext_stream->link_substream);\n\t\t\tcpu_dai = snd_soc_rtd_to_cpu(rtd, 0);\n\t\t\tw = snd_soc_dai_get_widget(cpu_dai, hdac_stream(hext_stream)->direction);\n\t\t\tif (!w)\n\t\t\t\treturn -EINVAL;\n\t\t\tswidget = w->dobj.private;\n\t\t\tsdev = widget_to_sdev(w);\n\t\t\tsdai = swidget->private;\n\t\t\tops = sdai->platform_private;\n\n\t\t\tret = hda_link_dma_cleanup(hext_stream->link_substream,\n\t\t\t\t\t\t   hext_stream,\n\t\t\t\t\t\t   cpu_dai);\n\t\t\tif (ret < 0)\n\t\t\t\treturn ret;\n\n\t\t\t/* for consistency with TRIGGER_SUSPEND  */\n\t\t\tif (ops->post_trigger) {\n\t\t\t\tret = ops->post_trigger(sdev, cpu_dai,\n\t\t\t\t\t\t\thext_stream->link_substream,\n\t\t\t\t\t\t\tSNDRV_PCM_TRIGGER_SUSPEND);\n\t\t\t\tif (ret < 0)\n\t\t\t\t\treturn ret;\n\t\t\t}\n\t\t}\n\t}\n\n\treturn 0;\n}\n",
+  "seconds": 26.507,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:19+00:00",
+  "sha256": "dc1195a43de3cffadca23f0b1a2decc8b40e56590352fae4cc0d1a888136f6a6",
+  "idx": 2627,
+  "pair_id": "2627:2628",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

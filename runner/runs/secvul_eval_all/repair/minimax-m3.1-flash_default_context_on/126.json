@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 571,
+  "completion_tokens": 1543,
+  "total_tokens": 2114,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1488,
+  "content_preview": "{\"edits\":[{\"old\":\"cmd.abm_set_pipe.header.payload_bytes = sizeof(struct dmub_cmd_abm_set_pipe_data);\",\"new\":\"cmd.abm_set_pipe.header.payload_bytes = sizeof(cmd.abm_set_pipe.abm_set_pipe_data);\"}]}",
+  "edits": [
+    {
+      "old": "cmd.abm_set_pipe.header.payload_bytes = sizeof(struct dmub_cmd_abm_set_pipe_data);",
+      "new": "cmd.abm_set_pipe.header.payload_bytes = sizeof(cmd.abm_set_pipe.abm_set_pipe_data);"
+    }
+  ],
+  "fixed_code": "bool dmub_abm_set_pipe(struct abm *abm,\n\t\tuint32_t otg_inst,\n\t\tuint32_t option,\n\t\tuint32_t panel_inst,\n\t\tuint32_t pwrseq_inst)\n{\n\tunion dmub_rb_cmd cmd;\n\tstruct dc_context *dc = abm->ctx;\n\tuint32_t ramping_boundary = 0xFFFF;\n\n\tmemset(&cmd, 0, sizeof(cmd));\n\tcmd.abm_set_pipe.header.type = DMUB_CMD__ABM;\n\tcmd.abm_set_pipe.header.sub_type = DMUB_CMD__ABM_SET_PIPE;\n\tcmd.abm_set_pipe.abm_set_pipe_data.otg_inst = otg_inst;\n\tcmd.abm_set_pipe.abm_set_pipe_data.pwrseq_inst = pwrseq_inst;\n\tcmd.abm_set_pipe.abm_set_pipe_data.set_pipe_option = option;\n\tcmd.abm_set_pipe.abm_set_pipe_data.panel_inst = panel_inst;\n\tcmd.abm_set_pipe.abm_set_pipe_data.ramping_boundary = ramping_boundary;\n\tcmd.abm_set_pipe.header.payload_bytes = sizeof(cmd.abm_set_pipe.abm_set_pipe_data);\n\n\tdc_wake_and_execute_dmub_cmd(dc, &cmd, DM_DMUB_WAIT_TYPE_WAIT);\n\n\treturn true;\n}\n",
+  "seconds": 7.695,
+  "attempts": 1,
+  "utc": "2026-12-15T07:45:49+00:00",
+  "sha256": "2b94e1c3a2c73c50d0eace2e9e1a475461499ddb81b9e9d4c0b306fb7e57349e",
+  "idx": 588,
+  "pair_id": "588:589",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

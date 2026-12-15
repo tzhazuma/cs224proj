@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 663,
+  "completion_tokens": 812,
+  "total_tokens": 1475,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 756,
+  "content_preview": "{\"edits\":[{\"old\":\" if (id == 0x2240) // ContentEncoding ID\\n\\n       ++count;\",\"new\":\" if (id == 0x2240) { // ContentEncoding ID\\n   ++count;\\n }\"}]}",
+  "edits": [
+    {
+      "old": " if (id == 0x2240) // ContentEncoding ID\n\n       ++count;",
+      "new": " if (id == 0x2240) { // ContentEncoding ID\n   ++count;\n }"
+    }
+  ],
+  "fixed_code": "long Track::ParseContentEncodingsEntry(long long start, long long size) {\n IMkvReader* const pReader = m_pSegment->m_pReader;\n  assert(pReader);\n\n long long pos = start;\n const long long stop = start + size;\n\n int count = 0;\n while (pos < stop) {\n long long id, size;\n const long status = ParseElementHeader(pReader, pos, stop, id, size);\n if (status < 0) // error\n return status;\n\n if (id == 0x2240) { // ContentEncoding ID\n   ++count;\n }\n \n     pos += size;  // consume payload\n    assert(pos <= stop);\n   }\n \n   if (count <= 0)\n     return -1;\n \n  content_encoding_entries_ = new (std::nothrow) ContentEncoding* [count];\n   if (!content_encoding_entries_)\n     return -1;\n \n  content_encoding_entries_end_ = content_encoding_entries_;\n\n  pos = start;\n while (pos < stop) {\n long long id, size;\n long status = ParseElementHeader(pReader, pos, stop, id, size);\n if (status < 0) // error\n return status;\n\n if (id == 0x2240) { // ContentEncoding ID\n ContentEncoding* const content_encoding =\n new (std::nothrow) ContentEncoding();\n if (!content_encoding)\n return -1;\n\n      status = content_encoding->ParseContentEncodingEntry(pos, size, pReader);\n if (status) {\n delete content_encoding;\n return status;\n }\n\n *content_encoding_entries_end_++ = content_encoding;\n\n     }\n \n     pos += size;  // consume payload\n    assert(pos <= stop);\n   }\n \n  assert(pos == stop);\n \n   return 0;\n }\n",
+  "seconds": 6.68,
+  "attempts": 1,
+  "utc": "2026-12-15T07:50:52+00:00",
+  "sha256": "1e75ce26eb5a2b83062f7f923e768710089a5f56cc153bfb1d4a44ae9c4c1f13",
+  "idx": 24636,
+  "pair_id": "24636:24699",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

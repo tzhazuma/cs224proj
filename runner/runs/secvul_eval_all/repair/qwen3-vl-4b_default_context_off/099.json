@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 343,
+  "completion_tokens": 43,
+  "total_tokens": 386,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \"char file[PATH_MAX];\",\n      \"new\": \"char file[PATH_MAX] = {0};\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "char file[PATH_MAX];",
+      "new": "char file[PATH_MAX] = {0};"
+    }
+  ],
+  "fixed_code": " static void print_maps(struct pid_info_t* info)\n {\n     FILE *maps;\n     size_t offset;\n     char device[10];\n     long int inode;\n    char file[PATH_MAX] = {0};\n \n     strlcat(info->path, \"maps\", sizeof(info->path));\n \n    maps = fopen(info->path, \"r\");\n\n     if (!maps)\n         goto out;\n \n    while (fscanf(maps, \"%*x-%*x %*s %zx %s %ld %s\\n\", &offset, device, &inode,\n            file) == 4) {\n         if (inode == 0 || !strcmp(device, \"00:00\"))\n             continue;\n\n        printf(\"%-9s %5d %10s %4s %9s %18s %9zd %10ld %s\\n\",\n                info->cmdline, info->pid, info->user, \"mem\",\n \"???\", device, offset, inode, file);\n }\n\n    fclose(maps);\n\nout:\n    info->path[info->parent_length] = '\\0';\n}\n",
+  "seconds": 10.309,
+  "attempts": 1,
+  "utc": "2026-12-15T07:44:29+00:00",
+  "sha256": "49e5b2b524aec2427f48f11c49a5805223c594b0d5ebbc39637c5ca5c9a98317",
+  "idx": 24513,
+  "pair_id": "24513:24514",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

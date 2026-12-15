@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 549,
+  "completion_tokens": 561,
+  "total_tokens": 1110,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 513,
+  "content_preview": "{\"edits\":[{\"old\":\"                        t->last_trigger.realtime = timespec_load(&st.st_atim);\",\"new\":\"                        t->last_trigger.realtime = timespec_load(&st.st_mtim);\"}]}",
+  "edits": [
+    {
+      "old": "                        t->last_trigger.realtime = timespec_load(&st.st_atim);",
+      "new": "                        t->last_trigger.realtime = timespec_load(&st.st_mtim);"
+    }
+  ],
+  "fixed_code": "static int timer_start(Unit *u) {\n        Timer *t = TIMER(u);\n        TimerValue *v;\n\n        assert(t);\n        assert(t->state == TIMER_DEAD || t->state == TIMER_FAILED);\n\n        if (UNIT_TRIGGER(u)->load_state != UNIT_LOADED)\n                return -ENOENT;\n\n        t->last_trigger = DUAL_TIMESTAMP_NULL;\n\n        /* Reenable all timers that depend on unit activation time */\n        LIST_FOREACH(value, v, t->values)\n                if (v->base == TIMER_ACTIVE)\n                        v->disabled = false;\n\n        if (t->stamp_path) {\n                struct stat st;\n\n                if (stat(t->stamp_path, &st) >= 0)\n                        t->last_trigger.realtime = timespec_load(&st.st_mtim);\n                else if (errno == ENOENT)\n                        /* The timer has never run before,\n                         * make sure a stamp file exists.\n                         */\n                        touch_file(t->stamp_path, true, USEC_INFINITY, UID_INVALID, GID_INVALID, 0);\n        }\n\n        t->result = TIMER_SUCCESS;\n        timer_enter_waiting(t, true);\n        return 1;\n}",
+  "seconds": 4.685,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:55+00:00",
+  "sha256": "37b15054757ae19dd04090be82ddd41adc480560cf95f4646090f3cca18e81e3",
+  "idx": 9221,
+  "pair_id": "9221:9223",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

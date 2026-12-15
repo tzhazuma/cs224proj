@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 349,
+  "completion_tokens": 125,
+  "total_tokens": 474,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00382272,
+  "opencode_list_cost": 0.00095568,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"opt = req_inet->opt;\\n\\tif (opt == NULL || opt->cipso == 0)\\n\\t\\treturn;\\n\\n\\tcipso_v4_delopt(&req_inet->opt);\",\"new\":\"opt = req_inet->opt;\\n\\tif (opt == NULL || opt->cipso == 0)\\n\\t\\treturn;\\n\\n\\tcipso_v4_delopt(&req_inet->opt);\\n\\topt->cipso = 0;\\n\\treq_inet->opt = opt;\"}]}",
+  "edits": [
+    {
+      "old": "opt = req_inet->opt;\n\tif (opt == NULL || opt->cipso == 0)\n\t\treturn;\n\n\tcipso_v4_delopt(&req_inet->opt);",
+      "new": "opt = req_inet->opt;\n\tif (opt == NULL || opt->cipso == 0)\n\t\treturn;\n\n\tcipso_v4_delopt(&req_inet->opt);\n\topt->cipso = 0;\n\treq_inet->opt = opt;"
+    }
+  ],
+  "fixed_code": "void cipso_v4_req_delattr(struct request_sock *req)\n{\n\tstruct ip_options *opt;\n\tstruct inet_request_sock *req_inet;\n\n\treq_inet = inet_rsk(req);\n\topt = req_inet->opt;\n\tif (opt == NULL || opt->cipso == 0)\n\t\treturn;\n\n\tcipso_v4_delopt(&req_inet->opt);\n\topt->cipso = 0;\n\treq_inet->opt = opt;\n}",
+  "seconds": 22.386,
+  "attempts": 1,
+  "utc": "2026-12-15T07:25:31+00:00",
+  "sha256": "fe3b1ba240ec3042e03da360bcc17b80c7c0846b45b56b2cfca79fade200f4bf",
+  "idx": 3822,
+  "pair_id": "3822:3828",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

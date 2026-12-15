@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 561,
+  "completion_tokens": 1715,
+  "total_tokens": 2276,
+  "prompt_cache_hit_tokens": 186,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1517,
+  "content_preview": "{\"edits\":[{\"old\":\"   } else if (data.HasString()) {\\n     base::string16 text;\\n     if (data.GetString(&text)) {\\n      base::string16 collapsed_text(base::CollapseWhitespace(text, true));\\n       if (model()->CanPasteAndGo(collapsed_text))\\n         model()->PasteAndGo(collapsed_text);\\n       return ui::DragDropTypes::DRAG_COPY;\\n    }\\n  }\",\"new\":\"  } else if (data.HasString()) {\\n    base::string16 text;\\n    if (data.GetString(&text)) {\\n      base::string16 collapsed_text(base::CollapseWhitespace(text, true));\\n      if (model()->CanPasteAndGo(collapsed_text)) {\\n        model()->PasteAndGo(collapsed_text);\\n        return ui::DragDropTypes::DRAG_COPY;\\n      }\\n    }\\n  }\"}]}",
+  "edits": [
+    {
+      "old": "   } else if (data.HasString()) {\n     base::string16 text;\n     if (data.GetString(&text)) {\n      base::string16 collapsed_text(base::CollapseWhitespace(text, true));\n       if (model()->CanPasteAndGo(collapsed_text))\n         model()->PasteAndGo(collapsed_text);\n       return ui::DragDropTypes::DRAG_COPY;\n    }\n  }",
+      "new": "  } else if (data.HasString()) {\n    base::string16 text;\n    if (data.GetString(&text)) {\n      base::string16 collapsed_text(base::CollapseWhitespace(text, true));\n      if (model()->CanPasteAndGo(collapsed_text)) {\n        model()->PasteAndGo(collapsed_text);\n        return ui::DragDropTypes::DRAG_COPY;\n      }\n    }\n  }"
+    }
+  ],
+  "fixed_code": "int OmniboxViewViews::OnDrop(const ui::OSExchangeData& data) {\n  if (HasTextBeingDragged())\n    return ui::DragDropTypes::DRAG_NONE;\n\n  if (data.HasURL(ui::OSExchangeData::CONVERT_FILENAMES)) {\n    GURL url;\n    base::string16 title;\n    if (data.GetURLAndTitle(\n            ui::OSExchangeData::CONVERT_FILENAMES, &url, &title)) {\n      base::string16 text(\n          StripJavascriptSchemas(base::UTF8ToUTF16(url.spec())));\n      if (model()->CanPasteAndGo(text)) {\n        model()->PasteAndGo(text);\n        return ui::DragDropTypes::DRAG_COPY;\n      }\n    }\n  } else if (data.HasString()) {\n    base::string16 text;\n    if (data.GetString(&text)) {\n      base::string16 collapsed_text(base::CollapseWhitespace(text, true));\n      if (model()->CanPasteAndGo(collapsed_text)) {\n        model()->PasteAndGo(collapsed_text);\n        return ui::DragDropTypes::DRAG_COPY;\n      }\n    }\n  }\n\n  return ui::DragDropTypes::DRAG_NONE;\n}\n",
+  "seconds": 14.043,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:55+00:00",
+  "sha256": "bdea7d686bf30addec1e39c747d566f6d8b6b57294bb0bdd0e8e857a2a3306b4",
+  "idx": 23557,
+  "pair_id": "23557:23558",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

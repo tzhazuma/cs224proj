@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 752,
+  "completion_tokens": 776,
+  "total_tokens": 1528,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 388,
+  "content_preview": "{\"edits\":[{\"old\":\" (*header)->nVersion.s.nVersionMajor = 1;\\n (*header)->nVersion.s.nVersionMinor = 0;\\n (*header)->nVersion.s.nRevision = 0;\\n (*header)->nVersion.s.nStep = 0;\\n (*header)->pBuffer = ptr;\\n (*header)->nAllocLen = size;\\n (*header)->nFilledLen = 0;\\n (*header)->nOffset = 0;\\n (*header)->pAppPrivate = appPrivate;\\n (*header)->pPlatformPrivate = NULL;\\n (*header)->pInputPortPrivate = NULL;\\n (*header)->pOutputPortPrivate = NULL;\\n (*header)->hMarkTargetComponent = NULL;\\n (*header)->pMarkData = NULL;\\n (*header)->nTickCount = 0;\\n (*header)->nTimeStamp = 0;\",\"new\":\"     (*header)->nVersion.s.nVersionMajor = 1;\\n     (*header)->nVersion.s.nVersionMinor = 0;\\n     (*header)->nVersion.s.nRevision = 0;\\n     (*header)->nVersion.s.nStep = 0;\\n     (*header)->pBuffer = ptr;\\n     (*header)->nAllocLen = size;\\n     (*header)->nFilledLen = 0;\\n     (*header)->nOffset = 0;\\n     (*header)->pAppPrivate = appPrivate;\\n     (*header)->pPlatformPrivate = NULL;\\n     (*header)->pInputP",
+  "edits": [
+    {
+      "old": " (*header)->nVersion.s.nVersionMajor = 1;\n (*header)->nVersion.s.nVersionMinor = 0;\n (*header)->nVersion.s.nRevision = 0;\n (*header)->nVersion.s.nStep = 0;\n (*header)->pBuffer = ptr;\n (*header)->nAllocLen = size;\n (*header)->nFilledLen = 0;\n (*header)->nOffset = 0;\n (*header)->pAppPrivate = appPrivate;\n (*header)->pPlatformPrivate = NULL;\n (*header)->pInputPortPrivate = NULL;\n (*header)->pOutputPortPrivate = NULL;\n (*header)->hMarkTargetComponent = NULL;\n (*header)->pMarkData = NULL;\n (*header)->nTickCount = 0;\n (*header)->nTimeStamp = 0;",
+      "new": "     (*header)->nVersion.s.nVersionMajor = 1;\n     (*header)->nVersion.s.nVersionMinor = 0;\n     (*header)->nVersion.s.nRevision = 0;\n     (*header)->nVersion.s.nStep = 0;\n     (*header)->pBuffer = ptr;\n     (*header)->nAllocLen = size;\n     (*header)->nFilledLen = 0;\n     (*header)->nOffset = 0;\n     (*header)->pAppPrivate = appPrivate;\n     (*header)->pPlatformPrivate = NULL;\n     (*header)->pInputPortPrivate = NULL;\n     (*header)->pOutputPortPrivate = NULL;\n     (*header)->hMarkTargetComponent = NULL;\n     (*header)->pMarkData = NULL;\n     (*header)->nTickCount = 0;\n     (*header)->nTimeStamp = 0;"
+    }
+  ],
+  "fixed_code": "OMX_ERRORTYPE SimpleSoftOMXComponent::useBuffer(\n        OMX_BUFFERHEADERTYPE **header,\n        OMX_U32 portIndex,\n        OMX_PTR appPrivate,\n        OMX_U32 size,\n        OMX_U8 *ptr) {\n\n     Mutex::Autolock autoLock(mLock);\n     CHECK_LT(portIndex, mPorts.size());\n \n     *header = new OMX_BUFFERHEADERTYPE;\n     (*header)->nSize = sizeof(OMX_BUFFERHEADERTYPE);\n         (*header)->nVersion.s.nVersionMajor = 1;\n     (*header)->nVersion.s.nVersionMinor = 0;\n     (*header)->nVersion.s.nRevision = 0;\n     (*header)->nVersion.s.nStep = 0;\n     (*header)->pBuffer = ptr;\n     (*header)->nAllocLen = size;\n     (*header)->nFilledLen = 0;\n     (*header)->nOffset = 0;\n     (*header)->pAppPrivate = appPrivate;\n     (*header)->pPlatformPrivate = NULL;\n     (*header)->pInputPortPrivate = NULL;\n     (*header)->pOutputPortPrivate = NULL;\n     (*header)->hMarkTargetComponent = NULL;\n     (*header)->pMarkData = NULL;\n     (*header)->nTickCount = 0;\n     (*header)->nTimeStamp = 0;\n (*header)->nFlags = 0;\n\n     (*header)->nOutputPortIndex = portIndex;\n     (*header)->nInputPortIndex = portIndex;\n \n    PortInfo *port = &mPorts.editItemAt(portIndex);\n     CHECK(mState == OMX_StateLoaded || port->mDef.bEnabled == OMX_FALSE);\n \n     CHECK_LT(port->mBuffers.size(), port->mDef.nBufferCountActual);\n\n    port->mBuffers.push();\n\n BufferInfo *buffer =\n &port->mBuffers.editItemAt(port->mBuffers.size() - 1);\n\n    buffer->mHeader = *header;\n    buffer->mOwnedByUs = false;\n\n if (port->mBuffers.size() == port->mDef.nBufferCountActual) {\n        port->mDef.bPopulated = OMX_TRUE;\n        checkTransitions();\n }\n\n return OMX_ErrorNone;\n}\n",
+  "seconds": 7.161,
+  "attempts": 1,
+  "utc": "2026-12-15T07:47:07+00:00",
+  "sha256": "73cc0f5b14b8700aad48a1196c5c44eea86eeed684ceaaf4ccb4bab6d4597f05",
+  "idx": 24886,
+  "pair_id": "24886:24887",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

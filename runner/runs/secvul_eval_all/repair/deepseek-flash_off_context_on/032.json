@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 323,
+  "completion_tokens": 116,
+  "total_tokens": 439,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00014166,
+  "opencode_list_cost": 0.0002361,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tskb = ip_finish_skb(sk, fl4);\\n\\tif (!skb)\\n\\t\\tgoto out;\\n\\n\\terr = udp_send_skb(skb, fl4);\",\"new\":\"\\tskb = ip_finish_skb(sk, fl4);\\n\\tif (!skb)\\n\\t\\tgoto out;\\n\\n\\terr = udp_send_skb(skb, fl4, sk);\"}]}",
+  "edits": [
+    {
+      "old": "\tskb = ip_finish_skb(sk, fl4);\n\tif (!skb)\n\t\tgoto out;\n\n\terr = udp_send_skb(skb, fl4);",
+      "new": "\tskb = ip_finish_skb(sk, fl4);\n\tif (!skb)\n\t\tgoto out;\n\n\terr = udp_send_skb(skb, fl4, sk);"
+    }
+  ],
+  "fixed_code": "static int udp_push_pending_frames(struct sock *sk)\n{\n\tstruct udp_sock  *up = udp_sk(sk);\n\tstruct inet_sock *inet = inet_sk(sk);\n\tstruct flowi4 *fl4 = &inet->cork.fl.u.ip4;\n\tstruct sk_buff *skb;\n\tint err = 0;\n\n\tskb = ip_finish_skb(sk, fl4);\n\tif (!skb)\n\t\tgoto out;\n\n\terr = udp_send_skb(skb, fl4, sk);\n\nout:\n\tup->len = 0;\n\tup->pending = 0;\n\treturn err;\n}",
+  "seconds": 2.997,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:25+00:00",
+  "sha256": "470835c14f2f865de1275c837eceeb8a3ac0d952239ff74b244e58c63f3ce208",
+  "idx": 4432,
+  "pair_id": "4432:4430",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

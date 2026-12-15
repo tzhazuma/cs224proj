@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 309,
+  "completion_tokens": 36,
+  "total_tokens": 345,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"nla->nla_len > A - skb->len\",\"new\":\"nla->nla_len > skb->len - A\"}]}",
+  "edits": [
+    {
+      "old": "nla->nla_len > A - skb->len",
+      "new": "nla->nla_len > skb->len - A"
+    }
+  ],
+  "fixed_code": "static u64 __skb_get_nlattr_nest(u64 ctx, u64 A, u64 X, u64 r4, u64 r5)\n{\n\tstruct sk_buff *skb = (struct sk_buff *)(long) ctx;\n\tstruct nlattr *nla;\n\n\tif (skb_is_nonlinear(skb))\n\t\treturn 0;\n\n\tif (A > skb->len - sizeof(struct nlattr))\n\t\treturn 0;\n\n\tnla = (struct nlattr *) &skb->data[A];\n\tif (nla->nla_len > skb->len - A)\n\t\treturn 0;\n\n\tnla = nla_find_nested(nla, X);\n\tif (nla)\n\t\treturn (void *) nla - (void *) skb->data;\n\n\treturn 0;\n}\n",
+  "seconds": 13.903,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:19+00:00",
+  "sha256": "ea6309405ecb66256c4edc876adae087e9381a937d41ff4f834a525a13562353",
+  "idx": 304,
+  "pair_id": "304:306",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

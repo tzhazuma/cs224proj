@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 494,
+  "completion_tokens": 1535,
+  "total_tokens": 2029,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1428,
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\\n\\t\\tstats->hiwater_vm    = p->mm->hiwater_vm * PAGE_SIZE / KB;\",\"new\":\"\\t\\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\\n\\t\\tstats->hiwater_vm    = p->mm->hiwater_vm / KB;\"}]}",
+  "edits": [
+    {
+      "old": "\t\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\n\t\tstats->hiwater_vm    = p->mm->hiwater_vm * PAGE_SIZE / KB;",
+      "new": "\t\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\n\t\tstats->hiwater_vm    = p->mm->hiwater_vm / KB;"
+    }
+  ],
+  "fixed_code": "void xacct_add_tsk(struct taskstats *stats, struct task_struct *p)\n{\n\t/* convert pages-jiffies to Mbyte-usec */\n\tstats->coremem = jiffies_to_usecs(p->acct_rss_mem1) * PAGE_SIZE / MB;\n\tstats->virtmem = jiffies_to_usecs(p->acct_vm_mem1) * PAGE_SIZE / MB;\n\tif (p->mm) {\n\t\t/* adjust to KB unit */\n\t\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\n\t\tstats->hiwater_vm    = p->mm->hiwater_vm / KB;\n\t}\n\tstats->read_char\t= p->rchar;\n\tstats->write_char\t= p->wchar;\n\tstats->read_syscalls\t= p->syscr;\n\tstats->write_syscalls\t= p->syscw;\n}",
+  "seconds": 13.369,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:09+00:00",
+  "sha256": "a19102adf8df260f64a926a09089a84694c6013df98fea50ee15670e15f89556",
+  "idx": 3538,
+  "pair_id": "3538:3539",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

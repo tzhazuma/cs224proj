@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 553,
+  "completion_tokens": 106,
+  "total_tokens": 659,
+  "prompt_cache_hit_tokens": 186,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 80,
+  "content_preview": "{\"edits\":[{\"old\":\"\\t}\\n#endif\\n}\",\"new\":\"\\t}\\n}\"}]}",
+  "edits": [
+    {
+      "old": "\t}\n#endif\n}",
+      "new": "\t}\n}"
+    }
+  ],
+  "fixed_code": "void imx_register_uart_clocks(unsigned int clk_count)\n{\n\timx_enabled_uart_clocks = 0;\n\n/* i.MX boards use device trees now.  For build tests without CONFIG_OF, do nothing */\n// #ifdef CONFIG_OF\n\tif (imx_keep_uart_clocks) {\n\t\tint i;\n\n\t\timx_uart_clocks = kcalloc(clk_count, sizeof(struct clk *), GFP_KERNEL);\n\n\t\tif (!of_stdout)\n\t\t\treturn;\n\n\t\tfor (i = 0; i < clk_count; i++) {\n\t\t\timx_uart_clocks[imx_enabled_uart_clocks] = of_clk_get(of_stdout, i);\n\n\t\t\t/* Stop if there are no more of_stdout references */\n\t\t\tif (IS_ERR(imx_uart_clocks[imx_enabled_uart_clocks]))\n\t\t\t\treturn;\n\n\t\t\t/* Only enable the clock if it's not NULL */\n\t\t\tif (imx_uart_clocks[imx_enabled_uart_clocks])\n\t\t\t\tclk_prepare_enable(imx_uart_clocks[imx_enabled_uart_clocks++]);\n\t\t}\n\t}\n}\n",
+  "seconds": 2.116,
+  "attempts": 1,
+  "utc": "2026-12-15T07:50:47+00:00",
+  "sha256": "e8b57f57451ad1f6eedf371a44531968de889de431da082e1979ae2e5aee7782",
+  "idx": 2948,
+  "pair_id": "2948:2949",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

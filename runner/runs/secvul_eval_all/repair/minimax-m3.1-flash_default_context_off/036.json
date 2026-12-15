@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 635,
+  "completion_tokens": 290,
+  "total_tokens": 925,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 177,
+  "content_preview": "{\"edits\":[{\"old\":\"  for (int i = 0; i < NumDimensions(seq_lengths_tensor); ++i) {\\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\\n  }\",\"new\":\"  for (int i = 0; i < SizeOfDimension(seq_lengths_tensor, 0); ++i) {\\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\\n  }\"}]}",
+  "edits": [
+    {
+      "old": "  for (int i = 0; i < NumDimensions(seq_lengths_tensor); ++i) {\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\n  }",
+      "new": "  for (int i = 0; i < SizeOfDimension(seq_lengths_tensor, 0); ++i) {\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\n  }"
+    }
+  ],
+  "fixed_code": "TfLiteStatus ReverseSequenceImpl(TfLiteContext* context, TfLiteNode* node) {\n  const TfLiteTensor* input = GetInput(context, node, kInputTensor);\n  const TfLiteTensor* seq_lengths_tensor =\n      GetInput(context, node, kSeqLengthsTensor);\n  const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);\n\n  auto* params =\n      reinterpret_cast<TfLiteReverseSequenceParams*>(node->builtin_data);\n  int seq_dim = params->seq_dim;\n  int batch_dim = params->batch_dim;\n\n  TF_LITE_ENSURE(context, seq_dim >= 0);\n  TF_LITE_ENSURE(context, batch_dim >= 0);\n  TF_LITE_ENSURE(context, seq_dim != batch_dim);\n  TF_LITE_ENSURE(context, seq_dim < NumDimensions(input));\n  TF_LITE_ENSURE(context, batch_dim < NumDimensions(input));\n  TF_LITE_ENSURE_EQ(context, SizeOfDimension(seq_lengths_tensor, 0),\n                    SizeOfDimension(input, batch_dim));\n  for (int i = 0; i < SizeOfDimension(seq_lengths_tensor, 0); ++i) {\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\n  }\n\n  TfLiteTensor* output = GetOutput(context, node, kOutputTensor);\n\n  reference_ops::ReverseSequence<T, TS>(\n      seq_lengths, seq_dim, batch_dim, GetTensorShape(input),\n      GetTensorData<T>(input), GetTensorShape(output),\n      GetTensorData<T>(output));\n\n  return kTfLiteOk;\n}",
+  "seconds": 9.877,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:30+00:00",
+  "sha256": "005619a223de0525923a0ac8ba6dcafe2ed314f93b4bd0ab4623c1c0d30961f6",
+  "idx": 12972,
+  "pair_id": "12972:12976",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

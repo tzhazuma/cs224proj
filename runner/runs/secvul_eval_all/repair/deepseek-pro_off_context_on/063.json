@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 586,
+  "completion_tokens": 667,
+  "total_tokens": 1253,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.01365936,
+  "opencode_list_cost": 0.00341484,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"        ext4_io_end_t *io_end = iocb->private;\\n\\tstruct workqueue_struct *wq;\",\n    \"new\": \"        ext4_io_end_t *io_end = iocb->private;\\n\\t/* there is no real IO to do if size is 0 */\\n\\tstruct workqueue_struct *wq;\"\n    },\n    {\n    \"old\": \"\\t/* if not async direct IO or dio with 0 bytes write, just return */\\n\\tif (!io_end || !size)\\n\\t\\treturn;\",\n    \"new\": \"\\t/* if not async direct IO or dio with 0 bytes write, just return */\\n\\tif (!io_end || !size)\\n\\t\\tgoto out;\"\n    },\n    {\n    \"old\": \"\\text_debug(\\\"ext4_end_io_dio(): io_end 0x%p\\\"\\n\\t\\t  \\\"for inode %lu, iocb 0x%p, offset %llu, size %llu\\\\n\\\",\\n \\t\\t  iocb->private, io_end->inode->i_ino, iocb, offset,\\n\\t\\t  size);\\n\\n\\t/* if not aio dio with unwritten extents, just free io and return */\\n\\tif (io_end->flag != EXT4_IO_UNWRITTEN){\\n\\t\\text4_free_io_end(io_end);\\n\\t\\tiocb->private = NULL;\\n\\t\\treturn;\\n\\t}\",\n    \"new\": \"\\text_debug(\\\"ext4_end_io_dio(): io_end 0x%p\\\"\\n\\t\\t  \\\"for inode %lu, i",
+  "edits": [
+    {
+      "old": "        ext4_io_end_t *io_end = iocb->private;\n\tstruct workqueue_struct *wq;",
+      "new": "        ext4_io_end_t *io_end = iocb->private;\n\t/* there is no real IO to do if size is 0 */\n\tstruct workqueue_struct *wq;"
+    },
+    {
+      "old": "\t/* if not async direct IO or dio with 0 bytes write, just return */\n\tif (!io_end || !size)\n\t\treturn;",
+      "new": "\t/* if not async direct IO or dio with 0 bytes write, just return */\n\tif (!io_end || !size)\n\t\tgoto out;"
+    },
+    {
+      "old": "\text_debug(\"ext4_end_io_dio(): io_end 0x%p\"\n\t\t  \"for inode %lu, iocb 0x%p, offset %llu, size %llu\\n\",\n \t\t  iocb->private, io_end->inode->i_ino, iocb, offset,\n\t\t  size);\n\n\t/* if not aio dio with unwritten extents, just free io and return */\n\tif (io_end->flag != EXT4_IO_UNWRITTEN){\n\t\text4_free_io_end(io_end);\n\t\tiocb->private = NULL;\n\t\treturn;\n\t}",
+      "new": "\text_debug(\"ext4_end_io_dio(): io_end 0x%p\"\n\t\t  \"for inode %lu, iocb 0x%p, offset %llu, size %llu\\n\",\n \t\t  iocb->private, io_end->inode->i_ino, iocb, offset,\n\t\t  size);\n\n\t/* if not aio dio with unwritten extents, just free io and return */\n\tif (io_end->flag != EXT4_IO_UNWRITTEN){\n\t\text4_free_io_end(io_end);\n\t\tiocb->private = NULL;\n\t\tgoto out;\n\t}"
+    },
+    {
+      "old": "\t/* Add the io_end to per-inode completed aio dio list*/\n\tlist_add_tail(&io_end->list,\n\t\t &EXT4_I(io_end->inode)->i_completed_io_list);\n\tiocb->private = NULL;\n}",
+      "new": "\t/* Add the io_end to per-inode completed aio dio list*/\n\tlist_add_tail(&io_end->list,\n\t\t &EXT4_I(io_end->inode)->i_completed_io_list);\n\tiocb->private = NULL;\nout:\n\treturn;\n}"
+    }
+  ],
+  "fixed_code": "static void ext4_end_io_dio(struct kiocb *iocb, loff_t offset,\n\t\t\t    ssize_t size, void *private)\n{\n        ext4_io_end_t *io_end = iocb->private;\n\t/* there is no real IO to do if size is 0 */\n\tstruct workqueue_struct *wq;\n\n\t/* if not async direct IO or dio with 0 bytes write, just return */\n\tif (!io_end || !size)\n\t\tgoto out;\n\n\text_debug(\"ext4_end_io_dio(): io_end 0x%p\"\n\t\t  \"for inode %lu, iocb 0x%p, offset %llu, size %llu\\n\",\n \t\t  iocb->private, io_end->inode->i_ino, iocb, offset,\n\t\t  size);\n\n\t/* if not aio dio with unwritten extents, just free io and return */\n\tif (io_end->flag != EXT4_IO_UNWRITTEN){\n\t\text4_free_io_end(io_end);\n\t\tiocb->private = NULL;\n\t\tgoto out;\n\t}\n\n\tio_end->offset = offset;\n\tio_end->size = size;\n\twq = EXT4_SB(io_end->inode->i_sb)->dio_unwritten_wq;\n\n\t/* queue the work to convert unwritten extents to written */\n\tqueue_work(wq, &io_end->work);\n\n\t/* Add the io_end to per-inode completed aio dio list*/\n\tlist_add_tail(&io_end->list,\n\t\t &EXT4_I(io_end->inode)->i_completed_io_list);\n\tiocb->private = NULL;\nout:\n\treturn;\n}",
+  "seconds": 9.054,
+  "attempts": 1,
+  "utc": "2026-12-15T07:30:15+00:00",
+  "sha256": "ca58838965371ae1a1c78f6f6ad1128ed331b4b75acbdcfa389ad06467e7d8a0",
+  "idx": 3709,
+  "pair_id": "3709:3694",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

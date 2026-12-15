@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 449,
+  "completion_tokens": 522,
+  "total_tokens": 971,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00020902,
+  "opencode_list_cost": 0.00020902,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\tr = sc_lock(card);\\n\\t\\tif (r == SC_SUCCESS)\\n\\t\\t\\tr = sc_list_files(card, files, sizeof(files));\\n\\t\\tsc_unlock(card);\\n\\t\\tif (r < 0) {\\n\\t\\t\\tfprintf(stderr, \\\"sc_list_files() failed: %s\\\\n\\\", sc_strerror(r));\\n\\t\\t\\treturn 1;\\n \\t\\t}\\n \\t\\tif (r == 0) {\\n \\t\\t\\tprintf(\\\"Empty directory\\\\n\\\");\\n\\t\\t} else\\n\\t\\tfor (i = 0; i < r/2; i++) {\\n\\t\\t\\tsc_path_t tmppath;\\n\\t\\t\\tmemset(&tmppath, 0, sizeof(tmppath));\\n\\t\\t\\tmemcpy(&tmppath, &path, sizeof(path));\\n\\t\\t\\tmemcpy(tmppath.value + tmppath.len, files + 2*i, 2);\\n\\t\\t\\ttmppath.len += 2;\\n\\t\\t\\tenum_dir(tmppath, depth + 1);\\n \\t\\t}\\n \\t}\\n \\treturn 0;\\n}\",\"new\":\"\\t\\tr = sc_lock(card);\\n\\t\\tif (r == SC_SUCCESS)\\n\\t\\t\\tr = sc_list_files(card, files, sizeof(files));\\n\\t\\tsc_unlock(card);\\n\\t\\tif (r < 0) {\\n\\t\\t\\tfprintf(stderr, \\\"sc_list_files() failed: %s\\\\n\\\", sc_strerror(r));\\n\\t\\t\\treturn 1;\\n\\t\\t}\\n\\t\\tif (r == 0) {\\n\\t\\t\\tprintf(\\\"Empty directory\\\\n\\\");\\n\\t\\t} else\\n\\t\\tfor (i = 0; i < r/2; i++) {\\n\\t\\t\\tsc_p",
+  "edits": [
+    {
+      "old": "\t\tr = sc_lock(card);\n\t\tif (r == SC_SUCCESS)\n\t\t\tr = sc_list_files(card, files, sizeof(files));\n\t\tsc_unlock(card);\n\t\tif (r < 0) {\n\t\t\tfprintf(stderr, \"sc_list_files() failed: %s\\n\", sc_strerror(r));\n\t\t\treturn 1;\n \t\t}\n \t\tif (r == 0) {\n \t\t\tprintf(\"Empty directory\\n\");\n\t\t} else\n\t\tfor (i = 0; i < r/2; i++) {\n\t\t\tsc_path_t tmppath;\n\t\t\tmemset(&tmppath, 0, sizeof(tmppath));\n\t\t\tmemcpy(&tmppath, &path, sizeof(path));\n\t\t\tmemcpy(tmppath.value + tmppath.len, files + 2*i, 2);\n\t\t\ttmppath.len += 2;\n\t\t\tenum_dir(tmppath, depth + 1);\n \t\t}\n \t}\n \treturn 0;\n}",
+      "new": "\t\tr = sc_lock(card);\n\t\tif (r == SC_SUCCESS)\n\t\t\tr = sc_list_files(card, files, sizeof(files));\n\t\tsc_unlock(card);\n\t\tif (r < 0) {\n\t\t\tfprintf(stderr, \"sc_list_files() failed: %s\\n\", sc_strerror(r));\n\t\t\treturn 1;\n\t\t}\n\t\tif (r == 0) {\n\t\t\tprintf(\"Empty directory\\n\");\n\t\t} else\n\t\tfor (i = 0; i < r/2; i++) {\n\t\t\tsc_path_t tmppath;\n\t\t\tmemset(&tmppath, 0, sizeof(tmppath));\n\t\t\tmemcpy(&tmppath, &path, sizeof(path));\n\t\t\tmemcpy(tmppath.value + tmppath.len, files + 2*i, 2);\n\t\t\ttmppath.len += 2;\n\t\t\tenum_dir(tmppath, depth + 1);\n\t\t}\n\t}\n\treturn 0;\n}"
+    }
+  ],
+  "fixed_code": "static int enum_dir(sc_path_t path, int depth)\n {\n \tsc_file_t *file;\n \tint r, file_type;\n\tu8 files[SC_MAX_APDU_BUFFER_SIZE];\n \n \tr = sc_lock(card);\n \tif (r == SC_SUCCESS)\n\t\tr = sc_select_file(card, &path, &file);\n\tsc_unlock(card);\n\tif (r) {\n\t\tfprintf(stderr, \"SELECT FILE failed: %s\\n\", sc_strerror(r));\n\t\treturn 1;\n\t}\n\tprint_file(card, file, &path, depth);\n\tfile_type = file->type;\n\tsc_file_free(file);\n\tif (file_type == SC_FILE_TYPE_DF) {\n\t\tint i;\n\n\t\tr = sc_lock(card);\n\t\tif (r == SC_SUCCESS)\n\t\t\tr = sc_list_files(card, files, sizeof(files));\n\t\tsc_unlock(card);\n\t\tif (r < 0) {\n\t\t\tfprintf(stderr, \"sc_list_files() failed: %s\\n\", sc_strerror(r));\n\t\t\treturn 1;\n\t\t}\n\t\tif (r == 0) {\n\t\t\tprintf(\"Empty directory\\n\");\n\t\t} else\n\t\tfor (i = 0; i < r/2; i++) {\n\t\t\tsc_path_t tmppath;\n\t\t\tmemset(&tmppath, 0, sizeof(tmppath));\n\t\t\tmemcpy(&tmppath, &path, sizeof(path));\n\t\t\tmemcpy(tmppath.value + tmppath.len, files + 2*i, 2);\n\t\t\ttmppath.len += 2;\n\t\t\tenum_dir(tmppath, depth + 1);\n\t\t}\n\t}\n\treturn 0;\n}\n",
+  "seconds": 8.452,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:58+00:00",
+  "sha256": "2c47b507557963c57b7f678728fe7eba7fbb307006a50bf79b478134144e37f7",
+  "idx": 19988,
+  "pair_id": "19988:19989",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

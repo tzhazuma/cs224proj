@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 577,
+  "completion_tokens": 498,
+  "total_tokens": 1075,
+  "prompt_cache_hit_tokens": 186,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 352,
+  "content_preview": "{\"edits\":[{\"old\":\"    return false;\\n   }\\n \\n   PrintHostMsg_DidPreviewPage_Params preview_page_params;\",\"new\":\"    return false;\\n  }\\n\\n  PrintHostMsg_DidPreviewPage_Params preview_page_params;\"},{\"old\":\"    LOG(ERROR) << \\\"CopyMetafileDataToSharedMem failed\\\";\\n     print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\\n     return false;\",\"new\":\"    LOG(ERROR) << \\\"CopyMetafileDataToSharedMem failed\\\";\\n    print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\\n    return false;\"}]}",
+  "edits": [
+    {
+      "old": "    return false;\n   }\n \n   PrintHostMsg_DidPreviewPage_Params preview_page_params;",
+      "new": "    return false;\n  }\n\n  PrintHostMsg_DidPreviewPage_Params preview_page_params;"
+    },
+    {
+      "old": "    LOG(ERROR) << \"CopyMetafileDataToSharedMem failed\";\n     print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\n     return false;",
+      "new": "    LOG(ERROR) << \"CopyMetafileDataToSharedMem failed\";\n    print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\n    return false;"
+    }
+  ],
+  "fixed_code": "bool PrintRenderFrameHelper::PreviewPageRendered(int page_number,\n                                                 PdfMetafileSkia* metafile) {\n  DCHECK_GE(page_number, FIRST_PAGE_INDEX);\n\n  if (!print_preview_context_.IsModifiable() ||\n      !print_preview_context_.generate_draft_pages()) {\n    DCHECK(!metafile);\n    return true;\n  }\n\n  if (!metafile) {\n    NOTREACHED();\n    print_preview_context_.set_error(\n        PREVIEW_ERROR_PAGE_RENDERED_WITHOUT_METAFILE);\n    return false;\n  }\n\n  PrintHostMsg_DidPreviewPage_Params preview_page_params;\n  if (!CopyMetafileDataToSharedMem(*metafile,\n                                   &preview_page_params.metafile_data_handle)) {\n    LOG(ERROR) << \"CopyMetafileDataToSharedMem failed\";\n    print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\n    return false;\n   }\n\n  preview_page_params.data_size = metafile->GetDataSize();\n  preview_page_params.page_number = page_number;\n  preview_page_params.preview_request_id =\n      print_pages_params_->params.preview_request_id;\n\n  Send(new PrintHostMsg_DidPreviewPage(routing_id(), preview_page_params));\n  return true;\n}\n",
+  "seconds": 4.748,
+  "attempts": 1,
+  "utc": "2026-12-15T07:41:35+00:00",
+  "sha256": "60851554fc18a7e6e8d84e41171cbe82ac106f6aab0954d9e0388100054761f3",
+  "idx": 23418,
+  "pair_id": "23418:23422",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

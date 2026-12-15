@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 675,
+  "completion_tokens": 102,
+  "total_tokens": 777,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00517968,
+  "opencode_list_cost": 0.00129492,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n  \"old\": \"    if (!depth && buf < maxbuf) {\",\n  \"new\": \"    if (!depth && buf >= maxbuf) {\"\n    },\n    {\n  \"old\": \"\\tsmb_print_data(ndo, buf, len);\\n\\treturn(buf + len);\",\n  \"new\": \"\\tsmb_print_data(ndo, buf, len);\\n\\treturn(NULL);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "    if (!depth && buf < maxbuf) {",
+      "new": "    if (!depth && buf >= maxbuf) {"
+    },
+    {
+      "old": "\tsmb_print_data(ndo, buf, len);\n\treturn(buf + len);",
+      "new": "\tsmb_print_data(ndo, buf, len);\n\treturn(NULL);"
+    }
+  ],
+  "fixed_code": "smb_fdata(netdissect_options *ndo,\n          const u_char *buf, const char *fmt, const u_char *maxbuf,\n          int unicodestr)\n{\n    static int depth = 0;\n    char s[128];\n    char *p;\n\n    while (*fmt) {\n\tswitch (*fmt) {\n\tcase '*':\n\t    fmt++;\n \t    while (buf < maxbuf) {\n \t\tconst u_char *buf2;\n \t\tdepth++;\n\t\tbuf2 = smb_fdata(ndo, buf, fmt, maxbuf, unicodestr);\n \t\tdepth--;\n \t\tif (buf2 == NULL)\n \t\t    return(NULL);\n\t\tif (buf2 == buf)\n\t\t    return(buf);\n\t\tbuf = buf2;\n\t    }\n\t    return(buf);\n\n\tcase '|':\n\t    fmt++;\n\t    if (buf >= maxbuf)\n\t\treturn(buf);\n\t    break;\n\n\tcase '%':\n\t    fmt++;\n\t    buf = maxbuf;\n\t    break;\n\n\tcase '#':\n\t    fmt++;\n\t    return(buf);\n\t    break;\n\n\tcase '[':\n\t    fmt++;\n\t    if (buf >= maxbuf)\n\t\treturn(buf);\n\t    memset(s, 0, sizeof(s));\n\t    p = strchr(fmt, ']');\n\t    if ((size_t)(p - fmt + 1) > sizeof(s)) {\n\t\t/* overrun */\n\t\treturn(buf);\n\t    }\n\t    strncpy(s, fmt, p - fmt);\n\t    s[p - fmt] = '\\0';\n\t    fmt = p + 1;\n\t    buf = smb_fdata1(ndo, buf, s, maxbuf, unicodestr);\n\t    if (buf == NULL)\n\t\treturn(NULL);\n\t    break;\n\n\tdefault:\n\t    ND_PRINT((ndo, \"%c\", *fmt));\n\t    fmt++;\n\t    break;\n\t}\n    }\n    if (!depth && buf >= maxbuf) {\n\tsize_t len = PTR_DIFF(maxbuf, buf);\n\tND_PRINT((ndo, \"Data: (%lu bytes)\\n\", (unsigned long)len));\n\tsmb_print_data(ndo, buf, len);\n\treturn(NULL);\n    }\n    return(buf);\n}\n",
+  "seconds": 2.597,
+  "attempts": 1,
+  "utc": "2026-12-15T07:26:50+00:00",
+  "sha256": "a900d04927b95c9f5f3f002779c04e0afe9fa1255ab9d10963cca1b0c86ae3b9",
+  "idx": 20189,
+  "pair_id": "20189:20190",
+  "split": "test",
+  "context_available": false,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

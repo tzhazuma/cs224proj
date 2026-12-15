@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 331,
+  "completion_tokens": 168,
+  "total_tokens": 499,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.338e-05,
+  "opencode_list_cost": 9.338e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tput_device(&adpt->phydev->mdio.dev);\\n\\tmdiobus_unregister(adpt->mii_bus);\\n\\n\\tif (adpt->phy.digital)\\n\\t\\tiounmap(adpt->phy.digital);\\n\\tiounmap(adpt->phy.base);\\n\\n\\tfree_netdev(netdev);\\n\\n\\treturn 0;\",\"new\":\"\\tput_device(&adpt->phydev->mdio.dev);\\n\\tmdiobus_unregister(adpt->mii_bus);\\n\\n\\tif (adpt->phy.digital)\\n\\t\\tiounmap(adpt->phy.digital);\\n\\tiounmap(adpt->phy.base);\\n\\n\\tfree_netdev(netdev);\\n\\n\\treturn 0;\"}]}",
+  "edits": [
+    {
+      "old": "\tput_device(&adpt->phydev->mdio.dev);\n\tmdiobus_unregister(adpt->mii_bus);\n\n\tif (adpt->phy.digital)\n\t\tiounmap(adpt->phy.digital);\n\tiounmap(adpt->phy.base);\n\n\tfree_netdev(netdev);\n\n\treturn 0;",
+      "new": "\tput_device(&adpt->phydev->mdio.dev);\n\tmdiobus_unregister(adpt->mii_bus);\n\n\tif (adpt->phy.digital)\n\t\tiounmap(adpt->phy.digital);\n\tiounmap(adpt->phy.base);\n\n\tfree_netdev(netdev);\n\n\treturn 0;"
+    }
+  ],
+  "fixed_code": "static int emac_remove(struct platform_device *pdev)\n{\n\tstruct net_device *netdev = dev_get_drvdata(&pdev->dev);\n\tstruct emac_adapter *adpt = netdev_priv(netdev);\n\n\tunregister_netdev(netdev);\n\tnetif_napi_del(&adpt->rx_q.napi);\n\n\temac_clks_teardown(adpt);\n\n\tput_device(&adpt->phydev->mdio.dev);\n\tmdiobus_unregister(adpt->mii_bus);\n\n\tif (adpt->phy.digital)\n\t\tiounmap(adpt->phy.digital);\n\tiounmap(adpt->phy.base);\n\n\tfree_netdev(netdev);\n\n\treturn 0;\n}\n",
+  "seconds": 5.829,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:44+00:00",
+  "sha256": "a28df704cba495156882aef6b099bfd5737bdc22e7432905d32e8a2e7030e634",
+  "idx": 1002,
+  "pair_id": "1002:1003",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 471,
+  "completion_tokens": 464,
+  "total_tokens": 935,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00019586,
+  "opencode_list_cost": 0.00019586,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  const char *xa_metadata = NULL;\\n  guint64 download_size = 0;\\n  guint64 installed_size = 0;\\n\\n  commit_metadata = g_variant_get_child_value (commit_data, 0);\\n  g_variant_lookup (commit_metadata, \\\"xa.metadata\\\", \\\"&s\\\", &xa_metadata);\",\"new\":\"  g_auto(GVariantDict) commit_dict = G_VARIANT_DICT_INIT (NULL);\\n  const char *xa_metadata = NULL;\\n  guint64 download_size = 0;\\n  guint64 installed_size = 0;\\n\\n  g_variant_dict_init (&commit_dict, commit_data);\\n  g_variant_dict_lookup (&commit_dict, \\\"xa.metadata\\\", \\\"&s\\\", &xa_metadata);\"},{\"old\":\"  if (g_variant_lookup (commit_metadata, \\\"xa.download-size\\\", \\\"t\\\", &download_size))\\n    op->download_size = GUINT64_FROM_BE (download_size);\\n  if (g_variant_lookup (commit_metadata, \\\"xa.installed-size\\\", \\\"t\\\", &installed_size))\\n    op->installed_size = GUINT64_FROM_BE (installed_size);\\n\\n  g_variant_lookup (commit_metadata, OSTREE_COMMIT_META_KEY_ENDOFLIFE, \\\"s\\\", &op->eol);\\n  g_variant_lookup (commit_metadata, OSTR",
+  "edits": [
+    {
+      "old": "  const char *xa_metadata = NULL;\n  guint64 download_size = 0;\n  guint64 installed_size = 0;\n\n  commit_metadata = g_variant_get_child_value (commit_data, 0);\n  g_variant_lookup (commit_metadata, \"xa.metadata\", \"&s\", &xa_metadata);",
+      "new": "  g_auto(GVariantDict) commit_dict = G_VARIANT_DICT_INIT (NULL);\n  const char *xa_metadata = NULL;\n  guint64 download_size = 0;\n  guint64 installed_size = 0;\n\n  g_variant_dict_init (&commit_dict, commit_data);\n  g_variant_dict_lookup (&commit_dict, \"xa.metadata\", \"&s\", &xa_metadata);"
+    },
+    {
+      "old": "  if (g_variant_lookup (commit_metadata, \"xa.download-size\", \"t\", &download_size))\n    op->download_size = GUINT64_FROM_BE (download_size);\n  if (g_variant_lookup (commit_metadata, \"xa.installed-size\", \"t\", &installed_size))\n    op->installed_size = GUINT64_FROM_BE (installed_size);\n\n  g_variant_lookup (commit_metadata, OSTREE_COMMIT_META_KEY_ENDOFLIFE, \"s\", &op->eol);\n  g_variant_lookup (commit_metadata, OSTREE_COMMIT_META_KEY_ENDOFLIFE_REBASE, \"s\", &op->eol_rebase);",
+      "new": "  if (g_variant_dict_lookup (&commit_dict, \"xa.download-size\", \"t\", &download_size))\n    op->download_size = GUINT64_FROM_BE (download_size);\n  if (g_variant_dict_lookup (&commit_dict, \"xa.installed-size\", \"t\", &installed_size))\n    op->installed_size = GUINT64_FROM_BE (installed_size);\n\n  g_variant_dict_lookup (&commit_dict, OSTREE_COMMIT_META_KEY_ENDOFLIFE, \"s\", &op->eol);\n  g_variant_dict_lookup (&commit_dict, OSTREE_COMMIT_META_KEY_ENDOFLIFE_REBASE, \"s\", &op->eol_rebase);"
+    }
+  ],
+  "fixed_code": "resolve_op_from_commit (FlatpakTransaction *self,\n                        FlatpakTransactionOperation *op,\n                        const char *checksum,\n                        GFile *sideload_path,\n                        GVariant *commit_data)\n{\n  g_autoptr(GBytes) metadata_bytes = NULL;\n  g_autoptr(GVariant) commit_metadata = NULL;\n  g_auto(GVariantDict) commit_dict = G_VARIANT_DICT_INIT (NULL);\n  const char *xa_metadata = NULL;\n  guint64 download_size = 0;\n  guint64 installed_size = 0;\n\n  g_variant_dict_init (&commit_dict, commit_data);\n  g_variant_dict_lookup (&commit_dict, \"xa.metadata\", \"&s\", &xa_metadata);\n  if (xa_metadata == NULL)\n    g_message (\"Warning: No xa.metadata in local commit %s ref %s\", checksum, flatpak_decomposed_get_ref (op->ref));\n  else\n    metadata_bytes = g_bytes_new (xa_metadata, strlen (xa_metadata) + 1);\n\n  if (g_variant_dict_lookup (&commit_dict, \"xa.download-size\", \"t\", &download_size))\n    op->download_size = GUINT64_FROM_BE (download_size);\n  if (g_variant_dict_lookup (&commit_dict, \"xa.installed-size\", \"t\", &installed_size))\n    op->installed_size = GUINT64_FROM_BE (installed_size);\n\n  g_variant_dict_lookup (&commit_dict, OSTREE_COMMIT_META_KEY_ENDOFLIFE, \"s\", &op->eol);\n  g_variant_dict_lookup (&commit_dict, OSTREE_COMMIT_META_KEY_ENDOFLIFE_REBASE, \"s\", &op->eol_rebase);\n\n  resolve_op_end (self, op, checksum, sideload_path, metadata_bytes);\n}",
+  "seconds": 8.871,
+  "attempts": 1,
+  "utc": "2026-12-15T07:24:51+00:00",
+  "sha256": "b8c4c1630908db6189f710a4393c3408dd0584b8d6dfd54fa2648da26925348e",
+  "idx": 14109,
+  "pair_id": "14109:14113",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 548,
+  "completion_tokens": 69,
+  "total_tokens": 617,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00014832,
+  "opencode_list_cost": 0.0002472,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    /* Deallocate the old table. */\\n    PyMem_FREE(oldtable);\\n    return 0;\\n}\",\"new\":\"    /* Deallocate the old table. */\\n    PyMem_FREE(oldtable);\\n    return 0;\\n}\"}]}",
+  "edits": [
+    {
+      "old": "    /* Deallocate the old table. */\n    PyMem_FREE(oldtable);\n    return 0;\n}",
+      "new": "    /* Deallocate the old table. */\n    PyMem_FREE(oldtable);\n    return 0;\n}"
+    }
+  ],
+  "fixed_code": "_PyMemoTable_ResizeTable(PyMemoTable *self, Py_ssize_t min_size)\n{\n    PyMemoEntry *oldtable = NULL;\n    PyMemoEntry *oldentry, *newentry;\n    Py_ssize_t new_size = MT_MINSIZE;\n    Py_ssize_t to_process;\n\n    assert(min_size > 0);\n\n    /* Find the smallest valid table size >= min_size. */\n    while (new_size < min_size && new_size > 0)\n        new_size <<= 1;\n    if (new_size <= 0) {\n        PyErr_NoMemory();\n        return -1;\n    }\n    /* new_size needs to be a power of two. */\n    assert((new_size & (new_size - 1)) == 0);\n\n    /* Allocate new table. */\n    oldtable = self->mt_table;\n    self->mt_table = PyMem_NEW(PyMemoEntry, new_size);\n    if (self->mt_table == NULL) {\n        self->mt_table = oldtable;\n        PyErr_NoMemory();\n        return -1;\n    }\n    self->mt_allocated = new_size;\n    self->mt_mask = new_size - 1;\n    memset(self->mt_table, 0, sizeof(PyMemoEntry) * new_size);\n\n    /* Copy entries from the old table. */\n    to_process = self->mt_used;\n    for (oldentry = oldtable; to_process > 0; oldentry++) {\n        if (oldentry->me_key != NULL) {\n            to_process--;\n            /* newentry is a pointer to a chunk of the new\n               mt_table, so we're setting the key:value pair\n               in-place. */\n            newentry = _PyMemoTable_Lookup(self, oldentry->me_key);\n            newentry->me_key = oldentry->me_key;\n            newentry->me_value = oldentry->me_value;\n        }\n    }\n\n    /* Deallocate the old table. */\n    PyMem_FREE(oldtable);\n    return 0;\n}",
+  "seconds": 2.828,
+  "attempts": 1,
+  "utc": "2026-12-15T07:31:18+00:00",
+  "sha256": "f1c2b9fb1740b0db9ea1a32832a1b7517db7bafc69deffa3f218544c433c8b08",
+  "idx": 12381,
+  "pair_id": "12381:12371",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

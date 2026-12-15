@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 361,
+  "completion_tokens": 143,
+  "total_tokens": 504,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.058e-05,
+  "opencode_list_cost": 9.058e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    return false;\\n   }\\n \\n   PrintHostMsg_DidPreviewPage_Params preview_page_params;\",\"new\":\"    return false;\\n  }\\n\\n  PrintHostMsg_DidPreviewPage_Params preview_page_params;\"},{\"old\":\"LOG(ERROR) << \\\"CopyMetafileDataToSharedMem failed\\\";\\n     print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\\n     return false;\\n   }\",\"new\":\"LOG(ERROR) << \\\"CopyMetafileDataToSharedMem failed\\\";\\n    print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\\n    return false;\\n  }\"}]}",
+  "edits": [
+    {
+      "old": "    return false;\n   }\n \n   PrintHostMsg_DidPreviewPage_Params preview_page_params;",
+      "new": "    return false;\n  }\n\n  PrintHostMsg_DidPreviewPage_Params preview_page_params;"
+    },
+    {
+      "old": "LOG(ERROR) << \"CopyMetafileDataToSharedMem failed\";\n     print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\n     return false;\n   }",
+      "new": "LOG(ERROR) << \"CopyMetafileDataToSharedMem failed\";\n    print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\n    return false;\n  }"
+    }
+  ],
+  "fixed_code": "bool PrintRenderFrameHelper::PreviewPageRendered(int page_number,\n                                                 PdfMetafileSkia* metafile) {\n  DCHECK_GE(page_number, FIRST_PAGE_INDEX);\n\n  if (!print_preview_context_.IsModifiable() ||\n      !print_preview_context_.generate_draft_pages()) {\n    DCHECK(!metafile);\n    return true;\n  }\n\n  if (!metafile) {\n    NOTREACHED();\n    print_preview_context_.set_error(\n        PREVIEW_ERROR_PAGE_RENDERED_WITHOUT_METAFILE);\n    return false;\n  }\n\n  PrintHostMsg_DidPreviewPage_Params preview_page_params;\n  if (!CopyMetafileDataToSharedMem(*metafile,\n                                   &preview_page_params.metafile_data_handle)) {\n    LOG(ERROR) << \"CopyMetafileDataToSharedMem failed\";\n    print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\n    return false;\n  }\n\n  preview_page_params.data_size = metafile->GetDataSize();\n  preview_page_params.page_number = page_number;\n  preview_page_params.preview_request_id =\n      print_pages_params_->params.preview_request_id;\n\n  Send(new PrintHostMsg_DidPreviewPage(routing_id(), preview_page_params));\n  return true;\n}\n",
+  "seconds": 5.035,
+  "attempts": 1,
+  "utc": "2026-12-15T07:32:21+00:00",
+  "sha256": "c9161de3140d590bc105b259269e6ae3a44fead5d94ec1606ffc6297b1ceb457",
+  "idx": 23418,
+  "pair_id": "23418:23422",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

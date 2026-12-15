@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 280,
+  "completion_tokens": 33,
+  "total_tokens": 313,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"struct udp_sock  *up = udp_sk(sk);\",\"new\":\"struct udp_sock *up = udp_sk(sk);\"}]}",
+  "edits": [
+    {
+      "old": "struct udp_sock  *up = udp_sk(sk);",
+      "new": "struct udp_sock *up = udp_sk(sk);"
+    }
+  ],
+  "fixed_code": "static int udp_push_pending_frames(struct sock *sk)\n{\n\tstruct udp_sock *up = udp_sk(sk);\n\tstruct inet_sock *inet = inet_sk(sk);\n\tstruct flowi4 *fl4 = &inet->cork.fl.u.ip4;\n\tstruct sk_buff *skb;\n\tint err = 0;\n\n\tskb = ip_finish_skb(sk, fl4);\n\tif (!skb)\n\t\tgoto out;\n\n\terr = udp_send_skb(skb, fl4);\n\nout:\n\tup->len = 0;\n\tup->pending = 0;\n\treturn err;\n}",
+  "seconds": 14.103,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:56+00:00",
+  "sha256": "faa2823bed16f34101bf235721b6709122198b6f0ceae18267761d32cb54adc2",
+  "idx": 4432,
+  "pair_id": "4432:4430",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

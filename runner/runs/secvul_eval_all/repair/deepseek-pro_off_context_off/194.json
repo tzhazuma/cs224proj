@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 503,
+  "completion_tokens": 112,
+  "total_tokens": 615,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00442992,
+  "opencode_list_cost": 0.00110748,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"snd_msnd_eval_dsp_msg(chip,\\n\\t\\t\\treadw(pwDSPQData + 2 * readw(chip->DSPQ + JQS_wHead)));\",\n    \"new\": \"snd_msnd_eval_dsp_msg(chip,\\n\\t\\t\\treadw(pwDSPQData + 2 * readw(chip->DSPQ + JQS_wHead)));\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "snd_msnd_eval_dsp_msg(chip,\n\t\t\treadw(pwDSPQData + 2 * readw(chip->DSPQ + JQS_wHead)));",
+      "new": "snd_msnd_eval_dsp_msg(chip,\n\t\t\treadw(pwDSPQData + 2 * readw(chip->DSPQ + JQS_wHead)));"
+    }
+  ],
+  "fixed_code": "static irqreturn_t snd_msnd_interrupt(int irq, void *dev_id)\n{\n\tstruct snd_msnd *chip = dev_id;\n\tvoid *pwDSPQData = chip->mappedbase + DSPQ_DATA_BUFF;\n\n\t/* Send ack to DSP */\n\t/* inb(chip->io + HP_RXL); */\n\n\t/* Evaluate queued DSP messages */\n\twhile (readw(chip->DSPQ + JQS_wTail) != readw(chip->DSPQ + JQS_wHead)) {\n\t\tu16 wTmp;\n\n\t\tsnd_msnd_eval_dsp_msg(chip,\n\t\t\treadw(pwDSPQData + 2 * readw(chip->DSPQ + JQS_wHead)));\n\n\t\twTmp = readw(chip->DSPQ + JQS_wHead) + 1;\n\t\tif (wTmp > readw(chip->DSPQ + JQS_wSize))\n\t\t\twritew(0, chip->DSPQ + JQS_wHead);\n\t\telse\n\t\t\twritew(wTmp, chip->DSPQ + JQS_wHead);\n\t}\n\t/* Send ack to DSP */\n\tinb(chip->io + HP_RXL);\n\treturn IRQ_HANDLED;\n}",
+  "seconds": 4.249,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:02+00:00",
+  "sha256": "0e57e41e7a5b0c180875c338409327b7756b55d89dd92f58b867dae638f9a8f0",
+  "idx": 5517,
+  "pair_id": "5517:5518",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

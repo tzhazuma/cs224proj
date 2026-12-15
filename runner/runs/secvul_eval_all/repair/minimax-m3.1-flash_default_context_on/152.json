@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 473,
+  "completion_tokens": 3690,
+  "total_tokens": 4163,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 3554,
+  "content_preview": "{\"edits\":[{\"old\":\"char *url_decode_r(char *to, char *url, size_t size) {\\n    char *s = url,           // source\\n         *d = to,            // destination\\n         *e = &to[size - 1]; // destination end\",\"new\":\"char *url_decode_r(char *to, char *url, size_t size) {\\n    if(size == 0)\\n        return to;\\n\\n    char *s = url,           // source\\n         *d = to,            // destination\\n         *e = &to[size - 1]; // destination end\"}]}",
+  "edits": [
+    {
+      "old": "char *url_decode_r(char *to, char *url, size_t size) {\n    char *s = url,           // source\n         *d = to,            // destination\n         *e = &to[size - 1]; // destination end",
+      "new": "char *url_decode_r(char *to, char *url, size_t size) {\n    if(size == 0)\n        return to;\n\n    char *s = url,           // source\n         *d = to,            // destination\n         *e = &to[size - 1]; // destination end"
+    }
+  ],
+  "fixed_code": "char *url_decode_r(char *to, char *url, size_t size) {\n    if(size == 0)\n        return to;\n\n    char *s = url,           // source\n         *d = to,            // destination\n         *e = &to[size - 1]; // destination end\n\n    while(*s && d < e) {\n        if(unlikely(*s == '%')) {\n            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            }\n        }\n        else if(unlikely(*s == '+'))\n            *d++ = ' ';\n\n        else\n            *d++ = *s;\n\n        s++;\n    }\n\n    *d = '\\0';\n\n    return to;\n}",
+  "seconds": 44.546,
+  "attempts": 1,
+  "utc": "2026-12-15T07:48:02+00:00",
+  "sha256": "123d493efd7f751d410de9750a16ab7524c9314436ca7bdec086932073dc9bd0",
+  "idx": 12226,
+  "pair_id": "12226:12227",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

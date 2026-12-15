@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 1228,
+  "completion_tokens": 306,
+  "total_tokens": 1534,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 265,
+  "content_preview": "{\"edits\":[{\"old\":\"\\\"out_backprop must be 1-dimensional and 4 \\\"\",\"new\":\"\\\"tensor_in_shape must be 1-dimensional and 4 \\\"\"}]}",
+  "edits": [
+    {
+      "old": "\"out_backprop must be 1-dimensional and 4 \"",
+      "new": "\"tensor_in_shape must be 1-dimensional and 4 \""
+    }
+  ],
+  "fixed_code": "  void Compute(OpKernelContext* context) override {\n    const Tensor& tensor_in_shape = context->input(0);\n    const Tensor& out_backprop = context->input(1);\n    // For avgpooling, tensor_in_shape should have 1 dimension, and 4 elements.\n    OP_REQUIRES(\n        context,\n        tensor_in_shape.dims() == 1 && tensor_in_shape.NumElements() == 4,\n        errors::InvalidArgument(\"tensor_in_shape must be 1-dimensional and 4 \"\n                                \"elements\"));\n    // For avgpooling, out_backprop should have 4 dimensions.\n    OP_REQUIRES(context, out_backprop.dims() == 4,\n                errors::InvalidArgument(\"out_backprop must be 4-dimensional\"));\n    TensorShape output_shape;\n    auto shape_vec = tensor_in_shape.vec<int32>();\n    for (int64_t i = 0; i < tensor_in_shape.NumElements(); ++i) {\n      output_shape.AddDim(shape_vec(i));\n    }\n    if (output_shape.num_elements() == 0) {\n      Tensor* output = nullptr;\n      OP_REQUIRES_OK(context,\n                     context->allocate_output(0, output_shape, &output));\n      return;\n    }\n\n#if CUDNN_VERSION >= 7300\n    DnnPoolingGradOp<T>::Compute(context, se::dnn::PoolingMode::kAverage,\n                                 ksize_, stride_, padding_,\n                                 /*explicit_paddings=*/{}, data_format_,\n                                 nullptr, nullptr, out_backprop, output_shape,\n                                 /*propagate_nans=*/false);\n#else\n    if (data_format_ == FORMAT_NHWC) {\n      const int64 out_backprop_batch = out_backprop.dim_size(0);\n      const int64 out_backprop_rows = out_backprop.dim_size(1);\n      const int64 out_backprop_cols = out_backprop.dim_size(2);\n      const int64 out_backprop_depth = out_backprop.dim_size(3);\n\n      const int64 in_rows = output_shape.dim_size(1);\n      const int64 in_cols = output_shape.dim_size(2);\n      Tensor* output = nullptr;\n      OP_REQUIRES_OK(context,\n                     context->allocate_output(0, output_shape, &output));\n\n      const int window_rows = ksize_[1];\n      const int window_cols = ksize_[2];\n      const int depth_window = ksize_[3];\n\n      const int row_stride = stride_[1];\n      const int col_stride = stride_[2];\n\n      // We (will) use different code for spatial pooling and\n      // non-spatial pooling.\n      //\n      // Spatial pooling is when depth_window = 1\n      OP_REQUIRES(context, depth_window == 1,\n                  errors::Unimplemented(\"Non-spatial pooling is not \"\n                                        \"yet supported. Volunteers? :)\"));\n\n      int64 out_height, out_width, pad_rows, pad_cols;\n      OP_REQUIRES_OK(context,\n                     GetWindowedOutputSize(in_rows, window_rows, row_stride,\n                                           padding_, &out_height, &pad_rows));\n      OP_REQUIRES_OK(context,\n                     GetWindowedOutputSize(in_cols, window_cols, col_stride,\n                                           padding_, &out_width, &pad_cols));\n\n      RunAvePoolBackwardNHWC<T>(out_backprop.flat<T>().data(),  // top_diff\n                                out_backprop_batch,             // num\n                                in_rows,                        // height\n                                in_cols,                        // width\n                                out_backprop_depth,             // channels\n                                out_backprop_rows,              // pooled_height\n                                out_backprop_cols,              // pooled_width\n                                window_rows,                    // kernel_h\n                                window_cols,                    // kernel_w\n                                row_stride,                     // stride_h\n                                col_stride,                     // stride_w\n                                pad_rows,                       // pad_t\n                                pad_cols,                       // pad_l\n                                output->flat<T>().data(),       // bottom_diff\n                                context->eigen_gpu_device());   // d\n    } else {\n      DnnPoolingGradOp<T>::Compute(context, se::dnn::PoolingMode::kAverage,\n                                   ksize_, stride_, padding_,\n                                   /*explicit_paddings=*/{}, data_format_,\n                                   nullptr, nullptr, out_backprop, output_shape,\n                                   /*propagate_nans=*/false);\n    }\n#endif  // CUDNN_VERSION >= 7300\n  }",
+  "seconds": 7.332,
+  "attempts": 1,
+  "utc": "2026-12-15T07:44:33+00:00",
+  "sha256": "b1480f29bce3af925fdb9d673e55888df8ec9c7a33ec7ed40b5a8c45769dc87c",
+  "idx": 13679,
+  "pair_id": "13679:13677",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

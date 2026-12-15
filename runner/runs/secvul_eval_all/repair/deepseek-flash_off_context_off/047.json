@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 391,
+  "completion_tokens": 62,
+  "total_tokens": 453,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00011502,
+  "opencode_list_cost": 0.0001917,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"     if (! xdr_u_int(xdrs, &size)) {\\n\\t  return FALSE;\\n\\t}\",\"new\":\"     if (! xdr_u_int(xdrs, &size)) {\\n\\t  return FALSE;\\n     }\"}]}",
+  "edits": [
+    {
+      "old": "     if (! xdr_u_int(xdrs, &size)) {\n\t  return FALSE;\n\t}",
+      "new": "     if (! xdr_u_int(xdrs, &size)) {\n\t  return FALSE;\n     }"
+    }
+  ],
+  "fixed_code": "bool_t xdr_nullstring(XDR *xdrs, char **objp)\n{\n     u_int size;\n\n     if (xdrs->x_op == XDR_ENCODE) {\n\t  if (*objp == NULL)\n\t       size = 0;\n\t  else\n\t       size = strlen(*objp) + 1;\n     }\n     if (! xdr_u_int(xdrs, &size)) {\n\t  return FALSE;\n     }\n     switch (xdrs->x_op) {\n     case XDR_DECODE:\n\t  if (size == 0) {\n\t       *objp = NULL;\n\t       return TRUE;\n\t  } else if (*objp == NULL) {\n\t       *objp = (char *) mem_alloc(size);\n\t       if (*objp == NULL) {\n\t\t    errno = ENOMEM;\n\t\t    return FALSE;\n\t       }\n\t  }\n\t  return (xdr_opaque(xdrs, *objp, size));\n\n     case XDR_ENCODE:\n\t  if (size != 0)\n\t       return (xdr_opaque(xdrs, *objp, size));\n\t  return TRUE;\n\n     case XDR_FREE:\n\t  if (*objp != NULL)\n\t       mem_free(*objp, size);\n\t  *objp = NULL;\n\t  return TRUE;\n     }\n\n     return FALSE;\n}",
+  "seconds": 2.538,
+  "attempts": 1,
+  "utc": "2026-12-15T07:28:43+00:00",
+  "sha256": "eb226ad0f7b9d6cf609cb8559eec6e5531e60536b02207c188db1b6d90496639",
+  "idx": 3410,
+  "pair_id": "3410:3411",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

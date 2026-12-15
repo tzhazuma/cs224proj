@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 356,
+  "completion_tokens": 45,
+  "total_tokens": 401,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.648e-05,
+  "opencode_list_cost": 0.0001608,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"for (i = 0; i <= SERDES_MAX; i++) {\",\"new\":\"for (i = 0; i < SERDES_MAX; i++) {\"}]}",
+  "edits": [
+    {
+      "old": "for (i = 0; i <= SERDES_MAX; i++) {",
+      "new": "for (i = 0; i < SERDES_MAX; i++) {"
+    }
+  ],
+  "fixed_code": "static int serdes_probe(struct platform_device *pdev)\n{\n\tstruct phy_provider *provider;\n\tstruct serdes_ctrl *ctrl;\n\tunsigned int i;\n\tint ret;\n\n\tctrl = devm_kzalloc(&pdev->dev, sizeof(*ctrl), GFP_KERNEL);\n\tif (!ctrl)\n\t\treturn -ENOMEM;\n\n\tctrl->dev = &pdev->dev;\n\tctrl->regs = syscon_node_to_regmap(pdev->dev.parent->of_node);\n\tif (IS_ERR(ctrl->regs))\n\t\treturn PTR_ERR(ctrl->regs);\n\n\tfor (i = 0; i < SERDES_MAX; i++) {\n\t\tret = serdes_phy_create(ctrl, i, &ctrl->phys[i]);\n\t\tif (ret)\n\t\t\treturn ret;\n\t}\n\n\tdev_set_drvdata(&pdev->dev, ctrl);\n\n\tprovider = devm_of_phy_provider_register(ctrl->dev,\n\t\t\t\t\t\t serdes_simple_xlate);\n\n\treturn PTR_ERR_OR_ZERO(provider);\n}",
+  "seconds": 2.519,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:58+00:00",
+  "sha256": "5eeb7e09bb10b1d42c3aafac9cd7fbce3ad16a6f252fcbe31c986808ff6296c3",
+  "idx": 5698,
+  "pair_id": "5698:5696",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

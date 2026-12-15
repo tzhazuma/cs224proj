@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 386,
+  "completion_tokens": 55,
+  "total_tokens": 441,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 6.944e-05,
+  "opencode_list_cost": 6.944e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tcmd.abm_set_pipe.header.payload_bytes = sizeof(struct dmub_cmd_abm_set_pipe_data);\",\"new\":\"\\tcmd.abm_set_pipe.header.payload_bytes = sizeof(struct dmub_cmd_abm_set_pipe);\"}]}",
+  "edits": [
+    {
+      "old": "\tcmd.abm_set_pipe.header.payload_bytes = sizeof(struct dmub_cmd_abm_set_pipe_data);",
+      "new": "\tcmd.abm_set_pipe.header.payload_bytes = sizeof(struct dmub_cmd_abm_set_pipe);"
+    }
+  ],
+  "fixed_code": "bool dmub_abm_set_pipe(struct abm *abm,\n\t\tuint32_t otg_inst,\n\t\tuint32_t option,\n\t\tuint32_t panel_inst,\n\t\tuint32_t pwrseq_inst)\n{\n\tunion dmub_rb_cmd cmd;\n\tstruct dc_context *dc = abm->ctx;\n\tuint32_t ramping_boundary = 0xFFFF;\n\n\tmemset(&cmd, 0, sizeof(cmd));\n\tcmd.abm_set_pipe.header.type = DMUB_CMD__ABM;\n\tcmd.abm_set_pipe.header.sub_type = DMUB_CMD__ABM_SET_PIPE;\n\tcmd.abm_set_pipe.abm_set_pipe_data.otg_inst = otg_inst;\n\tcmd.abm_set_pipe.abm_set_pipe_data.pwrseq_inst = pwrseq_inst;\n\tcmd.abm_set_pipe.abm_set_pipe_data.set_pipe_option = option;\n\tcmd.abm_set_pipe.abm_set_pipe_data.panel_inst = panel_inst;\n\tcmd.abm_set_pipe.abm_set_pipe_data.ramping_boundary = ramping_boundary;\n\tcmd.abm_set_pipe.header.payload_bytes = sizeof(struct dmub_cmd_abm_set_pipe);\n\n\tdc_wake_and_execute_dmub_cmd(dc, &cmd, DM_DMUB_WAIT_TYPE_WAIT);\n\n\treturn true;\n}\n",
+  "seconds": 4.407,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:57+00:00",
+  "sha256": "b9dde01de766dc3499cce3019911c8257675878a5b618def0359a3dc66454446",
+  "idx": 588,
+  "pair_id": "588:589",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

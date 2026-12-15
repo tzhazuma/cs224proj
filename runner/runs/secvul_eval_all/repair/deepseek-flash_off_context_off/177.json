@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 432,
+  "completion_tokens": 301,
+  "total_tokens": 733,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00029448,
+  "opencode_list_cost": 0.0004908,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  if( db->init.busy ){\\n    if( sqlite3_stricmp(zType, db->init.azInit[0])\\n     || sqlite3_stricmp(zName, db->init.azInit[1])\\n     || sqlite3_stricmp(zTblName, db->init.azInit[2])\\n    ){\\n      if( sqlite3Config.bExtraSchemaChecks ){\\n        sqlite3ErrorMsg(pParse, \\\"\\\"); /* corruptSchema() will supply the error */\\n        return SQLITE_ERROR;\\n      }\\n    }\\n  }else{\",\"new\":\"  if( db->init.busy ){\\n    if( sqlite3_stricmp(zName, db->init.azInit[1])\\n     || sqlite3_stricmp(zType, db->init.azInit[0])\\n     || (zTblName!=0 && sqlite3_stricmp(zTblName, db->init.azInit[2]))\\n    ){\\n      if( sqlite3Config.bExtraSchemaChecks ){\\n        sqlite3ErrorMsg(pParse, \\\"\\\"); /* corruptSchema() will supply the error */\\n        return SQLITE_ERROR;\\n      }\\n    }\\n  }else{\"}]}",
+  "edits": [
+    {
+      "old": "  if( db->init.busy ){\n    if( sqlite3_stricmp(zType, db->init.azInit[0])\n     || sqlite3_stricmp(zName, db->init.azInit[1])\n     || sqlite3_stricmp(zTblName, db->init.azInit[2])\n    ){\n      if( sqlite3Config.bExtraSchemaChecks ){\n        sqlite3ErrorMsg(pParse, \"\"); /* corruptSchema() will supply the error */\n        return SQLITE_ERROR;\n      }\n    }\n  }else{",
+      "new": "  if( db->init.busy ){\n    if( sqlite3_stricmp(zName, db->init.azInit[1])\n     || sqlite3_stricmp(zType, db->init.azInit[0])\n     || (zTblName!=0 && sqlite3_stricmp(zTblName, db->init.azInit[2]))\n    ){\n      if( sqlite3Config.bExtraSchemaChecks ){\n        sqlite3ErrorMsg(pParse, \"\"); /* corruptSchema() will supply the error */\n        return SQLITE_ERROR;\n      }\n    }\n  }else{"
+    }
+  ],
+  "fixed_code": "int sqlite3CheckObjectName(\n  Parse *pParse,            /* Parsing context */\n  const char *zName,        /* Name of the object to check */\n  const char *zType,        /* Type of this object */\n  const char *zTblName      /* Parent table name for triggers and indexes */\n){\n  sqlite3 *db = pParse->db;\n  if( sqlite3WritableSchema(db) || db->init.imposterTable ){\n    /* Skip these error checks for writable_schema=ON */\n    return SQLITE_OK;\n  }\n  if( db->init.busy ){\n    if( sqlite3_stricmp(zName, db->init.azInit[1])\n     || sqlite3_stricmp(zType, db->init.azInit[0])\n     || (zTblName!=0 && sqlite3_stricmp(zTblName, db->init.azInit[2]))\n    ){\n      if( sqlite3Config.bExtraSchemaChecks ){\n        sqlite3ErrorMsg(pParse, \"\"); /* corruptSchema() will supply the error */\n        return SQLITE_ERROR;\n      }\n    }\n  }else{\n    if( pParse->nested==0 \n     && 0==sqlite3StrNICmp(zName, \"sqlite_\", 7)\n    ){\n      sqlite3ErrorMsg(pParse, \"object name reserved for internal use: %s\",\n                      zName);\n      return SQLITE_ERROR;\n    }\n  }\n  return SQLITE_OK;\n}",
+  "seconds": 3.776,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:49+00:00",
+  "sha256": "b44139381ee24ddbd87695b8ba0a1af557d42abfdf5e0ee32691d85f812aa317",
+  "idx": 15057,
+  "pair_id": "15057:15059",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

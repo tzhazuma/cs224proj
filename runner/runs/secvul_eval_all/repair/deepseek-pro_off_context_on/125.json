@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 1426,
+  "completion_tokens": 85,
+  "total_tokens": 1511,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00887568,
+  "opencode_list_cost": 0.00221892,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"  if (mysql_select_db(mysql,db))\\n  {\\n    fprintf(stderr,\\\"%s: Cannot connect to db %s: %s\\\\n\\\",my_progname,db,\\n\\t    mysql_error(mysql));\\n    return 1;\\n  }\",\n    \"new\": \"\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "  if (mysql_select_db(mysql,db))\n  {\n    fprintf(stderr,\"%s: Cannot connect to db %s: %s\\n\",my_progname,db,\n\t    mysql_error(mysql));\n    return 1;\n  }",
+      "new": ""
+    }
+  ],
+  "fixed_code": "list_tables(MYSQL *mysql,const char *db,const char *table)\n{\n  const char *header;\n  uint head_length, counter = 0;\n  char query[255], rows[NAME_LEN], fields[16];\n  MYSQL_FIELD *field;\n  MYSQL_RES *result;\n  MYSQL_ROW row, rrow;\n\n\n  if (table)\n  {\n    /*\n      We just hijack the 'rows' variable for a bit to store the escaped\n      table name\n    */\n    mysql_real_escape_string(mysql, rows, table, (unsigned long)strlen(table));\n    my_snprintf(query, sizeof(query), \"show%s tables like '%s'\",\n                opt_table_type ? \" full\" : \"\", rows);\n  }\n  else\n    my_snprintf(query, sizeof(query), \"show%s tables\",\n                opt_table_type ? \" full\" : \"\");\n  if (mysql_query(mysql, query) || !(result= mysql_store_result(mysql)))\n  {\n    fprintf(stderr,\"%s: Cannot list tables in %s: %s\\n\",my_progname,db,\n\t    mysql_error(mysql));\n    exit(1);\n  }\n  printf(\"Database: %s\",db);\n  if (table)\n    printf(\"  Wildcard: %s\",table);\n  putchar('\\n');\n\n  header=\"Tables\";\n  head_length=(uint) strlen(header);\n  field=mysql_fetch_field(result);\n  if (head_length < field->max_length)\n    head_length=field->max_length;\n\n  if (opt_table_type)\n  {\n    if (!opt_verbose)\n      print_header(header,head_length,\"table_type\",10,NullS);\n    else if (opt_verbose == 1)\n      print_header(header,head_length,\"table_type\",10,\"Columns\",8,NullS);\n    else\n    {\n      print_header(header,head_length,\"table_type\",10,\"Columns\",8,\n\t\t   \"Total Rows\",10,NullS);\n    }\n  }\n  else\n  {\n    if (!opt_verbose)\n      print_header(header,head_length,NullS);\n    else if (opt_verbose == 1)\n      print_header(header,head_length,\"Columns\",8,NullS);\n    else\n      print_header(header,head_length,\"Columns\",8, \"Total Rows\",10,NullS);\n  }\n\n  while ((row = mysql_fetch_row(result)))\n  {\n    counter++;\n    if (opt_verbose > 0)\n    {\n      if (!(mysql_select_db(mysql,db)))\n      {\n\tMYSQL_RES *rresult = mysql_list_fields(mysql,row[0],NULL);\n\tulong rowcount=0L;\n\tif (!rresult)\n\t{\n\t  strmov(fields,\"N/A\");\n\t  strmov(rows,\"N/A\");\n\t}\n\telse\n\t{\n\t  sprintf(fields,\"%8u\",(uint) mysql_num_fields(rresult));\n\t  mysql_free_result(rresult);\n\n\t  if (opt_verbose > 1)\n\t  {\n            /* Print the count of rows for each table */\n\t    sprintf(query,\"SELECT COUNT(*) FROM `%s`\",row[0]);\n\t    if (!(mysql_query(mysql,query)))\n\t    {\n\t      if ((rresult = mysql_store_result(mysql)))\n\t      {\n\t\trrow = mysql_fetch_row(rresult);\n\t\trowcount += (unsigned long) strtoull(rrow[0], (char**) 0, 10);\n\t\tmysql_free_result(rresult);\n\t      }\n\t      sprintf(rows,\"%10lu\",rowcount);\n\t    }\n\t    else\n\t      sprintf(rows,\"%10d\",0);\n\t  }\n\t}\n      }\n      else\n      {\n\tstrmov(fields,\"N/A\");\n\tstrmov(rows,\"N/A\");\n      }\n    }\n    if (opt_table_type)\n    {\n      if (!opt_verbose)\n\tprint_row(row[0],head_length,row[1],10,NullS);\n      else if (opt_verbose == 1)\n\tprint_row(row[0],head_length,row[1],10,fields,8,NullS);\n      else\n\tprint_row(row[0],head_length,row[1],10,fields,8,rows,10,NullS);\n    }\n    else\n    {\n      if (!opt_verbose)\n\tprint_row(row[0],head_length,NullS);\n      else if (opt_verbose == 1)\n\tprint_row(row[0],head_length, fields,8, NullS);\n      else\n\tprint_row(row[0],head_length, fields,8, rows,10, NullS);\n    }\n  }\n\n  print_trailer(head_length,\n\t\t(opt_table_type ? 10 : opt_verbose > 0 ? 8 : 0),\n\t\t(opt_table_type ? (opt_verbose > 0 ? 8 : 0) \n\t\t : (opt_verbose > 1 ? 10 :0)),\n\t\t!opt_table_type ? 0 : opt_verbose > 1 ? 10 :0,\n\t\t0);\n\n  if (counter && opt_verbose)\n    printf(\"%u row%s in set.\\n\\n\",counter,(counter > 1) ? \"s\" : \"\");\n\n  mysql_free_result(result);\n  return 0;\n}",
+  "seconds": 4.377,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:52+00:00",
+  "sha256": "1b2009f03e48d3c1be87713d849b4bb9037c20017e74dd92abc4b3ffa3c979ec",
+  "idx": 8845,
+  "pair_id": "8845:8849",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 384,
+  "completion_tokens": 114,
+  "total_tokens": 498,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00383328,
+  "opencode_list_cost": 0.00095832,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"\\tset_dor(fdc, ~0, 8);\\n// #if N_FDC > 1\\n\\tset_dor(1 - fdc, ~8, 0);\\n#endif\",\n    \"new\": \"\\tset_dor(fdc, ~0, 8);\\n#if N_FDC > 1\\n\\tset_dor(1 - fdc, ~8, 0);\\n#endif\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "\tset_dor(fdc, ~0, 8);\n// #if N_FDC > 1\n\tset_dor(1 - fdc, ~8, 0);\n#endif",
+      "new": "\tset_dor(fdc, ~0, 8);\n#if N_FDC > 1\n\tset_dor(1 - fdc, ~8, 0);\n#endif"
+    }
+  ],
+  "fixed_code": "static void set_fdc(int drive)\n{\n\tif (drive >= 0 && drive < N_DRIVE) {\n\t\tfdc = FDC(drive);\n\t\tcurrent_drive = drive;\n\t}\n\tif (fdc != 1 && fdc != 0) {\n\t\tpr_info(\"bad fdc value\\n\");\n\t\treturn;\n\t}\n\tset_dor(fdc, ~0, 8);\n#if N_FDC > 1\n\tset_dor(1 - fdc, ~8, 0);\n#endif\n\tif (FDCS->rawcmd == 2)\n\t\treset_fdc_info(1);\n\tif (fd_inb(FD_STATUS) != STATUS_READY)\n\t\tFDCS->reset = 1;\n}\n",
+  "seconds": 3.436,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:09+00:00",
+  "sha256": "0d8653d0a8cf3499995f3c153c51c02cadb6411bb948888f069baf2eac21a23b",
+  "idx": 350,
+  "pair_id": "350:351",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

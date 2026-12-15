@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 445,
+  "completion_tokens": 57,
+  "total_tokens": 502,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 7.826e-05,
+  "opencode_list_cost": 7.826e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"inode->i_ctime = ext4_current_time(inode);\",\"new\":\"inode->i_ctime = ext4_current_time(inode);\\n\\t\\t\\tposix_acl_update_mode(inode, &inode->i_mode, &acl);\"}]}",
+  "edits": [
+    {
+      "old": "inode->i_ctime = ext4_current_time(inode);",
+      "new": "inode->i_ctime = ext4_current_time(inode);\n\t\t\tposix_acl_update_mode(inode, &inode->i_mode, &acl);"
+    }
+  ],
+  "fixed_code": "__ext4_set_acl(handle_t *handle, struct inode *inode, int type,\n\t     struct posix_acl *acl)\n{\n\tint name_index;\n\tvoid *value = NULL;\n\tsize_t size = 0;\n\tint error;\n\n\tswitch (type) {\n \tcase ACL_TYPE_ACCESS:\n \t\tname_index = EXT4_XATTR_INDEX_POSIX_ACL_ACCESS;\n \t\tif (acl) {\n\t\t\terror = posix_acl_equiv_mode(acl, &inode->i_mode);\n\t\t\tif (error < 0)\n \t\t\t\treturn error;\n\t\t\telse {\n\t\t\t\tinode->i_ctime = ext4_current_time(inode);\n\t\t\tposix_acl_update_mode(inode, &inode->i_mode, &acl);\n\t\t\t\text4_mark_inode_dirty(handle, inode);\n\t\t\t\tif (error == 0)\n\t\t\t\t\tacl = NULL;\n\t\t\t}\n \t\t}\n \t\tbreak;\n \n\tcase ACL_TYPE_DEFAULT:\n\t\tname_index = EXT4_XATTR_INDEX_POSIX_ACL_DEFAULT;\n\t\tif (!S_ISDIR(inode->i_mode))\n\t\t\treturn acl ? -EACCES : 0;\n\t\tbreak;\n\n\tdefault:\n\t\treturn -EINVAL;\n\t}\n\tif (acl) {\n\t\tvalue = ext4_acl_to_disk(acl, &size);\n\t\tif (IS_ERR(value))\n\t\t\treturn (int)PTR_ERR(value);\n\t}\n\n\terror = ext4_xattr_set_handle(handle, inode, name_index, \"\",\n\t\t\t\t      value, size, 0);\n\n\tkfree(value);\n\tif (!error)\n\t\tset_cached_acl(inode, type, acl);\n\n\treturn error;\n}\n",
+  "seconds": 3.386,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:48+00:00",
+  "sha256": "70f89f581046aa497b9511aaf689e86c58f5bcd74c7681646f2561eda00d351c",
+  "idx": 19406,
+  "pair_id": "19406:19407",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 599,
+  "completion_tokens": 264,
+  "total_tokens": 863,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0002979,
+  "opencode_list_cost": 0.0004965,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"   GLuint max_vertex_accessed = first + count - 1;\",\"new\":\"  GLuint max_vertex_accessed = first + count - 1;\"},{\"old\":\"    bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\\n     bool simulated_fixed_attribs = false;\",\"new\":\"  bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\\n  bool simulated_fixed_attribs = false;\"},{\"old\":\"     if (SimulateFixedAttribs(max_vertex_accessed, &simulated_fixed_attribs)) {\\n       bool textures_set = SetBlackTextureForNonRenderableTextures();\",\"new\":\"  if (SimulateFixedAttribs(max_vertex_accessed, &simulated_fixed_attribs)) {\\n    bool textures_set = SetBlackTextureForNonRenderableTextures();\"},{\"old\":\"  if (count == 0) {\\n    return error::kNoError;\\n  }\\n \\n\",\"new\":\"  if (count == 0) {\\n    return error::kNoError;\\n  }\\n\\n\"}]}",
+  "edits": [
+    {
+      "old": "   GLuint max_vertex_accessed = first + count - 1;",
+      "new": "  GLuint max_vertex_accessed = first + count - 1;"
+    },
+    {
+      "old": "    bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\n     bool simulated_fixed_attribs = false;",
+      "new": "  bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\n  bool simulated_fixed_attribs = false;"
+    },
+    {
+      "old": "     if (SimulateFixedAttribs(max_vertex_accessed, &simulated_fixed_attribs)) {\n       bool textures_set = SetBlackTextureForNonRenderableTextures();",
+      "new": "  if (SimulateFixedAttribs(max_vertex_accessed, &simulated_fixed_attribs)) {\n    bool textures_set = SetBlackTextureForNonRenderableTextures();"
+    },
+    {
+      "old": "  if (count == 0) {\n    return error::kNoError;\n  }\n \n",
+      "new": "  if (count == 0) {\n    return error::kNoError;\n  }\n\n"
+    }
+  ],
+  "fixed_code": "error::Error GLES2DecoderImpl::HandleDrawArrays(\n    uint32 immediate_data_size, const gles2::DrawArrays& c) {\n  GLenum mode = static_cast<GLenum>(c.mode);\n  GLint first = static_cast<GLint>(c.first);\n  GLsizei count = static_cast<GLsizei>(c.count);\n  if (!validators_->draw_mode.IsValid(mode)) {\n    SetGLError(GL_INVALID_ENUM, \"glDrawArrays: mode GL_INVALID_ENUM\");\n    return error::kNoError;\n  }\n  if (count < 0) {\n    SetGLError(GL_INVALID_VALUE, \"glDrawArrays: count < 0\");\n    return error::kNoError;\n  }\n  if (!CheckFramebufferComplete(\"glDrawArrays\")) {\n    return error::kNoError;\n  }\n  if (first < 0) {\n    SetGLError(GL_INVALID_VALUE, \"glDrawArrays: first < 0\");\n    return error::kNoError;\n  }\n\n  if (count == 0) {\n    return error::kNoError;\n  }\n\n  GLuint max_vertex_accessed = first + count - 1;\n   if (IsDrawValid(max_vertex_accessed)) {\n  bool simulated_attrib_0 = SimulateAttrib0(max_vertex_accessed);\n  bool simulated_fixed_attribs = false;\n  if (SimulateFixedAttribs(max_vertex_accessed, &simulated_fixed_attribs)) {\n    bool textures_set = SetBlackTextureForNonRenderableTextures();\n      ApplyDirtyState();\n      glDrawArrays(mode, first, count);\n      if (textures_set) {\n        RestoreStateForNonRenderableTextures();\n      }\n      if (simulated_fixed_attribs) {\n        RestoreStateForSimulatedFixedAttribs();\n      }\n    }\n    if (simulated_attrib_0) {\n      RestoreStateForSimulatedAttrib0();\n    }\n    if (WasContextLost()) {\n      LOG(ERROR) << \"  GLES2DecoderImpl: Context lost during DrawArrays.\";\n      return error::kLostContext;\n    }\n  }\n  return error::kNoError;\n}\n",
+  "seconds": 3.956,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:34+00:00",
+  "sha256": "f7c520a1038b2b51634811f74442165993749f80aff1b095181963c9e14a7f16",
+  "idx": 20562,
+  "pair_id": "20562:20566",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

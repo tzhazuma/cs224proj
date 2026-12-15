@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 351,
+  "completion_tokens": 41,
+  "total_tokens": 392,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"assert(t->state == TIMER_DEAD || t->state == TIMER_FAILED)\",\"new\":\"assert(t->state == TIMER_DEAD || t->state == TIMER_FAILED)\"}]}",
+  "edits": [
+    {
+      "old": "assert(t->state == TIMER_DEAD || t->state == TIMER_FAILED)",
+      "new": "assert(t->state == TIMER_DEAD || t->state == TIMER_FAILED)"
+    }
+  ],
+  "fixed_code": "static int timer_start(Unit *u) {\n        Timer *t = TIMER(u);\n        TimerValue *v;\n\n        assert(t);\n        assert(t->state == TIMER_DEAD || t->state == TIMER_FAILED);\n\n        if (UNIT_TRIGGER(u)->load_state != UNIT_LOADED)\n                return -ENOENT;\n\n        t->last_trigger = DUAL_TIMESTAMP_NULL;\n\n        /* Reenable all timers that depend on unit activation time */\n        LIST_FOREACH(value, v, t->values)\n                if (v->base == TIMER_ACTIVE)\n                        v->disabled = false;\n\n        if (t->stamp_path) {\n                struct stat st;\n\n                if (stat(t->stamp_path, &st) >= 0)\n                        t->last_trigger.realtime = timespec_load(&st.st_atim);\n                else if (errno == ENOENT)\n                        /* The timer has never run before,\n                         * make sure a stamp file exists.\n                         */\n                        touch_file(t->stamp_path, true, USEC_INFINITY, UID_INVALID, GID_INVALID, 0);\n        }\n\n        t->result = TIMER_SUCCESS;\n        timer_enter_waiting(t, true);\n        return 1;\n}",
+  "seconds": 16.774,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:57+00:00",
+  "sha256": "4055f4b4cbb56642df18dc2eaf304c1c53b7517a0c9a1e8a9c69004fbd5a1693",
+  "idx": 9221,
+  "pair_id": "9221:9223",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

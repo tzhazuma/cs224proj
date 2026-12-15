@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 684,
+  "completion_tokens": 304,
+  "total_tokens": 988,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.000342,
+  "opencode_list_cost": 0.00057,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  RARPPM_SEE2_CONTEXT* psee2c=makeEscFreq2(Model,i);\\n  RARPPM_STATE* ps[256], ** pps=ps, * p=U.Stats-1;\",\"new\":\"  RARPPM_SEE2_CONTEXT* psee2c=makeEscFreq2(Model,i);\\n  RARPPM_STATE* ps[256], ** pps=ps, * p=U.Stats-1;\"},{\"old\":\"    if (pps>=ps+ASIZE(ps))\\n      return false;\",\"new\":\"    if (pps>=ps+ASIZE(ps))\\n      return false;\"},{\"old\":\"      if (pps>=ps+ASIZE(ps)) // Extra safety check.\\n        return false;\\n      p=*pps;\",\"new\":\"      if (pps>=ps+ASIZE(ps)) // Extra safety check.\\n        return false;\\n      p=*pps;\"},{\"old\":\"      if (pps>=ps+ASIZE(ps)) // Extra safety check.\\n        return false;\\n      Model->CharMask[(*pps)->Symbol]=Model->EscCount; \",\"new\":\"      if (pps>=ps+ASIZE(ps)) // Extra safety check.\\n        return false;\\n      Model->CharMask[(*pps)->Symbol]=Model->EscCount; \"}]}",
+  "edits": [
+    {
+      "old": "  RARPPM_SEE2_CONTEXT* psee2c=makeEscFreq2(Model,i);\n  RARPPM_STATE* ps[256], ** pps=ps, * p=U.Stats-1;",
+      "new": "  RARPPM_SEE2_CONTEXT* psee2c=makeEscFreq2(Model,i);\n  RARPPM_STATE* ps[256], ** pps=ps, * p=U.Stats-1;"
+    },
+    {
+      "old": "    if (pps>=ps+ASIZE(ps))\n      return false;",
+      "new": "    if (pps>=ps+ASIZE(ps))\n      return false;"
+    },
+    {
+      "old": "      if (pps>=ps+ASIZE(ps)) // Extra safety check.\n        return false;\n      p=*pps;",
+      "new": "      if (pps>=ps+ASIZE(ps)) // Extra safety check.\n        return false;\n      p=*pps;"
+    },
+    {
+      "old": "      if (pps>=ps+ASIZE(ps)) // Extra safety check.\n        return false;\n      Model->CharMask[(*pps)->Symbol]=Model->EscCount; ",
+      "new": "      if (pps>=ps+ASIZE(ps)) // Extra safety check.\n        return false;\n      Model->CharMask[(*pps)->Symbol]=Model->EscCount; "
+    }
+  ],
+  "fixed_code": "inline bool RARPPM_CONTEXT::decodeSymbol2(ModelPPM *Model)\n{\n  int count, HiCnt, i=NumStats-Model->NumMasked;\n  RARPPM_SEE2_CONTEXT* psee2c=makeEscFreq2(Model,i);\n  RARPPM_STATE* ps[256], ** pps=ps, * p=U.Stats-1;\n  HiCnt=0;\n  do \n  {\n    do \n    { \n      p++; \n    } while (Model->CharMask[p->Symbol] == Model->EscCount);\n    HiCnt += p->Freq;\n\n    // We do not reuse PPMd coder in unstable state, so we do not really need\n    // this check and added it for extra safety. See CVE-2017-17969 for details.\n    if (pps>=ps+ASIZE(ps))\n      return false;\n\n    *pps++ = p;\n  } while ( --i );\n  Model->Coder.SubRange.scale += HiCnt;\n  count=Model->Coder.GetCurrentCount();\n  if (count>=(int)Model->Coder.SubRange.scale)\n    return(false);\n  p=*(pps=ps);\n  if (count < HiCnt) \n  {\n    HiCnt=0;\n    while ((HiCnt += p->Freq) <= count) \n    {\n      pps++;\n      if (pps>=ps+ASIZE(ps)) // Extra safety check.\n        return false;\n      p=*pps;\n    }\n    Model->Coder.SubRange.LowCount = (Model->Coder.SubRange.HighCount=HiCnt)-p->Freq;\n    psee2c->update();\n    update2(Model,p);\n  }\n  else\n  {\n    Model->Coder.SubRange.LowCount=HiCnt;\n    Model->Coder.SubRange.HighCount=Model->Coder.SubRange.scale;\n    i=NumStats-Model->NumMasked;\n    pps--;\n    do \n    { \n      pps++;\n      if (pps>=ps+ASIZE(ps)) // Extra safety check.\n        return false;\n      Model->CharMask[(*pps)->Symbol]=Model->EscCount; \n    } while ( --i );\n    psee2c->Summ += Model->Coder.SubRange.scale;\n    Model->NumMasked = NumStats;\n  }\n  return true;\n}",
+  "seconds": 3.58,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:31+00:00",
+  "sha256": "c46a178669ee167d9574c48ce2a6917659eb23e76f739e10969f077eea1086ef",
+  "idx": 18396,
+  "pair_id": "18396:18397",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

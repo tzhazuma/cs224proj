@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 792,
+  "completion_tokens": 114,
+  "total_tokens": 906,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0001428,
+  "opencode_list_cost": 0.0001428,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"const ut8 *buf = obuf, *buf_end = obuf + (cu->hdr.length - 7);\",\"new\":\"const ut8 *buf = obuf, *buf_end = obuf + cu->hdr.length;\"},{\"old\":\"\\tif (cu->hdr.length > debug_str_len) {\\n\\t\\treturn NULL;\\n\\t}\\n\",\"new\":\"\\tif (debug_str_len && cu->hdr.length > debug_str_len) {\\n\\t\\treturn NULL;\\n\\t}\\n\"}]}",
+  "edits": [
+    {
+      "old": "const ut8 *buf = obuf, *buf_end = obuf + (cu->hdr.length - 7);",
+      "new": "const ut8 *buf = obuf, *buf_end = obuf + cu->hdr.length;"
+    },
+    {
+      "old": "\tif (cu->hdr.length > debug_str_len) {\n\t\treturn NULL;\n\t}\n",
+      "new": "\tif (debug_str_len && cu->hdr.length > debug_str_len) {\n\t\treturn NULL;\n\t}\n"
+    }
+  ],
+  "fixed_code": "static const ut8 *r_bin_dwarf_parse_comp_unit(Sdb *s, const ut8 *obuf,\n\t\tRBinDwarfCompUnit *cu, const RBinDwarfDebugAbbrev *da,\n\t\tsize_t offset, const ut8 *debug_str, size_t debug_str_len) {\n\tconst ut8 *buf = obuf, *buf_end = obuf + cu->hdr.length;\n\tut64 abbr_code;\n\tsize_t i;\n\t\n\tif (debug_str_len && cu->hdr.length > debug_str_len) {\n\t\treturn NULL;\n\t}\n\twhile (buf && buf < buf_end && buf >= obuf) {\n\t\tif (cu->length && cu->capacity == cu->length) {\n\t\t\tr_bin_dwarf_expand_cu (cu);\n\t\t}\n\t\tbuf = r_uleb128 (buf, buf_end - buf, &abbr_code);\n\t\tif (abbr_code > da->length || !buf) {\n\t\t\treturn NULL;\n\t\t}\n\n\t\tr_bin_dwarf_init_die (&cu->dies[cu->length]);\n\t\tif (!abbr_code) {\n\t\t\tcu->dies[cu->length].abbrev_code = 0;\n\t\t\tcu->length++;\n\t\t\tbuf++;\n\t\t\tcontinue;\n\t\t}\n\n\t\tcu->dies[cu->length].abbrev_code = abbr_code;\n\t\tcu->dies[cu->length].tag = da->decls[abbr_code - 1].tag;\n\t\tabbr_code += offset;\n\n\t\tif (da->capacity < abbr_code) {\n\t\t\treturn NULL;\n\t\t}\n\n\t\tfor (i = 0; i < da->decls[abbr_code - 1].length; i++) {\n\t\t\tif (cu->dies[cu->length].length == cu->dies[cu->length].capacity) {\n\t\t\t\tr_bin_dwarf_expand_die (&cu->dies[cu->length]);\n\t\t\t}\n\t\t\tif (i >= cu->dies[cu->length].capacity || i >= da->decls[abbr_code - 1].capacity) {\n\t\t\t\teprintf (\"Warning: malformed dwarf attribute capacity doesn't match length\\n\");\n\t\t\t\tbreak;\n\t\t\t}\n\t\t\tmemset (&cu->dies[cu->length].attr_values[i], 0, sizeof (cu->dies[cu->length].attr_values[i]));\n\t\t\tbuf = r_bin_dwarf_parse_attr_value (buf, buf_end - buf,\n\t\t\t\t\t&da->decls[abbr_code - 1].specs[i],\n\t\t\t\t\t&cu->dies[cu->length].attr_values[i],\n \t\t\t\t\t&cu->hdr, debug_str, debug_str_len);\n \t\t\tif (cu->dies[cu->length].attr_values[i].name == DW_AT_comp_dir) {\n \t\t\t\tconst char *name = cu->dies[cu->length].attr_values[i].encoding.str_struct.string;\n\t\t\t\tsdb_set (s, \"DW_AT_comp_dir\", name, 0);\n \t\t\t}\n \t\t\tcu->dies[cu->length].length++;\n \t\t}\n\t\tcu->length++;\n\t}\n\treturn buf;\n}\n",
+  "seconds": 4.274,
+  "attempts": 1,
+  "utc": "2026-12-15T07:28:23+00:00",
+  "sha256": "7a99e3e6b986fcc099df0839eed6287f715f15a91898cb2fc424cb1148f9b3cd",
+  "idx": 20003,
+  "pair_id": "20003:20004",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

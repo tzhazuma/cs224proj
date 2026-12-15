@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 330,
+  "completion_tokens": 57,
+  "total_tokens": 387,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 6.216e-05,
+  "opencode_list_cost": 6.216e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\trc = skb_copy_datagram_iovec(skb, 0, msg->msg_iov, copied);\",\"new\":\"\\trc = skb_copy_datagram_iter(skb, 0, &msg->msg_iter, copied);\"}]}",
+  "edits": [
+    {
+      "old": "\trc = skb_copy_datagram_iovec(skb, 0, msg->msg_iov, copied);",
+      "new": "\trc = skb_copy_datagram_iter(skb, 0, &msg->msg_iter, copied);"
+    }
+  ],
+  "fixed_code": "static int rawsock_recvmsg(struct kiocb *iocb, struct socket *sock,\n\t\t\t   struct msghdr *msg, size_t len, int flags)\n{\n\tint noblock = flags & MSG_DONTWAIT;\n\tstruct sock *sk = sock->sk;\n\tstruct sk_buff *skb;\n\tint copied;\n\tint rc;\n\n\tpr_debug(\"sock=%p sk=%p len=%zu flags=%d\\n\", sock, sk, len, flags);\n\n\tskb = skb_recv_datagram(sk, flags, noblock, &rc);\n\tif (!skb)\n\t\treturn rc;\n\n\tmsg->msg_namelen = 0;\n\n\tcopied = skb->len;\n\tif (len < copied) {\n\t\tmsg->msg_flags |= MSG_TRUNC;\n\t\tcopied = len;\n\t}\n\n\trc = skb_copy_datagram_iter(skb, 0, &msg->msg_iter, copied);\n\n\tskb_free_datagram(sk, skb);\n\n\treturn rc ? : copied;\n}\n",
+  "seconds": 3.627,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:52+00:00",
+  "sha256": "ce4140d6e49bc31160602f8795c7d479d626cd7b76cd6a922179c847afcbec15",
+  "idx": 802,
+  "pair_id": "802:803",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

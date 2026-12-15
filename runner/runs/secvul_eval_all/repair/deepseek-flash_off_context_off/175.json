@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 256,
+  "completion_tokens": 90,
+  "total_tokens": 346,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00011088,
+  "opencode_list_cost": 0.0001848,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  char * unescape(char * dest, const char * src)\\n  {\",\"new\":\"  char * unescape(char * dest, const char * src)\\n  {\\n    char * const start = dest;\"},{\"old\":\"    *dest = '\\\\0';\\n    return dest;\",\"new\":\"    *dest = '\\\\0';\\n    return start;\"}]}",
+  "edits": [
+    {
+      "old": "  char * unescape(char * dest, const char * src)\n  {",
+      "new": "  char * unescape(char * dest, const char * src)\n  {\n    char * const start = dest;"
+    },
+    {
+      "old": "    *dest = '\\0';\n    return dest;",
+      "new": "    *dest = '\\0';\n    return start;"
+    }
+  ],
+  "fixed_code": "  char * unescape(char * dest, const char * src)\n  {\n    char * const start = dest;\n    while (*src) {\n      if (*src == '\\\\') {\n\t++src;\n\tswitch (*src) {\n\tcase 'n': *dest = '\\n'; break;\n\tcase 'r': *dest = '\\r'; break;\n\tcase 't': *dest = '\\t'; break;\n\tcase 'f': *dest = '\\f'; break;\n\tcase 'v': *dest = '\\v'; break;\n\tdefault: *dest = *src;\n\t}\n      } else {\n\t*dest = *src;\n      }\n      ++src;\n      ++dest;\n    }\n    *dest = '\\0';\n    return start;\n  }",
+  "seconds": 3.298,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:41+00:00",
+  "sha256": "e5039b26a55d5b6df0e8df286d72b48ea5147d7405a31255ca88293369889233",
+  "idx": 14963,
+  "pair_id": "14963:14962",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

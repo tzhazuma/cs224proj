@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 516,
+  "completion_tokens": 183,
+  "total_tokens": 699,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00022464,
+  "opencode_list_cost": 0.0003744,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  if (g_variant_lookup (commit_metadata, \\\"xa.download-size\\\", \\\"t\\\", &download_size))\\n    op->download_size = GUINT64_FROM_BE (download_size);\\n  if (g_variant_lookup (commit_metadata, \\\"xa.installed-size\\\", \\\"t\\\", &installed_size))\\n    op->installed_size = GUINT64_FROM_BE (installed_size);\",\"new\":\"  if (g_variant_lookup (commit_metadata, \\\"xa.download-size\\\", \\\"t\\\", &download_size))\\n    op->download_size = download_size;\\n  if (g_variant_lookup (commit_metadata, \\\"xa.installed-size\\\", \\\"t\\\", &installed_size))\\n    op->installed_size = installed_size;\"}]}",
+  "edits": [
+    {
+      "old": "  if (g_variant_lookup (commit_metadata, \"xa.download-size\", \"t\", &download_size))\n    op->download_size = GUINT64_FROM_BE (download_size);\n  if (g_variant_lookup (commit_metadata, \"xa.installed-size\", \"t\", &installed_size))\n    op->installed_size = GUINT64_FROM_BE (installed_size);",
+      "new": "  if (g_variant_lookup (commit_metadata, \"xa.download-size\", \"t\", &download_size))\n    op->download_size = download_size;\n  if (g_variant_lookup (commit_metadata, \"xa.installed-size\", \"t\", &installed_size))\n    op->installed_size = installed_size;"
+    }
+  ],
+  "fixed_code": "resolve_op_from_commit (FlatpakTransaction *self,\n                        FlatpakTransactionOperation *op,\n                        const char *checksum,\n                        GFile *sideload_path,\n                        GVariant *commit_data)\n{\n  g_autoptr(GBytes) metadata_bytes = NULL;\n  g_autoptr(GVariant) commit_metadata = NULL;\n  const char *xa_metadata = NULL;\n  guint64 download_size = 0;\n  guint64 installed_size = 0;\n\n  commit_metadata = g_variant_get_child_value (commit_data, 0);\n  g_variant_lookup (commit_metadata, \"xa.metadata\", \"&s\", &xa_metadata);\n  if (xa_metadata == NULL)\n    g_message (\"Warning: No xa.metadata in local commit %s ref %s\", checksum, flatpak_decomposed_get_ref (op->ref));\n  else\n    metadata_bytes = g_bytes_new (xa_metadata, strlen (xa_metadata) + 1);\n\n  if (g_variant_lookup (commit_metadata, \"xa.download-size\", \"t\", &download_size))\n    op->download_size = download_size;\n  if (g_variant_lookup (commit_metadata, \"xa.installed-size\", \"t\", &installed_size))\n    op->installed_size = installed_size;\n\n  g_variant_lookup (commit_metadata, OSTREE_COMMIT_META_KEY_ENDOFLIFE, \"s\", &op->eol);\n  g_variant_lookup (commit_metadata, OSTREE_COMMIT_META_KEY_ENDOFLIFE_REBASE, \"s\", &op->eol_rebase);\n\n  resolve_op_end (self, op, checksum, sideload_path, metadata_bytes);\n}",
+  "seconds": 3.801,
+  "attempts": 1,
+  "utc": "2026-12-15T07:24:40+00:00",
+  "sha256": "67257349b7f4776de45ce4cd9395a91883b97bf8f22b016cd83a361f3b3aaef1",
+  "idx": 14109,
+  "pair_id": "14109:14113",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

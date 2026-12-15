@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 321,
+  "completion_tokens": 139,
+  "total_tokens": 460,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 8.386e-05,
+  "opencode_list_cost": 8.386e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"      value=(unsigned int) ((buffer[3] << 24) | (buffer[2] << 16) |\\n        (buffer[1] << 8 ) | (buffer[0]));\\n      quantum.unsigned_value=(value & 0xffffffff);\",\"new\":\"      value=(unsigned int) (((unsigned int) buffer[3] << 24) |\\n        ((unsigned int) buffer[2] << 16) | ((unsigned int) buffer[1] << 8) |\\n        ((unsigned int) buffer[0]));\\n      quantum.unsigned_value=value;\"}]}",
+  "edits": [
+    {
+      "old": "      value=(unsigned int) ((buffer[3] << 24) | (buffer[2] << 16) |\n        (buffer[1] << 8 ) | (buffer[0]));\n      quantum.unsigned_value=(value & 0xffffffff);",
+      "new": "      value=(unsigned int) (((unsigned int) buffer[3] << 24) |\n        ((unsigned int) buffer[2] << 16) | ((unsigned int) buffer[1] << 8) |\n        ((unsigned int) buffer[0]));\n      quantum.unsigned_value=value;"
+    }
+  ],
+  "fixed_code": "static inline signed int ReadPropertySignedLong(const EndianType endian,\n  const unsigned char *buffer)\n{\n  union\n  {\n    unsigned int\n      unsigned_value;\n\n    signed int\n      signed_value;\n  } quantum;\n\n  unsigned int\n    value;\n \n   if (endian == LSBEndian)\n     {\n      value=(unsigned int) (((unsigned int) buffer[3] << 24) |\n        ((unsigned int) buffer[2] << 16) | ((unsigned int) buffer[1] << 8) |\n        ((unsigned int) buffer[0]));\n      quantum.unsigned_value=value;\n       return(quantum.signed_value);\n     }\n  value=(unsigned int) ((buffer[0] << 24) | (buffer[1] << 16) |\n    (buffer[2] << 8) | buffer[3]);\n  quantum.unsigned_value=(value & 0xffffffff);\n   return(quantum.signed_value);\n }\n",
+  "seconds": 4.908,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:19+00:00",
+  "sha256": "6c3e79a7fc494faa6afd068fcba92e4bd5ca91516d48cb4ee4e253ba5666173c",
+  "idx": 20264,
+  "pair_id": "20264:20271",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

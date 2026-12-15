@@ -1,0 +1,34 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 614,
+  "completion_tokens": 222,
+  "total_tokens": 836,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0067584,
+  "opencode_list_cost": 0.0016896,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n  \"old\": \"    struct pid *pid = sr->fid_ofile;\\n\\n\\t/*\\n\\t * Flush any unwritten data at the file system level.\\n\\t * We don't flush metadata by setting the write-through flag\\n\\t * here.  Keep this simple, so that future changes to ofile\\n\\t * refcounting are straightforward.\\n\\t */\\n\\t(void) smb_fsop_commit(sr, sr->user_cr, of->f_node);\\n\",\n  \"new\": \"    struct pid *pid = sr->fid_ofile;\\n\\n\\t/*\\n\\t * XXX - todo:\\n\\t * Flush named pipe should drain writes.\\n\\t */\\n\\tif ((of->f_node->flags & NODE_FLAGS_WRITE_THROUGH) == 0)\\n\\t\\t(void) smb_fsop_commit(sr, of->f_cr, of->f_node);\\n\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "    struct pid *pid = sr->fid_ofile;\n\n\t/*\n\t * Flush any unwritten data at the file system level.\n\t * We don't flush metadata by setting the write-through flag\n\t * here.  Keep this simple, so that future changes to ofile\n\t * refcounting are straightforward.\n\t */\n\t(void) smb_fsop_commit(sr, sr->user_cr, of->f_node);\n",
+      "new": "    struct pid *pid = sr->fid_ofile;\n\n\t/*\n\t * XXX - todo:\n\t * Flush named pipe should drain writes.\n\t */\n\tif ((of->f_node->flags & NODE_FLAGS_WRITE_THROUGH) == 0)\n\t\t(void) smb_fsop_commit(sr, of->f_cr, of->f_node);\n"
+    }
+  ],
+  "seconds": 5.749,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:45+00:00",
+  "sha256": "0ef4dc082d0bda0ff26f6de1389df0ae8ea6099b3a88d4133f4975c712f8aebe",
+  "idx": 8497,
+  "pair_id": "8497:8498",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

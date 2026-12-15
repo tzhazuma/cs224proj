@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 441,
+  "completion_tokens": 59,
+  "total_tokens": 500,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \"const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);\",\n      \"new\": \"const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);",
+      "new": "const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);"
+    }
+  ],
+  "fixed_code": "TfLiteStatus ReverseSequenceImpl(TfLiteContext* context, TfLiteNode* node) {\n  const TfLiteTensor* input = GetInput(context, node, kInputTensor);\n  const TfLiteTensor* seq_lengths_tensor =\n      GetInput(context, node, kSeqLengthsTensor);\n  const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);\n\n  auto* params =\n      reinterpret_cast<TfLiteReverseSequenceParams*>(node->builtin_data);\n  int seq_dim = params->seq_dim;\n  int batch_dim = params->batch_dim;\n\n  TF_LITE_ENSURE(context, seq_dim >= 0);\n  TF_LITE_ENSURE(context, batch_dim >= 0);\n  TF_LITE_ENSURE(context, seq_dim != batch_dim);\n  TF_LITE_ENSURE(context, seq_dim < NumDimensions(input));\n  TF_LITE_ENSURE(context, batch_dim < NumDimensions(input));\n  TF_LITE_ENSURE_EQ(context, SizeOfDimension(seq_lengths_tensor, 0),\n                    SizeOfDimension(input, batch_dim));\n  for (int i = 0; i < NumDimensions(seq_lengths_tensor); ++i) {\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\n  }\n\n  TfLiteTensor* output = GetOutput(context, node, kOutputTensor);\n\n  reference_ops::ReverseSequence<T, TS>(\n      seq_lengths, seq_dim, batch_dim, GetTensorShape(input),\n      GetTensorData<T>(input), GetTensorShape(output),\n      GetTensorData<T>(output));\n\n  return kTfLiteOk;\n}",
+  "seconds": 14.445,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:09+00:00",
+  "sha256": "18ab6694ea13f5d4b536e2850653cf5cd214fb4cc6631b76a09e7e2eec811a5e",
+  "idx": 12972,
+  "pair_id": "12972:12976",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

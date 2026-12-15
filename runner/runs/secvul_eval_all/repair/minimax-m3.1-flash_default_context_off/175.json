@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 441,
+  "completion_tokens": 245,
+  "total_tokens": 686,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 155,
+  "content_preview": "{\"edits\":[{\"old\":\"  char * unescape(char * dest, const char * src)\\n  {\\n    while (*src) {\",\"new\":\"  char * unescape(char * dest, const char * src)\\n  {\\n    char * start = dest;\\n    while (*src) {\"},{\"old\":\"    return dest;\\n  }\",\"new\":\"    return start;\\n  }\"}]}",
+  "edits": [
+    {
+      "old": "  char * unescape(char * dest, const char * src)\n  {\n    while (*src) {",
+      "new": "  char * unescape(char * dest, const char * src)\n  {\n    char * start = dest;\n    while (*src) {"
+    },
+    {
+      "old": "    return dest;\n  }",
+      "new": "    return start;\n  }"
+    }
+  ],
+  "fixed_code": "  char * unescape(char * dest, const char * src)\n  {\n    char * start = dest;\n    while (*src) {\n      if (*src == '\\\\') {\n\t++src;\n\tswitch (*src) {\n\tcase 'n': *dest = '\\n'; break;\n\tcase 'r': *dest = '\\r'; break;\n\tcase 't': *dest = '\\t'; break;\n\tcase 'f': *dest = '\\f'; break;\n\tcase 'v': *dest = '\\v'; break;\n\tdefault: *dest = *src;\n\t}\n      } else {\n\t*dest = *src;\n      }\n      ++src;\n      ++dest;\n    }\n    *dest = '\\0';\n    return start;\n  }",
+  "seconds": 4.921,
+  "attempts": 1,
+  "utc": "2026-12-15T07:49:30+00:00",
+  "sha256": "7a0848564eff31a3128772c87d118e7b3c94b14d547734cbaa6cd4b1ad3dadf2",
+  "idx": 14963,
+  "pair_id": "14963:14962",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

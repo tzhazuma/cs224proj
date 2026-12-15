@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 489,
+  "completion_tokens": 745,
+  "total_tokens": 1234,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 675,
+  "content_preview": "{\"edits\":[{\"old\":\"\\terr = udp_send_skb(skb, fl4);\\n\\nout:\",\"new\":\"\\terr = udp_send_skb(skb, fl4);\\n\\tif (err > 0)\\n\\t\\terr = 0;\\n\\nout:\"}]}",
+  "edits": [
+    {
+      "old": "\terr = udp_send_skb(skb, fl4);\n\nout:",
+      "new": "\terr = udp_send_skb(skb, fl4);\n\tif (err > 0)\n\t\terr = 0;\n\nout:"
+    }
+  ],
+  "fixed_code": "static int udp_push_pending_frames(struct sock *sk)\n{\n\tstruct udp_sock  *up = udp_sk(sk);\n\tstruct inet_sock *inet = inet_sk(sk);\n\tstruct flowi4 *fl4 = &inet->cork.fl.u.ip4;\n\tstruct sk_buff *skb;\n\tint err = 0;\n\n\tskb = ip_finish_skb(sk, fl4);\n\tif (!skb)\n\t\tgoto out;\n\n\terr = udp_send_skb(skb, fl4);\n\tif (err > 0)\n\t\terr = 0;\n\nout:\n\tup->len = 0;\n\tup->pending = 0;\n\treturn err;\n}",
+  "seconds": 5.342,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:01+00:00",
+  "sha256": "ba3512b094f900ec6a93626614b5a0f26a7510889f22d716d637cb1e379cb8dd",
+  "idx": 4432,
+  "pair_id": "4432:4430",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

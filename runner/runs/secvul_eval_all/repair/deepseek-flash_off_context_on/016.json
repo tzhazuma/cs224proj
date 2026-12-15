@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 862,
+  "completion_tokens": 152,
+  "total_tokens": 1014,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0002646,
+  "opencode_list_cost": 0.000441,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  String fileName = scriptClassName + \\\".js\\\";\\n \\n   v8::Local<v8::Context> context = scriptState->context();\\n   v8::Local<v8::Object> global = context->Global();\\n  v8::Local<v8::Value> privateScriptController =\",\"new\":\"  String fileName = scriptClassName + \\\".js\\\";\\n\\n  v8::Local<v8::Context> context = scriptState->context();\\n  v8::Local<v8::Object> global = context->Global();\\n  v8::Local<v8::Value> privateScriptController =\"}]}",
+  "edits": [
+    {
+      "old": "  String fileName = scriptClassName + \".js\";\n \n   v8::Local<v8::Context> context = scriptState->context();\n   v8::Local<v8::Object> global = context->Global();\n  v8::Local<v8::Value> privateScriptController =",
+      "new": "  String fileName = scriptClassName + \".js\";\n\n  v8::Local<v8::Context> context = scriptState->context();\n  v8::Local<v8::Object> global = context->Global();\n  v8::Local<v8::Value> privateScriptController ="
+    }
+  ],
+  "fixed_code": "static v8::Local<v8::Value> compileAndRunPrivateScript(ScriptState* scriptState,\n                                                       String scriptClassName,\n                                                       const char* source,\n                                                       size_t size) {\n  v8::Isolate* isolate = scriptState->isolate();\n  v8::TryCatch block(isolate);\n  String sourceString(source, size);\n  String fileName = scriptClassName + \".js\";\n\n  v8::Local<v8::Context> context = scriptState->context();\n  v8::Local<v8::Object> global = context->Global();\n  v8::Local<v8::Value> privateScriptController =\n      global->Get(context, v8String(isolate, \"privateScriptController\"))\n          .ToLocalChecked();\n  RELEASE_ASSERT(privateScriptController->IsUndefined() ||\n                 privateScriptController->IsObject());\n  if (privateScriptController->IsObject()) {\n     v8::Local<v8::Object> privateScriptControllerObject =\n         privateScriptController.As<v8::Object>();\n     v8::Local<v8::Value> importFunctionValue =\n        privateScriptControllerObject->Get(context, v8String(isolate, \"import\"))\n            .ToLocalChecked();\n    if (importFunctionValue->IsUndefined()) {\n      v8::Local<v8::Function> function;\n      if (!v8::FunctionTemplate::New(isolate, importFunction)\n               ->GetFunction(context)\n               .ToLocal(&function) ||\n          !v8CallBoolean(privateScriptControllerObject->Set(\n              context, v8String(isolate, \"import\"), function))) {\n        dumpV8Message(context, block.Message());\n        LOG(FATAL)\n            << \"Private script error: Setting import function failed. (Class \"\n               \"name = \"\n            << scriptClassName.utf8().data() << \")\";\n      }\n    }\n  }\n\n  v8::Local<v8::Script> script;\n  if (!v8Call(V8ScriptRunner::compileScript(\n                  v8String(isolate, sourceString), fileName, String(),\n                  TextPosition::minimumPosition(), isolate, nullptr, nullptr,\n                  nullptr, NotSharableCrossOrigin),\n              script, block)) {\n    dumpV8Message(context, block.Message());\n    LOG(FATAL) << \"Private script error: Compile failed. (Class name = \"\n               << scriptClassName.utf8().data() << \")\";\n  }\n\n  v8::Local<v8::Value> result;\n  if (!v8Call(V8ScriptRunner::runCompiledInternalScript(isolate, script),\n              result, block)) {\n    dumpV8Message(context, block.Message());\n    LOG(FATAL) << \"Private script error: installClass() failed. (Class name = \"\n               << scriptClassName.utf8().data() << \")\";\n  }\n  return result;\n}\n",
+  "seconds": 4.271,
+  "attempts": 1,
+  "utc": "2026-12-15T07:26:16+00:00",
+  "sha256": "492b24e1b72c78878af9c46e5d56577d5499ac65e43b1f27c79bb707bb24651d",
+  "idx": 22834,
+  "pair_id": "22834:22835",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

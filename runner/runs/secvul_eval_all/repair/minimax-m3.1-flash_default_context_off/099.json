@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 522,
+  "completion_tokens": 452,
+  "total_tokens": 974,
+  "prompt_cache_hit_tokens": 186,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 406,
+  "content_preview": "{\"edits\":[{\"old\":\"strlcat(info->path, \\\"maps\\\", sizeof(info->path));\",\"new\":\"strlcat(info->path, \\\"/maps\\\", sizeof(info->path));\"}]}",
+  "edits": [
+    {
+      "old": "strlcat(info->path, \"maps\", sizeof(info->path));",
+      "new": "strlcat(info->path, \"/maps\", sizeof(info->path));"
+    }
+  ],
+  "fixed_code": " static void print_maps(struct pid_info_t* info)\n {\n     FILE *maps;\n     size_t offset;\n     char device[10];\n     long int inode;\n    char file[PATH_MAX];\n \n     strlcat(info->path, \"/maps\", sizeof(info->path));\n \n    maps = fopen(info->path, \"r\");\n\n     if (!maps)\n         goto out;\n \n    while (fscanf(maps, \"%*x-%*x %*s %zx %s %ld %s\\n\", &offset, device, &inode,\n            file) == 4) {\n         if (inode == 0 || !strcmp(device, \"00:00\"))\n             continue;\n\n        printf(\"%-9s %5d %10s %4s %9s %18s %9zd %10ld %s\\n\",\n                info->cmdline, info->pid, info->user, \"mem\",\n \"???\", device, offset, inode, file);\n }\n\n    fclose(maps);\n\nout:\n    info->path[info->parent_length] = '\\0';\n}\n",
+  "seconds": 20.055,
+  "attempts": 1,
+  "utc": "2026-12-15T07:42:44+00:00",
+  "sha256": "3ca57baaac77f8fdf5cbd248e02f2bcb55c54ea34bcc6d55ec45e044b729d6fc",
+  "idx": 24513,
+  "pair_id": "24513:24514",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

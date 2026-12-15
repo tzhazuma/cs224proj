@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 618,
+  "completion_tokens": 782,
+  "total_tokens": 1400,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.01564992,
+  "opencode_list_cost": 0.00391248,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"int generic_permission(struct inode *inode, int mask)\\n{\\n\\tint ret;\\n\\n\\t/*\\n\\t * Do the basic permission checks.\\n\\t */\\n\\tret = acl_permission_check(inode, mask);\\n\\tif (ret != -EACCES)\\n\\t\\treturn ret;\\n\\n\\tif (S_ISDIR(inode->i_mode)) {\\n\\t\\t/* DACs are overridable for directories */\\n\\t\\tif (inode_capable(inode, CAP_DAC_OVERRIDE))\\n\\t\\t\\treturn 0;\\n\\t\\tif (!(mask & MAY_WRITE))\\n\\t\\t\\tif (inode_capable(inode, CAP_DAC_READ_SEARCH))\\n\\t\\t\\t\\treturn 0;\\n\\t\\treturn -EACCES;\\n\\t}\\n\\t/*\\n\\t * Read/write DACs are always overridable.\\n\\t * Executable DACs are overridable when there is\\n\\t * at least one exec bit set.\\n\\t */\\n\\tif (!(mask & MAY_EXEC) || (inode->i_mode & S_IXUGO))\\n\\t\\tif (inode_capable(inode, CAP_DAC_OVERRIDE))\\n\\t\\t\\treturn 0;\\n\\n\\t/*\\n\\t * Searching includes executable on directories, else just read.\\n\\t */\\n\\tmask &= MAY_READ | MAY_WRITE | MAY_EXEC;\\n\\tif (mask == MAY_READ)\\n\\t\\tif (inode_capable(inode, CAP_DAC_READ_SEARCH))\\n\\t\\t\\treturn 0;\\n\\n\\treturn",
+  "edits": [
+    {
+      "old": "int generic_permission(struct inode *inode, int mask)\n{\n\tint ret;\n\n\t/*\n\t * Do the basic permission checks.\n\t */\n\tret = acl_permission_check(inode, mask);\n\tif (ret != -EACCES)\n\t\treturn ret;\n\n\tif (S_ISDIR(inode->i_mode)) {\n\t\t/* DACs are overridable for directories */\n\t\tif (inode_capable(inode, CAP_DAC_OVERRIDE))\n\t\t\treturn 0;\n\t\tif (!(mask & MAY_WRITE))\n\t\t\tif (inode_capable(inode, CAP_DAC_READ_SEARCH))\n\t\t\t\treturn 0;\n\t\treturn -EACCES;\n\t}\n\t/*\n\t * Read/write DACs are always overridable.\n\t * Executable DACs are overridable when there is\n\t * at least one exec bit set.\n\t */\n\tif (!(mask & MAY_EXEC) || (inode->i_mode & S_IXUGO))\n\t\tif (inode_capable(inode, CAP_DAC_OVERRIDE))\n\t\t\treturn 0;\n\n\t/*\n\t * Searching includes executable on directories, else just read.\n\t */\n\tmask &= MAY_READ | MAY_WRITE | MAY_EXEC;\n\tif (mask == MAY_READ)\n\t\tif (inode_capable(inode, CAP_DAC_READ_SEARCH))\n\t\t\treturn 0;\n\n\treturn -EACCES;\n}",
+      "new": "int generic_permission(struct inode *inode, int mask)\n{\n\tint ret;\n\n\t/*\n\t * Do the basic permission checks.\n\t */\n\tret = acl_permission_check(inode, mask);\n\tif (ret != -EACCES)\n\t\treturn ret;\n\n\tif (S_ISDIR(inode->i_mode)) {\n\t\t/* DACs are overridable for directories */\n\t\tif (capable_wrt_inode_uidgid(inode, CAP_DAC_OVERRIDE))\n\t\t\treturn 0;\n\t\tif (!(mask & MAY_WRITE))\n\t\t\tif (capable_wrt_inode_uidgid(inode, CAP_DAC_READ_SEARCH))\n\t\t\t\treturn 0;\n\t\treturn -EACCES;\n\t}\n\t/*\n\t * Read/write DACs are always overridable.\n\t * Executable DACs are overridable when there is\n\t * at least one exec bit set.\n\t */\n\tif (!(mask & MAY_EXEC) || (inode->i_mode & S_IXUGO))\n\t\tif (capable_wrt_inode_uidgid(inode, CAP_DAC_OVERRIDE))\n\t\t\treturn 0;\n\n\t/*\n\t * Searching includes executable on directories, else just read.\n\t */\n\tmask &= MAY_READ | MAY_WRITE | MAY_EXEC;\n\tif (mask == MAY_READ)\n\t\tif (capable_wrt_inode_uidgid(inode, CAP_DAC_READ_SEARCH))\n\t\t\treturn 0;\n\n\treturn -EACCES;\n}"
+    }
+  ],
+  "fixed_code": "int generic_permission(struct inode *inode, int mask)\n{\n\tint ret;\n\n\t/*\n\t * Do the basic permission checks.\n\t */\n\tret = acl_permission_check(inode, mask);\n\tif (ret != -EACCES)\n\t\treturn ret;\n\n\tif (S_ISDIR(inode->i_mode)) {\n\t\t/* DACs are overridable for directories */\n\t\tif (capable_wrt_inode_uidgid(inode, CAP_DAC_OVERRIDE))\n\t\t\treturn 0;\n\t\tif (!(mask & MAY_WRITE))\n\t\t\tif (capable_wrt_inode_uidgid(inode, CAP_DAC_READ_SEARCH))\n\t\t\t\treturn 0;\n\t\treturn -EACCES;\n\t}\n\t/*\n\t * Read/write DACs are always overridable.\n\t * Executable DACs are overridable when there is\n\t * at least one exec bit set.\n\t */\n\tif (!(mask & MAY_EXEC) || (inode->i_mode & S_IXUGO))\n\t\tif (capable_wrt_inode_uidgid(inode, CAP_DAC_OVERRIDE))\n\t\t\treturn 0;\n\n\t/*\n\t * Searching includes executable on directories, else just read.\n\t */\n\tmask &= MAY_READ | MAY_WRITE | MAY_EXEC;\n\tif (mask == MAY_READ)\n\t\tif (capable_wrt_inode_uidgid(inode, CAP_DAC_READ_SEARCH))\n\t\t\treturn 0;\n\n\treturn -EACCES;\n}",
+  "seconds": 8.708,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:24+00:00",
+  "sha256": "4b5306931288a339e2bbcdfdecdd8b0dc90f118aa7a473c68892250b398baa06",
+  "idx": 4608,
+  "pair_id": "4608:4610",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

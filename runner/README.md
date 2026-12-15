@@ -495,3 +495,14 @@ python3 runner/compare_runs.py \
 - 运行器不实现并发限流令牌桶；默认并发 1，只有明确设置 `--concurrency` 才并发。遇到 429 会依赖退避/重试。
 - 运行器不实现硬性美元预算上限；全量 600 请求的规模可控，但真实计费取决于供应商价格。建议先用 `--limit`/pilot 估算，再用 `--resume` 完成全量。
 - 真实 API 的 JSON mode、最大输出 token、缓存价格和 usage 字段可能因供应商而异；运行器记录原始响应，不做未经证实的兼容性承诺。过期/无效 key 的 `401` 不会重试，也不会产生看似有效的预测。
+
+
+## SecVulEval 统一矩阵、语义评判与 SEC Agent（2026-12-15）
+
+- `python3 runner/secvul_eval_all.py --models deepseek-flash,deepseek-pro,mimo-flash --thinking off --context both --task both --split all --workers 8`
+  - DeepSeek Flash/Pro、MiMo V2.6 Flash 走 **OpenCode Go** 端点；端点、API key 与 Kimi Code 配置中的 `x-opencode-session` 请求头在运行时读取，不写入产物。
+  - `minimax-m3.1-flash` 走 MiniMax M Plan 端点（`reasoning_effort=low`）；`qwen3-vl-4b` 为 5090 服务器常驻本地模型（经 SSH tunnel）。
+  - 结果写入 `runner/runs/secvul_eval_all/`，`python3 runner/secvul_summary.py` 生成 `summary.json` / `summary.md`。
+- `python3 runner/secvul_judge.py ... --judge-provider opencode-go --judge-model gpt-6-luna` 使用另一 LLM 对修复候选与参考修复做语义一致性评判；支持 `--judge-api responses`（上海科技大学 GPT-6.1-sol）与 `--reuse-from` 合并先前成功结果。
+- `python3 runner/run_agent_kimi.py --kimi-config /mnt/c/Users/tzh03/.kimi-code/config.toml --task detection|repair --dataset independent|pairs --split test` 运行有界 SEC agent（检测证据行压缩 + 自检，修复 edits + 结构校验重试）；实现见 `runner/secvul_agent.py`。
+- 已有 `sec200_matrix.py` / `deepseek_sec200.py` 已改为默认使用 OpenCode Go 的 DeepSeek，并自动附带 Kimi 配置中的 `x-opencode-session` 头；需显式覆盖可用 `SEC200_PROVIDER=deepseek`。

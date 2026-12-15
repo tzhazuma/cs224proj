@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 254,
+  "completion_tokens": 128,
+  "total_tokens": 382,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 7.14e-05,
+  "opencode_list_cost": 7.14e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tchar *end = buffer + size;\\n\\tsize_t inc = 0;\\n\\tint code;\\n\\t/* Allocate the room */\\n\\tbuf_code = (char *)MALLOC(10);\",\"new\":\"\\tchar *end = buffer + size;\\n\\tsize_t inc = 0;\\n\\tint code;\\n\\t/* Allocate the room */\\n\\tbuf_code = (char *)MALLOC(10);\\n\\tif (buf_code == NULL) return 0;\\n\\tbuf_code[0] = '\\\\0';\"}]}",
+  "edits": [
+    {
+      "old": "\tchar *end = buffer + size;\n\tsize_t inc = 0;\n\tint code;\n\t/* Allocate the room */\n\tbuf_code = (char *)MALLOC(10);",
+      "new": "\tchar *end = buffer + size;\n\tsize_t inc = 0;\n\tint code;\n\t/* Allocate the room */\n\tbuf_code = (char *)MALLOC(10);\n\tif (buf_code == NULL) return 0;\n\tbuf_code[0] = '\\0';"
+    }
+  ],
+  "fixed_code": " int extract_status_code(char *buffer, size_t size)\n {\n\tchar *buf_code;\n\tchar *begin;\n \tchar *end = buffer + size;\n\tsize_t inc = 0;\n\tint code;\n\t/* Allocate the room */\n\tbuf_code = (char *)MALLOC(10);\n\tif (buf_code == NULL) return 0;\n\tbuf_code[0] = '\\0';\n \n \t/* Status-Code extraction */\n\twhile (buffer < end && *buffer++ != ' ') ;\n\tbegin = buffer;\n\twhile (buffer < end && *buffer++ != ' ')\n\t\tinc++;\n\tstrncat(buf_code, begin, inc);\n\tcode = atoi(buf_code);\n\tFREE(buf_code);\n \treturn code;\n }\n",
+  "seconds": 5.47,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:07+00:00",
+  "sha256": "e89194f488aa8a4e76bd32e3963b3be829aaa3db904fdedf0409fd79a66a6136",
+  "idx": 19923,
+  "pair_id": "19923:19924",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

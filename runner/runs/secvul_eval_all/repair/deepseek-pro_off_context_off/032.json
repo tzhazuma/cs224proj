@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 368,
+  "completion_tokens": 85,
+  "total_tokens": 453,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00328944,
+  "opencode_list_cost": 0.00082236,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tstruct udp_sock  *up = udp_sk(sk);\\n\\tstruct inet_sock *inet = inet_sk(sk);\", \"new\":\"\\tstruct udp_sock *up = udp_sk(sk);\\n\\tstruct inet_sock *inet = inet_sk(sk);\"}]}",
+  "edits": [
+    {
+      "old": "\tstruct udp_sock  *up = udp_sk(sk);\n\tstruct inet_sock *inet = inet_sk(sk);",
+      "new": "\tstruct udp_sock *up = udp_sk(sk);\n\tstruct inet_sock *inet = inet_sk(sk);"
+    }
+  ],
+  "fixed_code": "static int udp_push_pending_frames(struct sock *sk)\n{\n\tstruct udp_sock *up = udp_sk(sk);\n\tstruct inet_sock *inet = inet_sk(sk);\n\tstruct flowi4 *fl4 = &inet->cork.fl.u.ip4;\n\tstruct sk_buff *skb;\n\tint err = 0;\n\n\tskb = ip_finish_skb(sk, fl4);\n\tif (!skb)\n\t\tgoto out;\n\n\terr = udp_send_skb(skb, fl4);\n\nout:\n\tup->len = 0;\n\tup->pending = 0;\n\treturn err;\n}",
+  "seconds": 3.381,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:27+00:00",
+  "sha256": "4f31574c41c9e91e48dac256275044a52f7c5ca547748f62d8fb3a677c2199bf",
+  "idx": 4432,
+  "pair_id": "4432:4430",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

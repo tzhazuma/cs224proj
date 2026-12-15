@@ -1,0 +1,46 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 2513,
+  "completion_tokens": 615,
+  "total_tokens": 3128,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00089514,
+  "opencode_list_cost": 0.0014919,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\toutput_channel = int_ci->corresponding_output_channel;\\n\\tout_ci = &ctx->img2_ci[output_channel];\",\"new\":\"\\toutput_channel = int_ci->corresponding_output_channel;\\n\\tif(output_channel >= 0)\\n\\t\\tout_ci = &ctx->img2_ci[output_channel];\\n\\telse\\n\\t\\tout_ci = NULL;\"},{\"old\":\"\\tif(ctx->nearest_color_table && !is_alpha_channel &&\\n\\t   out_ci->ditherfamily==IW_DITHERFAMILY_NONE &&\\n\\t   out_ci->color_count==0)\",\"new\":\"\\tif(output_channel >= 0 && ctx->nearest_color_table && !is_alpha_channel &&\\n\\t   out_ci->ditherfamily==IW_DITHERFAMILY_NONE &&\\n\\t   out_ci->color_count==0)\"},{\"old\":\"\\t// Decide if the 'nearest color table' optimization can be used\\n\\tif(output_channel >= 0 && ctx->nearest_color_table && !is_alpha_channel &&\\n\\t   out_ci->ditherfamily==IW_DITHERFAMILY_NONE &&\\n\\t   out_ci->color_count==0)\\n\\t{\\n\\t\\tout_ci->use_nearest_color_table = 1;\\n\\t}\\n\\telse {\\n\\t\\tout_ci->use_nearest_color_table = 0;\\n\\t}\\n\\n\\t// Seed the PRNG, if necessary.\\n\\tditherfamily = out_",
+  "edits": [
+    {
+      "old": "\toutput_channel = int_ci->corresponding_output_channel;\n\tout_ci = &ctx->img2_ci[output_channel];",
+      "new": "\toutput_channel = int_ci->corresponding_output_channel;\n\tif(output_channel >= 0)\n\t\tout_ci = &ctx->img2_ci[output_channel];\n\telse\n\t\tout_ci = NULL;"
+    },
+    {
+      "old": "\tif(ctx->nearest_color_table && !is_alpha_channel &&\n\t   out_ci->ditherfamily==IW_DITHERFAMILY_NONE &&\n\t   out_ci->color_count==0)",
+      "new": "\tif(output_channel >= 0 && ctx->nearest_color_table && !is_alpha_channel &&\n\t   out_ci->ditherfamily==IW_DITHERFAMILY_NONE &&\n\t   out_ci->color_count==0)"
+    },
+    {
+      "old": "\t// Decide if the 'nearest color table' optimization can be used\n\tif(output_channel >= 0 && ctx->nearest_color_table && !is_alpha_channel &&\n\t   out_ci->ditherfamily==IW_DITHERFAMILY_NONE &&\n\t   out_ci->color_count==0)\n\t{\n\t\tout_ci->use_nearest_color_table = 1;\n\t}\n\telse {\n\t\tout_ci->use_nearest_color_table = 0;\n\t}\n\n\t// Seed the PRNG, if necessary.\n\tditherfamily = out_ci->ditherfamily;",
+      "new": "\t// Decide if the 'nearest color table' optimization can be used\n\tif(output_channel >= 0) {\n\t\tif(ctx->nearest_color_table && !is_alpha_channel &&\n\t\t   out_ci->ditherfamily==IW_DITHERFAMILY_NONE &&\n\t\t   out_ci->color_count==0)\n\t\t{\n\t\t\tout_ci->use_nearest_color_table = 1;\n\t\t}\n\t\telse {\n\t\t\tout_ci->use_nearest_color_table = 0;\n\t\t}\n\t}\n\n\t// Seed the PRNG, if necessary.\n\tditherfamily = (output_channel >= 0) ? out_ci->ditherfamily : IW_DITHERFAMILY_NONE;"
+    },
+    {
+      "old": "\tdithersubtype = out_ci->dithersubtype;",
+      "new": "\tdithersubtype = (output_channel >= 0) ? out_ci->dithersubtype : IW_DITHERSUBTYPE_SAMEPATTERN;"
+    }
+  ],
+  "seconds": 8.554,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:45+00:00",
+  "sha256": "e694b8671edb4f5e80dc544d4c668ab2617fc792b8a7d0b152c9e5ebd106a0d1",
+  "idx": 11313,
+  "pair_id": "11313:11312",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

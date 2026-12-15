@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 401,
+  "completion_tokens": 416,
+  "total_tokens": 817,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00016384,
+  "opencode_list_cost": 0.00016384,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  if( db->init.busy ){\\n    if( sqlite3_stricmp(zType, db->init.azInit[0])\\n     || sqlite3_stricmp(zName, db->init.azInit[1])\\n     || sqlite3_stricmp(zTblName, db->init.azInit[2])\\n    ){\\n      if( sqlite3Config.bExtraSchemaChecks ){\\n        sqlite3ErrorMsg(pParse, \\\"\\\"); /* corruptSchema() will supply the error */\\n        return SQLITE_ERROR;\\n      }\\n    }\\n  }else{\\n    if( pParse->nested==0 \\n     && 0==sqlite3StrNICmp(zName, \\\"sqlite_\\\", 7)\\n    ){\\n      sqlite3ErrorMsg(pParse, \\\"object name reserved for internal use: %s\\\",\\n                      zName);\\n      return SQLITE_ERROR;\\n    }\\n  }\",\"new\":\"  if( db->init.busy ){\\n    if( sqlite3_stricmp(zType, db->init.azInit[0])\\n     || sqlite3_stricmp(zName, db->init.azInit[1])\\n     || sqlite3_stricmp(zTblName, db->init.azInit[2])\\n    ){\\n      if( sqlite3Config.bExtraSchemaChecks ){\\n        sqlite3ErrorMsg(pParse, \\\"\\\"); /* corruptSchema() will supply the error */\\n        return SQLITE_ERROR;\\n      }\\n",
+  "edits": [
+    {
+      "old": "  if( db->init.busy ){\n    if( sqlite3_stricmp(zType, db->init.azInit[0])\n     || sqlite3_stricmp(zName, db->init.azInit[1])\n     || sqlite3_stricmp(zTblName, db->init.azInit[2])\n    ){\n      if( sqlite3Config.bExtraSchemaChecks ){\n        sqlite3ErrorMsg(pParse, \"\"); /* corruptSchema() will supply the error */\n        return SQLITE_ERROR;\n      }\n    }\n  }else{\n    if( pParse->nested==0 \n     && 0==sqlite3StrNICmp(zName, \"sqlite_\", 7)\n    ){\n      sqlite3ErrorMsg(pParse, \"object name reserved for internal use: %s\",\n                      zName);\n      return SQLITE_ERROR;\n    }\n  }",
+      "new": "  if( db->init.busy ){\n    if( sqlite3_stricmp(zType, db->init.azInit[0])\n     || sqlite3_stricmp(zName, db->init.azInit[1])\n     || sqlite3_stricmp(zTblName, db->init.azInit[2])\n    ){\n      if( sqlite3Config.bExtraSchemaChecks ){\n        sqlite3ErrorMsg(pParse, \"\"); /* corruptSchema() will supply the error */\n        return SQLITE_ERROR;\n      }\n    }\n  }else{\n    if( pParse->nested==0 \n     && 0==sqlite3StrNICmp(zName, \"sqlite_\", 7)\n    ){\n      sqlite3ErrorMsg(pParse, \"object name reserved for internal use: %s\",\n                      zName);\n      return SQLITE_ERROR;\n    }\n  }\n  return SQLITE_OK;"
+    }
+  ],
+  "fixed_code": "int sqlite3CheckObjectName(\n  Parse *pParse,            /* Parsing context */\n  const char *zName,        /* Name of the object to check */\n  const char *zType,        /* Type of this object */\n  const char *zTblName      /* Parent table name for triggers and indexes */\n){\n  sqlite3 *db = pParse->db;\n  if( sqlite3WritableSchema(db) || db->init.imposterTable ){\n    /* Skip these error checks for writable_schema=ON */\n    return SQLITE_OK;\n  }\n  if( db->init.busy ){\n    if( sqlite3_stricmp(zType, db->init.azInit[0])\n     || sqlite3_stricmp(zName, db->init.azInit[1])\n     || sqlite3_stricmp(zTblName, db->init.azInit[2])\n    ){\n      if( sqlite3Config.bExtraSchemaChecks ){\n        sqlite3ErrorMsg(pParse, \"\"); /* corruptSchema() will supply the error */\n        return SQLITE_ERROR;\n      }\n    }\n  }else{\n    if( pParse->nested==0 \n     && 0==sqlite3StrNICmp(zName, \"sqlite_\", 7)\n    ){\n      sqlite3ErrorMsg(pParse, \"object name reserved for internal use: %s\",\n                      zName);\n      return SQLITE_ERROR;\n    }\n  }\n  return SQLITE_OK;\n  return SQLITE_OK;\n}",
+  "seconds": 8.728,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:56+00:00",
+  "sha256": "c94310c9a2dea540bf2703e60c3df8585c9c090b01256e3e86da99789f9f1770",
+  "idx": 15057,
+  "pair_id": "15057:15059",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

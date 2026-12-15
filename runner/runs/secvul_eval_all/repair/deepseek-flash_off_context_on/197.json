@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 426,
+  "completion_tokens": 43,
+  "total_tokens": 469,
+  "prompt_cache_hit_tokens": 384,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 3.99e-05,
+  "opencode_list_cost": 6.65e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"        ogs_fatal(\\\"Not implmented EPC Indirect Tunnel\\\");\",\"new\":\"        ogs_fatal(\\\"Not implemented EPC Indirect Tunnel\\\");\"}]}",
+  "edits": [
+    {
+      "old": "        ogs_fatal(\"Not implmented EPC Indirect Tunnel\");",
+      "new": "        ogs_fatal(\"Not implemented EPC Indirect Tunnel\");"
+    }
+  ],
+  "fixed_code": "int test_gtpu_send_indirect_data_forwarding(\n        ogs_socknode_t *node, test_bearer_t *bearer, ogs_pkbuf_t *pkbuf)\n{\n    test_sess_t *sess = NULL;\n\n    ogs_gtp2_header_t gtp_hdesc;\n    ogs_gtp2_extension_header_t ext_hdesc;\n\n    ogs_assert(bearer);\n    sess = bearer->sess;\n    ogs_assert(sess);\n    ogs_assert(pkbuf);\n\n    memset(&gtp_hdesc, 0, sizeof(gtp_hdesc));\n    memset(&ext_hdesc, 0, sizeof(ext_hdesc));\n\n    gtp_hdesc.type = OGS_GTPU_MSGTYPE_GPDU;\n\n    if (bearer->qfi) {\n        gtp_hdesc.teid = sess->handover.upf_dl_teid;\n        ext_hdesc.qos_flow_identifier = bearer->qfi;\n\n    } else if (bearer->ebi) {\n\n        ogs_fatal(\"Not implemented EPC Indirect Tunnel\");\n        ogs_assert_if_reached();\n\n    } else {\n        ogs_fatal(\"No QFI[%d] and EBI[%d]\", bearer->qfi, bearer->ebi);\n        ogs_assert_if_reached();\n    }\n\n    return test_gtpu_send(node, bearer, &gtp_hdesc, &ext_hdesc, pkbuf);\n}",
+  "seconds": 2.135,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:09+00:00",
+  "sha256": "bfe908e98da4da4b8684ccb4026bf78fcd19331d44eff9ed01482acfa8b8c2fe",
+  "idx": 17889,
+  "pair_id": "17889:17888",
+  "split": "test",
+  "context_available": false,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": false
+}

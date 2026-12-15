@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 303,
+  "completion_tokens": 237,
+  "total_tokens": 540,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010878,
+  "opencode_list_cost": 0.00010878,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\" if (check_a2dp_ready(common) == 0)\\n\\n                 break;\\n \\n             ERROR(\\\"error : a2dp not ready, wait 250 ms and retry\\\");\\n            usleep(250000);\\n             skt_disconnect(common->ctrl_fd);\\n             common->ctrl_fd = AUDIO_SKT_DISCONNECTED;\\n         }\\n \\n         /* ctrl channel not ready, wait a bit */\\n        usleep(250000);\\n     }\\n }\",\"new\":\" if (check_a2dp_ready(common) == 0)\\n             {\\n                 break;\\n             }\\n\\n             ERROR(\\\"error : a2dp not ready, wait 250 ms and retry\\\");\\n             usleep(250000);\\n             skt_disconnect(common->ctrl_fd);\\n             common->ctrl_fd = AUDIO_SKT_DISCONNECTED;\\n         }\\n\\n         /* ctrl channel not ready, wait a bit */\\n         usleep(250000);\\n     }\\n }\"}]}",
+  "edits": [
+    {
+      "old": " if (check_a2dp_ready(common) == 0)\n\n                 break;\n \n             ERROR(\"error : a2dp not ready, wait 250 ms and retry\");\n            usleep(250000);\n             skt_disconnect(common->ctrl_fd);\n             common->ctrl_fd = AUDIO_SKT_DISCONNECTED;\n         }\n \n         /* ctrl channel not ready, wait a bit */\n        usleep(250000);\n     }\n }",
+      "new": " if (check_a2dp_ready(common) == 0)\n             {\n                 break;\n             }\n\n             ERROR(\"error : a2dp not ready, wait 250 ms and retry\");\n             usleep(250000);\n             skt_disconnect(common->ctrl_fd);\n             common->ctrl_fd = AUDIO_SKT_DISCONNECTED;\n         }\n\n         /* ctrl channel not ready, wait a bit */\n         usleep(250000);\n     }\n }"
+    }
+  ],
+  "fixed_code": "static void a2dp_open_ctrl_path(struct a2dp_stream_common *common)\n{\n int i;\n\n /* retry logic to catch any timing variations on control channel */\n for (i = 0; i < CTRL_CHAN_RETRY_COUNT; i++)\n {\n /* connect control channel if not already connected */\n if ((common->ctrl_fd = skt_connect(A2DP_CTRL_PATH, common->buffer_sz)) > 0)\n {\n /* success, now check if stack is ready */\n if (check_a2dp_ready(common) == 0)\n             {\n                 break;\n             }\n\n             ERROR(\"error : a2dp not ready, wait 250 ms and retry\");\n             usleep(250000);\n             skt_disconnect(common->ctrl_fd);\n             common->ctrl_fd = AUDIO_SKT_DISCONNECTED;\n         }\n\n         /* ctrl channel not ready, wait a bit */\n         usleep(250000);\n     }\n }\n",
+  "seconds": 6.132,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:01+00:00",
+  "sha256": "c305438106155c794089c3168d63fdac1b14dce65098391d0fde91e49dfbdf92",
+  "idx": 24273,
+  "pair_id": "24273:24281",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

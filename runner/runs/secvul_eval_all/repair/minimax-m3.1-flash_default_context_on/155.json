@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 450,
+  "completion_tokens": 2952,
+  "total_tokens": 3402,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 2922,
+  "content_preview": "{\"edits\":[{\"old\":\"  Address headerAddress = payload();\",\"new\":\"  Address headerAddress = payload_start();\"}]}",
+  "edits": [
+    {
+      "old": "  Address headerAddress = payload();",
+      "new": "  Address headerAddress = payload_start();"
+    }
+  ],
+  "fixed_code": "size_t NormalPage::objectPayloadSizeForTesting() {\n  size_t objectPayloadSize = 0;\n  Address headerAddress = payload_start();\n  markAsSwept();\n  ASSERT(headerAddress != payloadEnd());\n  do {\n     HeapObjectHeader* header =\n         reinterpret_cast<HeapObjectHeader*>(headerAddress);\n     if (!header->isFree()) {\n      ASSERT(header->checkHeader());\n       objectPayloadSize += header->payloadSize();\n     }\n     ASSERT(header->size() < blinkPagePayloadSize());\n    headerAddress += header->size();\n    ASSERT(headerAddress <= payloadEnd());\n  } while (headerAddress < payloadEnd());\n  return objectPayloadSize;\n}\n",
+  "seconds": 19.421,
+  "attempts": 1,
+  "utc": "2026-12-15T07:47:55+00:00",
+  "sha256": "cd98e7baa8a161de2078672062022809a5fe921051c6dcf7532b2abedce74a32",
+  "idx": 23208,
+  "pair_id": "23208:23217",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

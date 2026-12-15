@@ -1,0 +1,48 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 1042,
+  "completion_tokens": 1198,
+  "total_tokens": 2240,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 760,
+  "content_preview": "{\"edits\":[{\"old\":\"     v8::MicrotasksScope microtasksScope(isolate, v8::MicrotasksScope::kDoNotRunMicrotasks);\",\"new\":\"    v8::MicrotasksScope microtasksScope(isolate, v8::MicrotasksScope::kDoNotRunMicrotasks);\"},{\"old\":\"     v8::Local<v8::Object> console = v8::Object::New(isolate);\",\"new\":\"    v8::Local<v8::Object> console = v8::Object::New(isolate);\"},{\"old\":\"     createBoundFunctionProperty(context, console, \\\"timeEnd\\\", V8Console::timeEndCallback);\",\"new\":\"    createBoundFunctionProperty(context, console, \\\"timeEnd\\\", V8Console::timeEndCallback);\"},{\"old\":\"     createBoundFunctionProperty(context, console, \\\"timeStamp\\\", V8Console::timeStampCallback);\",\"new\":\"    createBoundFunctionProperty(context, console, \\\"timeStamp\\\", V8Console::timeStampCallback);\"},{\"old\":\"     if (hasMemoryAttribute)\\n         console->SetAccessorProperty(toV8StringInternalized(isolate, \\\"memory\\\"), V8_FUNCTION_NEW_REMOVE_PROTOTYPE(context, V8Console::memoryGetterCallback, console, 0).ToLocalChecked(), V8_F",
+  "edits": [
+    {
+      "old": "     v8::MicrotasksScope microtasksScope(isolate, v8::MicrotasksScope::kDoNotRunMicrotasks);",
+      "new": "    v8::MicrotasksScope microtasksScope(isolate, v8::MicrotasksScope::kDoNotRunMicrotasks);"
+    },
+    {
+      "old": "     v8::Local<v8::Object> console = v8::Object::New(isolate);",
+      "new": "    v8::Local<v8::Object> console = v8::Object::New(isolate);"
+    },
+    {
+      "old": "     createBoundFunctionProperty(context, console, \"timeEnd\", V8Console::timeEndCallback);",
+      "new": "    createBoundFunctionProperty(context, console, \"timeEnd\", V8Console::timeEndCallback);"
+    },
+    {
+      "old": "     createBoundFunctionProperty(context, console, \"timeStamp\", V8Console::timeStampCallback);",
+      "new": "    createBoundFunctionProperty(context, console, \"timeStamp\", V8Console::timeStampCallback);"
+    },
+    {
+      "old": "     if (hasMemoryAttribute)\n         console->SetAccessorProperty(toV8StringInternalized(isolate, \"memory\"), V8_FUNCTION_NEW_REMOVE_PROTOTYPE(context, V8Console::memoryGetterCallback, console, 0).ToLocalChecked(), V8_FUNCTION_NEW_REMOVE_PROTOTYPE(context, V8Console::memorySetterCallback, v8::Local<v8::Value>(), 0).ToLocalChecked(), static_cast<v8::PropertyAttribute>(v8::None), v8::DEFAULT);",
+      "new": "    if (hasMemoryAttribute)\n        console->SetAccessorProperty(toV8StringInternalized(isolate, \"memory\"), V8_FUNCTION_NEW_REMOVE_PROTOTYPE(context, V8Console::memoryGetterCallback, console, 0).ToLocalChecked(), V8_FUNCTION_NEW_REMOVE_PROTOTYPE(context, V8Console::memorySetterCallback, v8::Local<v8::Value>(), 0).ToLocalChecked(), static_cast<v8::PropertyAttribute>(v8::None), v8::DEFAULT);"
+    }
+  ],
+  "fixed_code": "v8::Local<v8::Object> V8Console::createConsole(InspectedContext* inspectedContext, bool hasMemoryAttribute)\n{\n    v8::Local<v8::Context> context = inspectedContext->context();\n    v8::Context::Scope contextScope(context);\n    v8::Isolate* isolate = context->GetIsolate();\n    v8::MicrotasksScope microtasksScope(isolate, v8::MicrotasksScope::kDoNotRunMicrotasks);\n \n    v8::Local<v8::Object> console = v8::Object::New(isolate);\n \n     createBoundFunctionProperty(context, console, \"debug\", V8Console::debugCallback);\n     createBoundFunctionProperty(context, console, \"error\", V8Console::errorCallback);\n    createBoundFunctionProperty(context, console, \"info\", V8Console::infoCallback);\n    createBoundFunctionProperty(context, console, \"log\", V8Console::logCallback);\n    createBoundFunctionProperty(context, console, \"warn\", V8Console::warnCallback);\n    createBoundFunctionProperty(context, console, \"dir\", V8Console::dirCallback);\n    createBoundFunctionProperty(context, console, \"dirxml\", V8Console::dirxmlCallback);\n    createBoundFunctionProperty(context, console, \"table\", V8Console::tableCallback);\n    createBoundFunctionProperty(context, console, \"trace\", V8Console::traceCallback);\n    createBoundFunctionProperty(context, console, \"group\", V8Console::groupCallback);\n    createBoundFunctionProperty(context, console, \"groupCollapsed\", V8Console::groupCollapsedCallback);\n    createBoundFunctionProperty(context, console, \"groupEnd\", V8Console::groupEndCallback);\n    createBoundFunctionProperty(context, console, \"clear\", V8Console::clearCallback);\n    createBoundFunctionProperty(context, console, \"count\", V8Console::countCallback);\n    createBoundFunctionProperty(context, console, \"assert\", V8Console::assertCallback);\n    createBoundFunctionProperty(context, console, \"markTimeline\", V8Console::markTimelineCallback);\n    createBoundFunctionProperty(context, console, \"profile\", V8Console::profileCallback);\n    createBoundFunctionProperty(context, console, \"profileEnd\", V8Console::profileEndCallback);\n    createBoundFunctionProperty(context, console, \"timeline\", V8Console::timelineCallback);\n    createBoundFunctionProperty(context, console, \"timelineEnd\", V8Console::timelineEndCallback);\n    createBoundFunctionProperty(context, console, \"time\", V8Console::timeCallback);\n    createBoundFunctionProperty(context, console, \"timeEnd\", V8Console::timeEndCallback);\n    createBoundFunctionProperty(context, console, \"timeStamp\", V8Console::timeStampCallback);\n \n    bool success = console->SetPrototype(context, v8::Object::New(isolate)).FromMaybe(false);\n    DCHECK(success);\n    if (hasMemoryAttribute)\n        console->SetAccessorProperty(toV8StringInternalized(isolate, \"memory\"), V8_FUNCTION_NEW_REMOVE_PROTOTYPE(context, V8Console::memoryGetterCallback, console, 0).ToLocalChecked(), V8_FUNCTION_NEW_REMOVE_PROTOTYPE(context, V8Console::memorySetterCallback, v8::Local<v8::Value>(), 0).ToLocalChecked(), static_cast<v8::PropertyAttribute>(v8::None), v8::DEFAULT);\n \n    console->SetPrivate(context, inspectedContextPrivateKey(isolate), v8::External::New(isolate, inspectedContext));\n    return console;\n}\n",
+  "seconds": 8.918,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:17+00:00",
+  "sha256": "7cd8d9f4369e0ad331a0196e57a216f935c1173429ec6b0fbeb0fda5953c7b1e",
+  "idx": 22332,
+  "pair_id": "22332:22334",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

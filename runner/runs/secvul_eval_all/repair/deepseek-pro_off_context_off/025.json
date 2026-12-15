@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 420,
+  "completion_tokens": 79,
+  "total_tokens": 499,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00346896,
+  "opencode_list_cost": 0.00086724,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"    for (i = 0; (unsigned char) password[i] == i + 1; i++);\",\n    \"new\": \"    for (i = 0; i < 255 && (unsigned char)password[i] == i + 1; i++);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "    for (i = 0; (unsigned char) password[i] == i + 1; i++);",
+      "new": "    for (i = 0; i < 255 && (unsigned char)password[i] == i + 1; i++);"
+    }
+  ],
+  "fixed_code": "check_1_6_dummy(kadm5_principal_ent_t entry, long mask,\n                int n_ks_tuple, krb5_key_salt_tuple *ks_tuple, char **passptr)\n{\n    int i;\n    char *password = *passptr;\n\n    /* Old-style randkey operations disallowed tickets to start. */\n    if (!(mask & KADM5_ATTRIBUTES) ||\n        !(entry->attributes & KRB5_KDB_DISALLOW_ALL_TIX))\n        return;\n\n    /* The 1.6 dummy password was the octets 1..255. */\n    for (i = 0; i < 255 && (unsigned char)password[i] == i + 1; i++);\n    if (password[i] != '\\0' || i != 255)\n        return;\n\n    /* This will make the caller use a random password instead. */\n    *passptr = NULL;\n}",
+  "seconds": 2.978,
+  "attempts": 1,
+  "utc": "2026-12-15T07:26:57+00:00",
+  "sha256": "18781a910a85a2aab37a9a98b8d2b95248b30d178ace2793ffd9f190bf90e85b",
+  "idx": 3266,
+  "pair_id": "3266:3267",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

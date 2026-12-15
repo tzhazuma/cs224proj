@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 354,
+  "completion_tokens": 174,
+  "total_tokens": 528,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.828e-05,
+  "opencode_list_cost": 9.828e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t/* Send ack to DSP */\\n\\t/* inb(chip->io + HP_RXL); */\\n\\n\",\"new\":\"\"},{\"old\":\"\\twTmp = readw(chip->DSPQ + JQS_wHead) + 1;\\n\\t\\tif (wTmp > readw(chip->DSPQ + JQS_wSize))\",\"new\":\"\\twTmp = readw(chip->DSPQ + JQS_wHead) + 1;\\n\\t\\tif (wTmp >= readw(chip->DSPQ + JQS_wSize))\"},{\"old\":\"\\t/* Send ack to DSP */\\n\\tinb(chip->io + HP_RXL);\",\"new\":\"\\t/* Send ack to DSP */\\n\\t/* inb(chip->io + HP_RXL); */\"}]}",
+  "edits": [
+    {
+      "old": "\t/* Send ack to DSP */\n\t/* inb(chip->io + HP_RXL); */\n\n",
+      "new": ""
+    },
+    {
+      "old": "\twTmp = readw(chip->DSPQ + JQS_wHead) + 1;\n\t\tif (wTmp > readw(chip->DSPQ + JQS_wSize))",
+      "new": "\twTmp = readw(chip->DSPQ + JQS_wHead) + 1;\n\t\tif (wTmp >= readw(chip->DSPQ + JQS_wSize))"
+    },
+    {
+      "old": "\t/* Send ack to DSP */\n\tinb(chip->io + HP_RXL);",
+      "new": "\t/* Send ack to DSP */\n\t/* inb(chip->io + HP_RXL); */"
+    }
+  ],
+  "fixed_code": "static irqreturn_t snd_msnd_interrupt(int irq, void *dev_id)\n{\n\tstruct snd_msnd *chip = dev_id;\n\tvoid *pwDSPQData = chip->mappedbase + DSPQ_DATA_BUFF;\n\n\t/* Evaluate queued DSP messages */\n\twhile (readw(chip->DSPQ + JQS_wTail) != readw(chip->DSPQ + JQS_wHead)) {\n\t\tu16 wTmp;\n\n\t\tsnd_msnd_eval_dsp_msg(chip,\n\t\t\treadw(pwDSPQData + 2 * readw(chip->DSPQ + JQS_wHead)));\n\n\t\twTmp = readw(chip->DSPQ + JQS_wHead) + 1;\n\t\tif (wTmp >= readw(chip->DSPQ + JQS_wSize))\n\t\t\twritew(0, chip->DSPQ + JQS_wHead);\n\t\telse\n\t\t\twritew(wTmp, chip->DSPQ + JQS_wHead);\n\t}\n\t/* Send ack to DSP */\n\t/* inb(chip->io + HP_RXL); */\n\treturn IRQ_HANDLED;\n}",
+  "seconds": 6.004,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:04+00:00",
+  "sha256": "c95060a6d55e6d67ab9303e0bf9b09fde5cf0ba58a8983c3223d95a213084783",
+  "idx": 5517,
+  "pair_id": "5517:5518",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

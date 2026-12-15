@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 283,
+  "completion_tokens": 39,
+  "total_tokens": 322,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"BITSET_SET_BIT(cc->bs, (int )(*vs));\",\"new\":\"BITSET_SET_BIT(cc->bs, (int)*vs);\"}]}",
+  "edits": [
+    {
+      "old": "BITSET_SET_BIT(cc->bs, (int )(*vs));",
+      "new": "BITSET_SET_BIT(cc->bs, (int)*vs);"
+    }
+  ],
+  "fixed_code": "next_state_class(CClassNode* cc, OnigCodePoint* vs, enum CCVALTYPE* type,\n\t\t enum CCSTATE* state, ScanEnv* env)\n{\n  int r;\n\n  if (*state == CCS_RANGE)\n    return ONIGERR_CHAR_CLASS_VALUE_AT_END_OF_RANGE;\n\n  if (*state == CCS_VALUE && *type != CCV_CLASS) {\n    if (*type == CCV_SB)\n      BITSET_SET_BIT(cc->bs, (int)*vs);\n    else if (*type == CCV_CODE_POINT) {\n      r = add_code_range(&(cc->mbuf), env, *vs, *vs);\n      if (r < 0) return r;\n    }\n  }\n\n  *state = CCS_VALUE;\n  *type  = CCV_CLASS;\n  return 0;\n}",
+  "seconds": 13.804,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:28+00:00",
+  "sha256": "89930f408a4e0838e39aca3cf1a2d38434944b186a6cd6b04977dcd37284f918",
+  "idx": 11340,
+  "pair_id": "11340:11341",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

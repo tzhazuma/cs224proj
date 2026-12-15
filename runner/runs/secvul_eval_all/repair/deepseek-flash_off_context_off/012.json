@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 494,
+  "completion_tokens": 90,
+  "total_tokens": 584,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00015372,
+  "opencode_list_cost": 0.0002562,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"        std::swap_ranges(srcAddr + topRowStartPosition,\\n                         srcAddr + topRowStartPosition + bytesPerRow,\\n                         srcAddr + bottomRowStartPosition);\",\"new\":\"        std::swap_ranges(srcAddr + topRowStartPosition,\\n                         srcAddr + topRowStartPosition + bytesPerRow,\\n                         srcAddr + bottomRowStartPosition);\"}]}",
+  "edits": [
+    {
+      "old": "        std::swap_ranges(srcAddr + topRowStartPosition,\n                         srcAddr + topRowStartPosition + bytesPerRow,\n                         srcAddr + bottomRowStartPosition);",
+      "new": "        std::swap_ranges(srcAddr + topRowStartPosition,\n                         srcAddr + topRowStartPosition + bytesPerRow,\n                         srcAddr + bottomRowStartPosition);"
+    }
+  ],
+  "fixed_code": " static void swizzleImageData(unsigned char* srcAddr,\n                             size_t height,\n                             size_t bytesPerRow,\n                              bool flipY) {\n   if (flipY) {\n    for (size_t i = 0; i < height / 2; i++) {\n      size_t topRowStartPosition = i * bytesPerRow;\n      size_t bottomRowStartPosition = (height - 1 - i) * bytesPerRow;\n       if (kN32_SkColorType == kBGRA_8888_SkColorType) {  // needs to swizzle\n        for (size_t j = 0; j < bytesPerRow; j += 4) {\n           std::swap(srcAddr[topRowStartPosition + j],\n                     srcAddr[bottomRowStartPosition + j + 2]);\n           std::swap(srcAddr[topRowStartPosition + j + 1],\n                    srcAddr[bottomRowStartPosition + j + 1]);\n          std::swap(srcAddr[topRowStartPosition + j + 2],\n                    srcAddr[bottomRowStartPosition + j]);\n          std::swap(srcAddr[topRowStartPosition + j + 3],\n                    srcAddr[bottomRowStartPosition + j + 3]);\n        }\n      } else {\n        std::swap_ranges(srcAddr + topRowStartPosition,\n                         srcAddr + topRowStartPosition + bytesPerRow,\n                         srcAddr + bottomRowStartPosition);\n      }\n     }\n   } else {\n     if (kN32_SkColorType == kBGRA_8888_SkColorType)  // needs to swizzle\n      for (size_t i = 0; i < height * bytesPerRow; i += 4)\n         std::swap(srcAddr[i], srcAddr[i + 2]);\n   }\n }\n",
+  "seconds": 2.663,
+  "attempts": 1,
+  "utc": "2026-12-15T07:25:49+00:00",
+  "sha256": "7866819a3230da92588a1fb03e09bd6df80da7e1d79150883151f3e6a711d523",
+  "idx": 22910,
+  "pair_id": "22910:22920",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

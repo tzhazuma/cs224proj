@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 472,
+  "completion_tokens": 128,
+  "total_tokens": 600,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.314e-05,
+  "opencode_list_cost": 9.314e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  unsigned int i;\\n  vpx_roi_map_t roi = {0};\\n \\n   roi.rows\",\"new\":\"  unsigned int i;\\n  vpx_roi_map_t roi;\\n\\n  memset(&roi, 0, sizeof(roi));\\n  roi.rows\"},{\"old\":\"  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);\\n for (i = 0\",\"new\":\"  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);\\n  for (i = 0\"}]}",
+  "edits": [
+    {
+      "old": "  unsigned int i;\n  vpx_roi_map_t roi = {0};\n \n   roi.rows",
+      "new": "  unsigned int i;\n  vpx_roi_map_t roi;\n\n  memset(&roi, 0, sizeof(roi));\n  roi.rows"
+    },
+    {
+      "old": "  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);\n for (i = 0",
+      "new": "  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);\n  for (i = 0"
+    }
+  ],
+  "fixed_code": " static void set_roi_map(const vpx_codec_enc_cfg_t *cfg,\n                         vpx_codec_ctx_t *codec) {\n   unsigned int i;\n  vpx_roi_map_t roi;\n\n  memset(&roi, 0, sizeof(roi));\n  roi.rows = (cfg->g_h + 15) / 16;\n   roi.cols = (cfg->g_w + 15) / 16;\n\n  roi.delta_q[0] = 0;\n  roi.delta_q[1] = -2;\n  roi.delta_q[2] = -4;\n  roi.delta_q[3] = -6;\n\n  roi.delta_lf[0] = 0;\n  roi.delta_lf[1] = 1;\n  roi.delta_lf[2] = 2;\n  roi.delta_lf[3] = 3;\n\n  roi.static_threshold[0] = 1500;\n  roi.static_threshold[1] = 1000;\n  roi.static_threshold[2] = 500;\n  roi.static_threshold[3] = 0;\n\n  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);\n  for (i = 0; i < roi.rows * roi.cols; ++i)\n    roi.roi_map[i] = i % 4;\n\n if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))\n    die_codec(codec, \"Failed to set ROI map\");\n\n  free(roi.roi_map);\n}\n",
+  "seconds": 5.094,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:12+00:00",
+  "sha256": "63b68855fcbba9b51de97ebb32aaf46f17531d66b9bcbd11f6d9df8ce16bfe75",
+  "idx": 25248,
+  "pair_id": "25248:25253",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

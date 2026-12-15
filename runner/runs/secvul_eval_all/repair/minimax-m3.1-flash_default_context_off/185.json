@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 536,
+  "completion_tokens": 4199,
+  "total_tokens": 4735,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 4098,
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\t\\t\\t*op++ = (wchar_t) (SURROGATE_PAIR |\\n\\t\\t\\t\\t\\t\\tSURROGATE_LOW |\\n\\t\\t\\t\\t\\t\\t(u & SURROGATE_BITS));\",\"new\":\"\\t\\t\\t\\t*op++ = (wchar_t) (SURROGATE_LOW |\\n\\t\\t\\t\\t\\t\\t(u & SURROGATE_BITS));\"}]}",
+  "edits": [
+    {
+      "old": "\t\t\t\t*op++ = (wchar_t) (SURROGATE_PAIR |\n\t\t\t\t\t\tSURROGATE_LOW |\n\t\t\t\t\t\t(u & SURROGATE_BITS));",
+      "new": "\t\t\t\t*op++ = (wchar_t) (SURROGATE_LOW |\n\t\t\t\t\t\t(u & SURROGATE_BITS));"
+    }
+  ],
+  "fixed_code": "int utf8s_to_utf16s(const u8 *s, int len, wchar_t *pwcs)\n{\n\tu16 *op;\n\tint size;\n\tunicode_t u;\n\n\top = pwcs;\n\twhile (*s && len > 0) {\n\t\tif (*s & 0x80) {\n\t\t\tsize = utf8_to_utf32(s, len, &u);\n\t\t\tif (size < 0)\n\t\t\t\treturn -EINVAL;\n\n\t\t\tif (u >= PLANE_SIZE) {\n\t\t\t\tu -= PLANE_SIZE;\n\t\t\t\t*op++ = (wchar_t) (SURROGATE_PAIR |\n\t\t\t\t\t\t((u >> 10) & SURROGATE_BITS));\n\t\t\t\t*op++ = (wchar_t) (SURROGATE_LOW |\n\t\t\t\t\t\t(u & SURROGATE_BITS));\n\t\t\t} else {\n\t\t\t\t*op++ = (wchar_t) u;\n\t\t\t}\n\t\t\ts += size;\n\t\t\tlen -= size;\n\t\t} else {\n\t\t\t*op++ = *s++;\n\t\t\tlen--;\n\t\t}\n\t}\n\treturn op - pwcs;\n}",
+  "seconds": 30.621,
+  "attempts": 1,
+  "utc": "2026-12-15T07:50:43+00:00",
+  "sha256": "b0ea728b84e7b0fd4fc5dfe851320fc473e06b7c7149f2654439a7fdc55fe3ee",
+  "idx": 4091,
+  "pair_id": "4091:4090",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

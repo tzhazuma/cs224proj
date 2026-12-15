@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 515,
+  "completion_tokens": 58,
+  "total_tokens": 573,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"// DRR set trigger event mapped to OTG_TRIG_A (bit 11) for manual control flow\",\"new\":\"// DRR set trigger event mapped to OTG_TRIG_A (bit 11) for manual control flow\"}]}",
+  "edits": [
+    {
+      "old": "// DRR set trigger event mapped to OTG_TRIG_A (bit 11) for manual control flow",
+      "new": "// DRR set trigger event mapped to OTG_TRIG_A (bit 11) for manual control flow"
+    }
+  ],
+  "fixed_code": "void dcn10_set_drr(struct pipe_ctx **pipe_ctx,\n\t\tint num_pipes, struct dc_crtc_timing_adjust adjust)\n{\n\tint i = 0;\n\tstruct drr_params params = {0};\n\t// DRR set trigger event mapped to OTG_TRIG_A (bit 11) for manual control flow\n\tunsigned int event_triggers = 0x800;\n\t// Note DRR trigger events are generated regardless of whether num frames met.\n\tunsigned int num_frames = 2;\n\n\tparams.vertical_total_max = adjust.v_total_max;\n\tparams.vertical_total_min = adjust.v_total_min;\n\tparams.vertical_total_mid = adjust.v_total_mid;\n\tparams.vertical_total_mid_frame_num = adjust.v_total_mid_frame_num;\n\t/* TODO: If multiple pipes are to be supported, you need\n\t * some GSL stuff. Static screen triggers may be programmed differently\n\t * as well.\n\t */\n\tfor (i = 0; i < num_pipes; i++) {\n\t\tif ((pipe_ctx[i]->stream_res.tg != NULL) && pipe_ctx[i]->stream_res.tg->funcs) {\n\t\t\tif (pipe_ctx[i]->stream_res.tg->funcs->set_drr)\n\t\t\t\tpipe_ctx[i]->stream_res.tg->funcs->set_drr(\n\t\t\t\t\tpipe_ctx[i]->stream_res.tg, &params);\n\t\t\tif (adjust.v_total_max != 0 && adjust.v_total_min != 0)\n\t\t\t\tif (pipe_ctx[i]->stream_res.tg->funcs->set_static_screen_control)\n\t\t\t\t\tpipe_ctx[i]->stream_res.tg->funcs->set_static_screen_control(\n\t\t\t\t\t\tpipe_ctx[i]->stream_res.tg,\n\t\t\t\t\t\tevent_triggers, num_frames);\n\t\t}\n\t}\n}\n",
+  "seconds": 15.26,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:19+00:00",
+  "sha256": "9f82d9110a5db3a25af2367388f74254d79dd43ef11388502acee95c09183710",
+  "idx": 2724,
+  "pair_id": "2724:2725",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

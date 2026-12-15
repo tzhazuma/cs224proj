@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 500,
+  "completion_tokens": 109,
+  "total_tokens": 609,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00436656,
+  "opencode_list_cost": 0.00109164,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"        LIST_FOREACH(value, v, t->values)\\n                if (v->base == TIMER_ACTIVE)\\n                        v->disabled = false;\",\n    \"new\": \"        LIST_FOREACH(value, v, t->values)\\n                if (v->base == TIMER_ACTIVE)\\n                        v->disabled = false;\\n\\n        timer_enter_waiting(t, true);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "        LIST_FOREACH(value, v, t->values)\n                if (v->base == TIMER_ACTIVE)\n                        v->disabled = false;",
+      "new": "        LIST_FOREACH(value, v, t->values)\n                if (v->base == TIMER_ACTIVE)\n                        v->disabled = false;\n\n        timer_enter_waiting(t, true);"
+    }
+  ],
+  "fixed_code": "static int timer_start(Unit *u) {\n        Timer *t = TIMER(u);\n        TimerValue *v;\n\n        assert(t);\n        assert(t->state == TIMER_DEAD || t->state == TIMER_FAILED);\n\n        if (UNIT_TRIGGER(u)->load_state != UNIT_LOADED)\n                return -ENOENT;\n\n        t->last_trigger = DUAL_TIMESTAMP_NULL;\n\n        /* Reenable all timers that depend on unit activation time */\n        LIST_FOREACH(value, v, t->values)\n                if (v->base == TIMER_ACTIVE)\n                        v->disabled = false;\n\n        timer_enter_waiting(t, true);\n\n        if (t->stamp_path) {\n                struct stat st;\n\n                if (stat(t->stamp_path, &st) >= 0)\n                        t->last_trigger.realtime = timespec_load(&st.st_atim);\n                else if (errno == ENOENT)\n                        /* The timer has never run before,\n                         * make sure a stamp file exists.\n                         */\n                        touch_file(t->stamp_path, true, USEC_INFINITY, UID_INVALID, GID_INVALID, 0);\n        }\n\n        t->result = TIMER_SUCCESS;\n        timer_enter_waiting(t, true);\n        return 1;\n}",
+  "seconds": 86.387,
+  "attempts": 1,
+  "utc": "2026-12-15T07:26:27+00:00",
+  "sha256": "e3fd99f543aeaf7d78f4e56a4787156aaf4ac22e628e3266ce2f16c48abb6f62",
+  "idx": 9221,
+  "pair_id": "9221:9223",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

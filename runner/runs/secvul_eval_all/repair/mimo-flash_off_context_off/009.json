@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 375,
+  "completion_tokens": 169,
+  "total_tokens": 544,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.982e-05,
+  "opencode_list_cost": 9.982e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  else if ((extension = strrchr(s, '\\\\\\\\')) != NULL)\\n    extension ++;\",\"new\":\"  else if ((extension = strrchr(s, '\\\\\\\\')) != NULL)\\n    extension ++;\\n  else\\n    extension = s;\\n\\n  if ((extension = strrchr(extension, '.')) == NULL)\\n    return (\\\"\\\");\\n  else\\n    extension ++;\\n\\n  if (strchr(extension, '#') == NULL)\\n    return (extension);\\n\\n  strlcpy(buf, extension, sizeof(buf));\\n\\n  *(char *)strchr(buf, '#') = '\\\\0';\\n\\n  return (buf);\\n}\\n\\nstatic const char *\\nunused_file_extension(const char *s)\"}]}",
+  "edits": [
+    {
+      "old": "  else if ((extension = strrchr(s, '\\\\')) != NULL)\n    extension ++;",
+      "new": "  else if ((extension = strrchr(s, '\\\\')) != NULL)\n    extension ++;\n  else\n    extension = s;\n\n  if ((extension = strrchr(extension, '.')) == NULL)\n    return (\"\");\n  else\n    extension ++;\n\n  if (strchr(extension, '#') == NULL)\n    return (extension);\n\n  strlcpy(buf, extension, sizeof(buf));\n\n  *(char *)strchr(buf, '#') = '\\0';\n\n  return (buf);\n}\n\nstatic const char *\nunused_file_extension(const char *s)"
+    }
+  ],
+  "fixed_code": "file_extension(const char *s)\t/* I - Filename or URL */\n{\n  const char\t*extension;\t/* Pointer to directory separator */\n  static char\tbuf[1024];\t/* Buffer for files with targets */\n\n\n  if (s == NULL)\n    return (NULL);\n  else if (!strncmp(s, \"data:image/bmp;\", 15))\n    return (\"bmp\");\n  else if (!strncmp(s, \"data:image/gif;\", 15))\n    return (\"gif\");\n  else if (!strncmp(s, \"data:image/jpeg;\", 16))\n    return (\"jpg\");\n  else if (!strncmp(s, \"data:image/png;\", 15))\n    return (\"png\");\n  else if ((extension = strrchr(s, '/')) != NULL)\n    extension ++;\n  else if ((extension = strrchr(s, '\\\\')) != NULL)\n    extension ++;\n  else\n    extension = s;\n\n  if ((extension = strrchr(extension, '.')) == NULL)\n    return (\"\");\n  else\n    extension ++;\n\n  if (strchr(extension, '#') == NULL)\n    return (extension);\n\n  strlcpy(buf, extension, sizeof(buf));\n\n  *(char *)strchr(buf, '#') = '\\0';\n\n  return (buf);\n}\n\nstatic const char *\nunused_file_extension(const char *s)\n  else\n    extension = s;\n\n  if ((extension = strrchr(extension, '.')) == NULL)\n    return (\"\");\n  else\n    extension ++;\n\n  if (strchr(extension, '#') == NULL)\n    return (extension);\n\n  strlcpy(buf, extension, sizeof(buf));\n\n  *(char *)strchr(buf, '#') = '\\0';\n\n  return (buf);\n}",
+  "seconds": 5.734,
+  "attempts": 1,
+  "utc": "2026-12-15T07:25:43+00:00",
+  "sha256": "80fd0456c0f84a3f3508d1739c78d181ec812705ca8f14611d0183d1be487d66",
+  "idx": 17204,
+  "pair_id": "17204:17205",
+  "split": "dev",
+  "context_available": false,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

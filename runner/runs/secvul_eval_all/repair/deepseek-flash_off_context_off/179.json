@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 679,
+  "completion_tokens": 89,
+  "total_tokens": 768,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0001863,
+  "opencode_list_cost": 0.0003105,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"        if (as_console && need_pass && cib->variant == cib_remote) {\\n            need_pass = FALSE;\\n            print_as(\\\"Password:\\\");\\n        }\",\"new\":\"        if (as_console && need_pass && cib->variant == cib_remote) {\\n            print_as(\\\"Password:\\\");\\n        }\"}]}",
+  "edits": [
+    {
+      "old": "        if (as_console && need_pass && cib->variant == cib_remote) {\n            need_pass = FALSE;\n            print_as(\"Password:\");\n        }",
+      "new": "        if (as_console && need_pass && cib->variant == cib_remote) {\n            print_as(\"Password:\");\n        }"
+    }
+  ],
+  "fixed_code": "cib_connect(gboolean full)\n{\n    int rc = pcmk_ok;\n    static gboolean need_pass = TRUE;\n\n    CRM_CHECK(cib != NULL, return -EINVAL);\n\n    if (getenv(\"CIB_passwd\") != NULL) {\n        need_pass = FALSE;\n    }\n\n    if(watch_fencing && st == NULL) {\n        st = stonith_api_new();\n    }\n    \n    if(watch_fencing && st->state == stonith_disconnected) {\n        crm_trace(\"Connecting to stonith\");\n        rc = st->cmds->connect(st, crm_system_name, NULL);\n        if(rc == pcmk_ok) {\n            crm_trace(\"Setting up stonith callbacks\");\n            st->cmds->register_notification(st, T_STONITH_NOTIFY_FENCE, mon_st_callback);\n        }\n    }\n    \n    if (cib->state != cib_connected_query && cib->state != cib_connected_command) {\n        crm_trace(\"Connecting to the CIB\");\n        if (as_console && need_pass && cib->variant == cib_remote) {\n            print_as(\"Password:\");\n        }\n\n        rc = cib->cmds->signon(cib, crm_system_name, cib_query);\n\n        if (rc != pcmk_ok) {\n            return rc;\n        }\n\n        current_cib = get_cib_copy(cib);\n        mon_refresh_display(NULL);\n\n        if (full) {\n            if (rc == pcmk_ok) {\n                rc = cib->cmds->set_connection_dnotify(cib, mon_cib_connection_destroy);\n                if (rc == -EPROTONOSUPPORT) {\n                    print_as(\"Notification setup failed, won't be able to reconnect after failure\");\n                    if (as_console) {\n                        sleep(2);\n                    }\n                    rc = pcmk_ok;\n                }\n\n            }\n\n            if (rc == pcmk_ok) {\n                cib->cmds->del_notify_callback(cib, T_CIB_DIFF_NOTIFY, crm_diff_update);\n                rc = cib->cmds->add_notify_callback(cib, T_CIB_DIFF_NOTIFY, crm_diff_update);\n            }\n\n            if (rc != pcmk_ok) {\n                print_as(\"Notification setup failed, could not monitor CIB actions\");\n                if (as_console) {\n                    sleep(2);\n                }\n                clean_up(-rc);\n            }\n        }\n    }\n    return rc;\n}",
+  "seconds": 2.002,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:55+00:00",
+  "sha256": "a4005a5fe631ad37b047581b24018639918aadacf30ee3f0d99c56295de29c1c",
+  "idx": 6917,
+  "pair_id": "6917:6918",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}
