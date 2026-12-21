@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 576,
+  "completion_tokens": 96,
+  "total_tokens": 672,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \" /* When in flush and after EOS with zero byte input,\",\n      \"new\": \" /* When in flush and after EOS with zero-byte input,\"\n    },\n    {\n      \"old\": \"     * inHeader is set to zero. Hence check for non-null */\",\n      \"new\": \"     * inHeader is set to zero. Hence check for non-null */\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": " /* When in flush and after EOS with zero byte input,",
+      "new": " /* When in flush and after EOS with zero-byte input,"
+    },
+    {
+      "old": "     * inHeader is set to zero. Hence check for non-null */",
+      "new": "     * inHeader is set to zero. Hence check for non-null */"
+    }
+  ],
+  "fixed_code": "void SoftAVC::setDecodeArgs(\n         ivd_video_decode_ip_t *ps_dec_ip,\n         ivd_video_decode_op_t *ps_dec_op,\n         OMX_BUFFERHEADERTYPE *inHeader,\n        OMX_BUFFERHEADERTYPE *outHeader,\n\n         size_t timeStampIx) {\n     size_t sizeY = outputBufferWidth() * outputBufferHeight();\n     size_t sizeUV;\n    uint8_t *pBuf;\n \n     ps_dec_ip->u4_size = sizeof(ivd_video_decode_ip_t);\n     ps_dec_op->u4_size = sizeof(ivd_video_decode_op_t);\n\n    ps_dec_ip->e_cmd = IVD_CMD_VIDEO_DECODE;\n\n /* When in flush and after EOS with zero-byte input,\n     * inHeader is set to zero. Hence check for non-null */\n if (inHeader) {\n        ps_dec_ip->u4_ts = timeStampIx;\n        ps_dec_ip->pv_stream_buffer =\n            inHeader->pBuffer + inHeader->nOffset;\n        ps_dec_ip->u4_num_Bytes = inHeader->nFilledLen;\n } else {\n        ps_dec_ip->u4_ts = 0;\n        ps_dec_ip->pv_stream_buffer = NULL;\n\n         ps_dec_ip->u4_num_Bytes = 0;\n     }\n \n    if (outHeader) {\n        pBuf = outHeader->pBuffer;\n    } else {\n        pBuf = mFlushOutBuffer;\n    }\n     sizeUV = sizeY / 4;\n     ps_dec_ip->s_out_buffer.u4_min_out_buf_size[0] = sizeY;\n     ps_dec_ip->s_out_buffer.u4_min_out_buf_size[1] = sizeUV;\n     ps_dec_ip->s_out_buffer.u4_min_out_buf_size[2] = sizeUV;\n \n     ps_dec_ip->s_out_buffer.pu1_bufs[0] = pBuf;\n     ps_dec_ip->s_out_buffer.pu1_bufs[1] = pBuf + sizeY;\n     ps_dec_ip->s_out_buffer.pu1_bufs[2] = pBuf + sizeY + sizeUV;\n     ps_dec_ip->s_out_buffer.u4_num_bufs = 3;\n    return;\n }\n",
+  "seconds": 24.566,
+  "attempts": 1,
+  "utc": "2026-12-15T07:41:30+00:00",
+  "sha256": "7b78163b783f14dc5bb5927b32043cd2c53978a71fbfbfbabc86461912678185",
+  "idx": 25161,
+  "pair_id": "25161:25163",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

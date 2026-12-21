@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 830,
+  "completion_tokens": 762,
+  "total_tokens": 1592,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 545,
+  "content_preview": "{\"edits\":[{\"old\":\"           if (*data <= 0x1F)\\n           {\\n              if (length < 1)\\n              {\\n                 ND_PRINT((ndo, \\\"%s\\\", tstr));\\n                 return;\\n              }\\n              if (*data)\",\"new\":\"           if (length < 1)\\n           {\\n              ND_PRINT((ndo, \\\"%s\\\", tstr));\\n              return;\\n           }\\n           if (*data <= 0x1F)\\n           {\\n              if (*data)\"},{\"old\":\"      case EGRESS_VLAN_NAME:\\n           ND_PRINT((ndo, \\\"%s (0x%02x) \\\",\",\"new\":\"      case EGRESS_VLAN_NAME:\\n           if (length < 1)\\n           {\\n              ND_PRINT((ndo, \\\"%s\\\", tstr));\\n              return;\\n           }\\n           ND_PRINT((ndo, \\\"%s (0x%02x) \\\",\"}]}",
+  "edits": [
+    {
+      "old": "           if (*data <= 0x1F)\n           {\n              if (length < 1)\n              {\n                 ND_PRINT((ndo, \"%s\", tstr));\n                 return;\n              }\n              if (*data)",
+      "new": "           if (length < 1)\n           {\n              ND_PRINT((ndo, \"%s\", tstr));\n              return;\n           }\n           if (*data <= 0x1F)\n           {\n              if (*data)"
+    },
+    {
+      "old": "      case EGRESS_VLAN_NAME:\n           ND_PRINT((ndo, \"%s (0x%02x) \",",
+      "new": "      case EGRESS_VLAN_NAME:\n           if (length < 1)\n           {\n              ND_PRINT((ndo, \"%s\", tstr));\n              return;\n           }\n           ND_PRINT((ndo, \"%s (0x%02x) \","
+    }
+  ],
+  "fixed_code": "print_attr_string(netdissect_options *ndo,\n                  register const u_char *data, u_int length, u_short attr_code)\n{\n   register u_int i;\n\n   ND_TCHECK2(data[0],length);\n\n   switch(attr_code)\n   {\n      case TUNNEL_PASS:\n           if (length < 3)\n           {\n              ND_PRINT((ndo, \"%s\", tstr));\n              return;\n           }\n           if (*data && (*data <=0x1F) )\n              ND_PRINT((ndo, \"Tag[%u] \", *data));\n           else\n              ND_PRINT((ndo, \"Tag[Unused] \"));\n           data++;\n           length--;\n           ND_PRINT((ndo, \"Salt %u \", EXTRACT_16BITS(data)));\n           data+=2;\n           length-=2;\n        break;\n      case TUNNEL_CLIENT_END:\n      case TUNNEL_SERVER_END:\n      case TUNNEL_PRIV_GROUP:\n      case TUNNEL_ASSIGN_ID:\n      case TUNNEL_CLIENT_AUTH:\n      case TUNNEL_SERVER_AUTH:\n           if (length < 1)\n           {\n              ND_PRINT((ndo, \"%s\", tstr));\n              return;\n           }\n           if (*data <= 0x1F)\n           {\n              if (*data)\n                ND_PRINT((ndo, \"Tag[%u] \", *data));\n              else\n                ND_PRINT((ndo, \"Tag[Unused] \"));\n              data++;\n              length--;\n           }\n        break;\n      case EGRESS_VLAN_NAME:\n           if (length < 1)\n           {\n              ND_PRINT((ndo, \"%s\", tstr));\n              return;\n           }\n           ND_PRINT((ndo, \"%s (0x%02x) \",\n                  tok2str(rfc4675_tagged,\"Unknown tag\",*data),\n                  *data));\n           data++;\n           length--;\n        break;\n   }\n\n   for (i=0; *data && i < length ; i++, data++)\n       ND_PRINT((ndo, \"%c\", (*data < 32 || *data > 126) ? '.' : *data));\n\n   return;\n\n   trunc:\n      ND_PRINT((ndo, \"%s\", tstr));\n}",
+  "seconds": 4.502,
+  "attempts": 1,
+  "utc": "2026-12-15T07:40:06+00:00",
+  "sha256": "2a2e69273f62c57b310e868df3b9bc33559252be37a8a62fb130d2d245c98c25",
+  "idx": 8380,
+  "pair_id": "8380:8379",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

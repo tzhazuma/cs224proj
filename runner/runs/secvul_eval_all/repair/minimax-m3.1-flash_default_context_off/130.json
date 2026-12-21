@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 397,
+  "completion_tokens": 567,
+  "total_tokens": 964,
+  "prompt_cache_hit_tokens": 186,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 483,
+  "content_preview": "{\"edits\":[{\"old\":\"\\tsynic = to_hv_synic(vcpu);\\n\\treturn (synic->active) ? synic : NULL;\",\"new\":\"\\tsynic = to_hv_synic(vcpu);\\n\\tif (!synic)\\n\\t\\treturn NULL;\\n\\treturn synic->active ? synic : NULL;\"}]}",
+  "edits": [
+    {
+      "old": "\tsynic = to_hv_synic(vcpu);\n\treturn (synic->active) ? synic : NULL;",
+      "new": "\tsynic = to_hv_synic(vcpu);\n\tif (!synic)\n\t\treturn NULL;\n\treturn synic->active ? synic : NULL;"
+    }
+  ],
+  "fixed_code": "static struct kvm_vcpu_hv_synic *synic_get(struct kvm *kvm, u32 vpidx)\n{\n\tstruct kvm_vcpu *vcpu;\n\tstruct kvm_vcpu_hv_synic *synic;\n\n\tvcpu = get_vcpu_by_vpidx(kvm, vpidx);\n\tif (!vcpu)\n\t\treturn NULL;\n\tsynic = to_hv_synic(vcpu);\n\tif (!synic)\n\t\treturn NULL;\n\treturn synic->active ? synic : NULL;\n}\n",
+  "seconds": 5.747,
+  "attempts": 1,
+  "utc": "2026-12-15T07:46:20+00:00",
+  "sha256": "c82a6d2e4414c83c3c531198e6bca1cf4c743e45f62ec50aefc6e78d128cc209",
+  "idx": 2633,
+  "pair_id": "2633:2634",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 723,
+  "completion_tokens": 69,
+  "total_tokens": 792,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00017982,
+  "opencode_list_cost": 0.0002997,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\t\\tif (unlikely(datalen - dp < 2))\\n\\t\\t\\t\\tgoto data_overrun_error;\",\"new\":\"\\t\\t\\tif (unlikely(datalen - dp < 1))\\n\\t\\t\\t\\tgoto data_overrun_error;\"}]}",
+  "edits": [
+    {
+      "old": "\t\t\tif (unlikely(datalen - dp < 2))\n\t\t\t\tgoto data_overrun_error;",
+      "new": "\t\t\tif (unlikely(datalen - dp < 1))\n\t\t\t\tgoto data_overrun_error;"
+    }
+  ],
+  "fixed_code": "static int asn1_find_indefinite_length(const unsigned char *data, size_t datalen,\n\t\t\t\t       size_t *_dp, size_t *_len,\n\t\t\t\t       const char **_errmsg)\n{\n\tunsigned char tag, tmp;\n\tsize_t dp = *_dp, len, n;\n\tint indef_level = 1;\n\nnext_tag:\n\tif (unlikely(datalen - dp < 2)) {\n\t\tif (datalen == dp)\n\t\t\tgoto missing_eoc;\n\t\tgoto data_overrun_error;\n\t}\n\n\t/* Extract a tag from the data */\n\ttag = data[dp++];\n\tif (tag == 0) {\n\t\t/* It appears to be an EOC. */\n\t\tif (data[dp++] != 0)\n\t\t\tgoto invalid_eoc;\n\t\tif (--indef_level <= 0) {\n\t\t\t*_len = dp - *_dp;\n\t\t\t*_dp = dp;\n\t\t\treturn 0;\n\t\t}\n\t\tgoto next_tag;\n\t}\n\n\tif (unlikely((tag & 0x1f) == ASN1_LONG_TAG)) {\n\t\tdo {\n\t\t\tif (unlikely(datalen - dp < 1))\n\t\t\t\tgoto data_overrun_error;\n\t\t\ttmp = data[dp++];\n\t\t} while (tmp & 0x80);\n\t}\n\n\t/* Extract the length */\n\tlen = data[dp++];\n\tif (len <= 0x7f) {\n\t\tdp += len;\n\t\tgoto next_tag;\n\t}\n\n\tif (unlikely(len == ASN1_INDEFINITE_LENGTH)) {\n\t\t/* Indefinite length */\n\t\tif (unlikely((tag & ASN1_CONS_BIT) == ASN1_PRIM << 5))\n\t\t\tgoto indefinite_len_primitive;\n\t\tindef_level++;\n\t\tgoto next_tag;\n\t}\n\n\tn = len - 0x80;\n\tif (unlikely(n > sizeof(size_t) - 1))\n\t\tgoto length_too_long;\n\tif (unlikely(n > datalen - dp))\n\t\tgoto data_overrun_error;\n\tfor (len = 0; n > 0; n--) {\n\t\tlen <<= 8;\n\t\tlen |= data[dp++];\n\t}\n\tdp += len;\n\tgoto next_tag;\n\nlength_too_long:\n\t*_errmsg = \"Unsupported length\";\n\tgoto error;\nindefinite_len_primitive:\n\t*_errmsg = \"Indefinite len primitive not permitted\";\n\tgoto error;\ninvalid_eoc:\n\t*_errmsg = \"Invalid length EOC\";\n\tgoto error;\ndata_overrun_error:\n\t*_errmsg = \"Data overrun error\";\n\tgoto error;\nmissing_eoc:\n\t*_errmsg = \"Missing EOC in indefinite len cons\";\nerror:\n\t*_dp = dp;\n\treturn -1;\n}",
+  "seconds": 2.022,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:53+00:00",
+  "sha256": "ec83c6eec8dfa89ccc7edc135e1505167ce260577516fbb23c27095ec0bbebc1",
+  "idx": 5251,
+  "pair_id": "5251:5252",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

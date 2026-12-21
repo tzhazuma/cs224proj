@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 422,
+  "completion_tokens": 517,
+  "total_tokens": 939,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 446,
+  "content_preview": "{\"edits\":[{\"old\":\"\\tfclose(f);\\n\\n\\treturn ret;\",\"new\":\"\\tif (fclose(f) != 0) {\\n\\t\\twarn(\\\"close %s:\\\", name);\\n\\t\\tret = -1;\\n\\t}\\n\\n\\treturn ret;\"}]}",
+  "edits": [
+    {
+      "old": "\tfclose(f);\n\n\treturn ret;",
+      "new": "\tif (fclose(f) != 0) {\n\t\twarn(\"close %s:\", name);\n\t\tret = -1;\n\t}\n\n\treturn ret;"
+    }
+  ],
+  "fixed_code": "writefile(const char *name, struct string *s)\n{\n\tFILE *f;\n\tint ret;\n\n\tf = fopen(name, \"w\");\n\tif (!f) {\n\t\twarn(\"open %s:\", name);\n\t\treturn -1;\n\t}\n\tret = 0;\n\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0) {\n\t\twarn(\"write %s:\", name);\n\t\tret = -1;\n\t}\n\tif (fclose(f) != 0) {\n\t\twarn(\"close %s:\", name);\n\t\tret = -1;\n\t}\n\n\treturn ret;\n}",
+  "seconds": 6.665,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:09+00:00",
+  "sha256": "480c7c83321c6fb7b74ffb67311c164ccfdd43914738a5103c38404fe4439836",
+  "idx": 17457,
+  "pair_id": "17457:17458",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

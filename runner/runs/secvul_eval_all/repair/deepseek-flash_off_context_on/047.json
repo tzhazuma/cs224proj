@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 427,
+  "completion_tokens": 36,
+  "total_tokens": 463,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010278,
+  "opencode_list_cost": 0.0001713,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t       mem_free(*objp, size);\",\"new\":\"\\t       mem_free(*objp, size);\"}]}",
+  "edits": [
+    {
+      "old": "\t       mem_free(*objp, size);",
+      "new": "\t       mem_free(*objp, size);"
+    }
+  ],
+  "fixed_code": "bool_t xdr_nullstring(XDR *xdrs, char **objp)\n{\n     u_int size;\n\n     if (xdrs->x_op == XDR_ENCODE) {\n\t  if (*objp == NULL)\n\t       size = 0;\n\t  else\n\t       size = strlen(*objp) + 1;\n     }\n     if (! xdr_u_int(xdrs, &size)) {\n\t  return FALSE;\n\t}\n     switch (xdrs->x_op) {\n     case XDR_DECODE:\n\t  if (size == 0) {\n\t       *objp = NULL;\n\t       return TRUE;\n\t  } else if (*objp == NULL) {\n\t       *objp = (char *) mem_alloc(size);\n\t       if (*objp == NULL) {\n\t\t    errno = ENOMEM;\n\t\t    return FALSE;\n\t       }\n\t  }\n\t  return (xdr_opaque(xdrs, *objp, size));\n\n     case XDR_ENCODE:\n\t  if (size != 0)\n\t       return (xdr_opaque(xdrs, *objp, size));\n\t  return TRUE;\n\n     case XDR_FREE:\n\t  if (*objp != NULL)\n\t       mem_free(*objp, size);\n\t  *objp = NULL;\n\t  return TRUE;\n     }\n\n     return FALSE;\n}",
+  "seconds": 2.75,
+  "attempts": 1,
+  "utc": "2026-12-15T07:28:44+00:00",
+  "sha256": "d662681eaf3ba14156c4d0350564541b2139545a409d38a7fae55510a91302ad",
+  "idx": 3410,
+  "pair_id": "3410:3411",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

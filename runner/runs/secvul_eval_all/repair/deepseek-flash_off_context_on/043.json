@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 354,
+  "completion_tokens": 188,
+  "total_tokens": 542,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00019908,
+  "opencode_list_cost": 0.0003318,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif (p->mm) {\\n\\t\\t/* adjust to KB unit */\\n\\t\\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\\n\\t\\tstats->hiwater_vm    = p->mm->hiwater_vm * PAGE_SIZE / KB;\\n\\t}\",\"new\":\"\\t{\\n\\t\\tstruct mm_struct *mm = get_task_mm(p);\\n\\n\\t\\tif (mm) {\\n\\t\\t\\t/* adjust to KB unit */\\n\\t\\t\\tstats->hiwater_rss   = mm->hiwater_rss * PAGE_SIZE / KB;\\n\\t\\t\\tstats->hiwater_vm    = mm->hiwater_vm * PAGE_SIZE / KB;\\n\\t\\t\\tmmput(mm);\\n\\t\\t}\\n\\t}\"}]}",
+  "edits": [
+    {
+      "old": "\tif (p->mm) {\n\t\t/* adjust to KB unit */\n\t\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\n\t\tstats->hiwater_vm    = p->mm->hiwater_vm * PAGE_SIZE / KB;\n\t}",
+      "new": "\t{\n\t\tstruct mm_struct *mm = get_task_mm(p);\n\n\t\tif (mm) {\n\t\t\t/* adjust to KB unit */\n\t\t\tstats->hiwater_rss   = mm->hiwater_rss * PAGE_SIZE / KB;\n\t\t\tstats->hiwater_vm    = mm->hiwater_vm * PAGE_SIZE / KB;\n\t\t\tmmput(mm);\n\t\t}\n\t}"
+    }
+  ],
+  "fixed_code": "void xacct_add_tsk(struct taskstats *stats, struct task_struct *p)\n{\n\t/* convert pages-jiffies to Mbyte-usec */\n\tstats->coremem = jiffies_to_usecs(p->acct_rss_mem1) * PAGE_SIZE / MB;\n\tstats->virtmem = jiffies_to_usecs(p->acct_vm_mem1) * PAGE_SIZE / MB;\n\t{\n\t\tstruct mm_struct *mm = get_task_mm(p);\n\n\t\tif (mm) {\n\t\t\t/* adjust to KB unit */\n\t\t\tstats->hiwater_rss   = mm->hiwater_rss * PAGE_SIZE / KB;\n\t\t\tstats->hiwater_vm    = mm->hiwater_vm * PAGE_SIZE / KB;\n\t\t\tmmput(mm);\n\t\t}\n\t}\n\tstats->read_char\t= p->rchar;\n\tstats->write_char\t= p->wchar;\n\tstats->read_syscalls\t= p->syscr;\n\tstats->write_syscalls\t= p->syscw;\n}",
+  "seconds": 3.157,
+  "attempts": 1,
+  "utc": "2026-12-15T07:28:26+00:00",
+  "sha256": "e30b9efdbafe31a607612e492a84f4c790ae16c99194a0cbb3f120ccb9316646",
+  "idx": 3538,
+  "pair_id": "3538:3539",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,42 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 480,
+  "completion_tokens": 980,
+  "total_tokens": 1460,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0003416,
+  "opencode_list_cost": 0.0003416,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"long Track::ParseContentEncodingsEntry(long long start, long long size) {\\n IMkvReader* const pReader = m_pSegment->m_pReader;\\n  assert(pReader);\\n\\n long long pos = start;\\n const long long stop = start + size;\\n\\n int count = 0;\\n while (pos < stop) {\\n long long id, size;\\n const long status = ParseElementHeader(pReader, pos, stop, id, size);\\n if (status < 0) // error\\n return status;\\n\\n if (id == 0x2240) // ContentEncoding ID\\n\\n       ++count;\\n \\n     pos += size;  // consume payload\\n    assert(pos <= stop);\\n   }\\n \\n   if (count <= 0)\\n     return -1;\\n \\n  content_encoding_entries_ = new (std::nothrow) ContentEncoding* [count];\\n   if (!content_encoding_entries_)\\n     return -1;\\n \\n  content_encoding_entries_end_ = content_encoding_entries_;\\n\\n  pos = start;\\n while (pos < stop) {\\n long long id, size;\\n long status = ParseElementHeader(pReader, pos, stop, id, size);\\n if (status < 0) // error\\n return status;\\n\\n if (id == 0x2240) { // ContentEncoding",
+  "edits": [
+    {
+      "old": "long Track::ParseContentEncodingsEntry(long long start, long long size) {\n IMkvReader* const pReader = m_pSegment->m_pReader;\n  assert(pReader);\n\n long long pos = start;\n const long long stop = start + size;\n\n int count = 0;\n while (pos < stop) {\n long long id, size;\n const long status = ParseElementHeader(pReader, pos, stop, id, size);\n if (status < 0) // error\n return status;\n\n if (id == 0x2240) // ContentEncoding ID\n\n       ++count;\n \n     pos += size;  // consume payload\n    assert(pos <= stop);\n   }\n \n   if (count <= 0)\n     return -1;\n \n  content_encoding_entries_ = new (std::nothrow) ContentEncoding* [count];\n   if (!content_encoding_entries_)\n     return -1;\n \n  content_encoding_entries_end_ = content_encoding_entries_;\n\n  pos = start;\n while (pos < stop) {\n long long id, size;\n long status = ParseElementHeader(pReader, pos, stop, id, size);\n if (status < 0) // error\n return status;\n\n if (id == 0x2240) { // ContentEncoding ID\n ContentEncoding* const content_encoding =\n new (std::nothrow) ContentEncoding();\n if (!content_encoding)\n return -1;\n\n      status = content_encoding->ParseContentEncodingEntry(pos, size, pReader);\n if (status) {\n delete content_encoding;\n return status;\n }\n\n *content_encoding_entries_end_++ = content_encoding;\n\n     }\n \n     pos += size;  // consume payload\n    assert(pos <= stop);\n   }\n \n  assert(pos == stop);\n \n   return 0;\n }",
+      "new": "long Track::ParseContentEncodingsEntry(long long start, long long size) {\n IMkvReader* const pReader = m_pSegment->m_pReader;\n  assert(pReader);\n\n long long pos = start;\n const long long stop = start + size;\n\n int count = 0;\n while (pos < stop) {\n long long id, size;\n const long status = ParseElementHeader(pReader, pos, stop, id, size);\n if (status < 0) // error\n return status;\n\n if (id == 0x6240) // ContentEncoding ID\n\n       ++count;\n \n     pos += size;  // consume payload\n    assert(pos <= stop);\n   }\n \n   if (count <= 0)\n     return -1;\n \n  content_encoding_entries_ = new (std::nothrow) ContentEncoding* [count];\n   if (!content_encoding_entries_)\n     return -1;\n \n  content_encoding_entries_end_ = content_encoding_entries_;\n\n  pos = start;\n while (pos < stop) {\n long long id, size;\n long status = ParseElementHeader(pReader, pos, stop, id, size);\n if (status < 0) // error\n return status;\n\n if (id == 0x6240) { // ContentEncoding ID\n ContentEncoding* const content_encoding =\n new (std::nothrow) ContentEncoding();\n if (!content_encoding)\n return -1;\n\n      status = content_encoding->ParseContentEncodingEntry(pos, size, pReader);\n if (status) {\n delete content_encoding;\n return status;\n }\n\n *content_encoding_entries_end_++ = content_encoding;\n\n     }\n \n     pos += size;  // consume payload\n    assert(pos <= stop);\n   }\n \n  assert(pos == stop);\n \n   return 0;\n }"
+    },
+    {
+      "old": "long long id, size;\n const long status = ParseElementHeader(pReader, pos, stop, id, size);",
+      "new": "long long id, size_;\n const long status = ParseElementHeader(pReader, pos, stop, id, size_);"
+    },
+    {
+      "old": "long long id, size;\n long status = ParseElementHeader(pReader, pos, stop, id, size);",
+      "new": "long long id, size_;\n long status = ParseElementHeader(pReader, pos, stop, id, size_);"
+    }
+  ],
+  "seconds": 19.565,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:14+00:00",
+  "sha256": "066d45674eb8e120fa75033fdf0c117490ae653129226a0cd50be6137ebc3999",
+  "idx": 24636,
+  "pair_id": "24636:24699",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

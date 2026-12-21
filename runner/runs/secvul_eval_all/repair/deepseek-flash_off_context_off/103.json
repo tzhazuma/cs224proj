@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 455,
+  "completion_tokens": 52,
+  "total_tokens": 507,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00011934,
+  "opencode_list_cost": 0.0001989,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"   unsigned int i;\\n  vpx_roi_map_t roi = {0};\",\"new\":\"  unsigned int i;\\n  vpx_roi_map_t roi = {0};\"}]}",
+  "edits": [
+    {
+      "old": "   unsigned int i;\n  vpx_roi_map_t roi = {0};",
+      "new": "  unsigned int i;\n  vpx_roi_map_t roi = {0};"
+    }
+  ],
+  "fixed_code": " static void set_roi_map(const vpx_codec_enc_cfg_t *cfg,\n                         vpx_codec_ctx_t *codec) {\n  unsigned int i;\n  vpx_roi_map_t roi = {0};\n \n   roi.rows = (cfg->g_h + 15) / 16;\n   roi.cols = (cfg->g_w + 15) / 16;\n\n  roi.delta_q[0] = 0;\n  roi.delta_q[1] = -2;\n  roi.delta_q[2] = -4;\n  roi.delta_q[3] = -6;\n\n  roi.delta_lf[0] = 0;\n  roi.delta_lf[1] = 1;\n  roi.delta_lf[2] = 2;\n  roi.delta_lf[3] = 3;\n\n  roi.static_threshold[0] = 1500;\n  roi.static_threshold[1] = 1000;\n  roi.static_threshold[2] = 500;\n  roi.static_threshold[3] = 0;\n\n  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);\n for (i = 0; i < roi.rows * roi.cols; ++i)\n    roi.roi_map[i] = i % 4;\n\n if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))\n    die_codec(codec, \"Failed to set ROI map\");\n\n  free(roi.roi_map);\n}\n",
+  "seconds": 2.633,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:07+00:00",
+  "sha256": "ce4a877d2860e75781786205ec53a046e93c6e10daf725ed32ac0ecc7accccc1",
+  "idx": 25248,
+  "pair_id": "25248:25253",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

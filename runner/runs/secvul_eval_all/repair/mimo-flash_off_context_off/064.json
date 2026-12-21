@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 1022,
+  "completion_tokens": 71,
+  "total_tokens": 1093,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00016296,
+  "opencode_list_cost": 0.00016296,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    if(pData->rcvBuf > -1)          zsocket_set_sndbuf(pData->socket, pData->rcvBuf);\",\"new\":\"    if(pData->rcvBuf > -1)          zsocket_set_rcvbuf(pData->socket, pData->rcvBuf);\"}]}",
+  "edits": [
+    {
+      "old": "    if(pData->rcvBuf > -1)          zsocket_set_sndbuf(pData->socket, pData->rcvBuf);",
+      "new": "    if(pData->rcvBuf > -1)          zsocket_set_rcvbuf(pData->socket, pData->rcvBuf);"
+    }
+  ],
+  "fixed_code": "static rsRetVal initZMQ(instanceData* pData) {\n    DEFiRet;\n    \n    /* create the context if necessary. */\n    if (NULL == s_context) {\n        zsys_handler_set(NULL);\n        s_context = zctx_new();\n        if (s_workerThreads > 0) zctx_set_iothreads(s_context, s_workerThreads);\n    }\n    \n    pData->socket = zsocket_new(s_context, pData->type);\n    if (NULL == pData->socket) {\n        errmsg.LogError(0, RS_RET_NO_ERRCODE,\n                        \"omzmq3: zsocket_new failed for %s: %s\",\n                        pData->description, zmq_strerror(errno));\n        ABORT_FINALIZE(RS_RET_NO_ERRCODE);\n    }\n    /* use czmq defaults for these, unless set to non-default values */\n    if(pData->identity)             zsocket_set_identity(pData->socket, (char*)pData->identity);\n    if(pData->sndBuf > -1)          zsocket_set_sndbuf(pData->socket, pData->sndBuf);\n    if(pData->rcvBuf > -1)          zsocket_set_rcvbuf(pData->socket, pData->rcvBuf);\n    if(pData->linger > -1)          zsocket_set_linger(pData->socket, pData->linger);\n    if(pData->backlog > -1)         zsocket_set_backlog(pData->socket, pData->backlog);\n    if(pData->sndTimeout > -1)      zsocket_set_sndtimeo(pData->socket, pData->sndTimeout);\n    if(pData->rcvTimeout > -1)      zsocket_set_rcvtimeo(pData->socket, pData->rcvTimeout);\n    if(pData->maxMsgSize > -1)      zsocket_set_maxmsgsize(pData->socket, pData->maxMsgSize);\n    if(pData->rate > -1)            zsocket_set_rate(pData->socket, pData->rate);\n    if(pData->recoveryIVL > -1)     zsocket_set_recovery_ivl(pData->socket, pData->recoveryIVL);\n    if(pData->multicastHops > -1)   zsocket_set_multicast_hops(pData->socket, pData->multicastHops);\n    if(pData->reconnectIVL > -1)    zsocket_set_reconnect_ivl(pData->socket, pData->reconnectIVL);\n    if(pData->reconnectIVLMax > -1) zsocket_set_reconnect_ivl_max(pData->socket, pData->reconnectIVLMax);\n    if(pData->ipv4Only > -1)        zsocket_set_ipv4only(pData->socket, pData->ipv4Only);\n    if(pData->affinity != 1)        zsocket_set_affinity(pData->socket, pData->affinity);\n    if(pData->rcvHWM > -1)          zsocket_set_rcvhwm(pData->socket, pData->rcvHWM);\n    if(pData->sndHWM > -1)          zsocket_set_sndhwm(pData->socket, pData->sndHWM);\n    \n    /* bind or connect to it */\n     if (pData->action == ACTION_BIND) {\n         /* bind asserts, so no need to test return val here\n            which isn't the greatest api -- oh well */\n        if(-1 == zsocket_bind(pData->socket, (char*)pData->description)) {\n             errmsg.LogError(0, RS_RET_NO_ERRCODE, \"omzmq3: bind failed for %s: %s\",\n                             pData->description, zmq_strerror(errno));\n             ABORT_FINALIZE(RS_RET_NO_ERRCODE);\n         }\n         DBGPRINTF(\"omzmq3: bind to %s successful\\n\",pData->description);\n     } else {\n        if(-1 == zsocket_connect(pData->socket, (char*)pData->description)) {\n             errmsg.LogError(0, RS_RET_NO_ERRCODE, \"omzmq3: connect failed for %s: %s\", \n                             pData->description, zmq_strerror(errno));\n             ABORT_FINALIZE(RS_RET_NO_ERRCODE);\n        }\n        DBGPRINTF(\"omzmq3: connect to %s successful\", pData->description);\n    }\n finalize_it:\n    RETiRet;\n}\n",
+  "seconds": 4.736,
+  "attempts": 1,
+  "utc": "2026-12-15T07:30:17+00:00",
+  "sha256": "93fa30b717b405a9cc5984e1c990907925015c4b55a7872c234da9ea5da9f472",
+  "idx": 19547,
+  "pair_id": "19547:19548",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

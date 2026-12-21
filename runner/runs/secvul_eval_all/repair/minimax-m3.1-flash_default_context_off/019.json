@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 384,
+  "completion_tokens": 417,
+  "total_tokens": 801,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 352,
+  "content_preview": "{\"edits\":[{\"old\":\"      return std::unique_ptr<PK_Ops::Signature>(new DSA_Signature_Operation(*this, params));\",\"new\":\"      return std::unique_ptr<PK_Ops::Signature>(new DSA_Signature_Operation(*this, params, rng));\"}]}",
+  "edits": [
+    {
+      "old": "      return std::unique_ptr<PK_Ops::Signature>(new DSA_Signature_Operation(*this, params));",
+      "new": "      return std::unique_ptr<PK_Ops::Signature>(new DSA_Signature_Operation(*this, params, rng));"
+    }
+  ],
+  "fixed_code": "DSA_PrivateKey::create_signature_op(RandomNumberGenerator& /*rng*/,\n                                    const std::string& params,\n                                    const std::string& provider) const\n   {\n   if(provider == \"base\" || provider.empty())\n      return std::unique_ptr<PK_Ops::Signature>(new DSA_Signature_Operation(*this, params, rng));\n   throw Provider_Not_Found(algo_name(), provider);\n   }",
+  "seconds": 3.987,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:12+00:00",
+  "sha256": "e9381766c1c5ff486a3b56a0ac3323ff491249d1a7d3540895e6ff193cbde8b3",
+  "idx": 10331,
+  "pair_id": "10331:10335",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

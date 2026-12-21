@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 437,
+  "completion_tokens": 79,
+  "total_tokens": 516,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00013554,
+  "opencode_list_cost": 0.0002259,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    if (LocaleNCompare((const char *) p,\\\"8BIM\\\",4) != 0)\\n      break;\",\"new\":\"    if (LocaleNCompare((const char *) p,\\\"8BIM\\\",4) != 0)\\n      {\\n        p++;\\n        continue;\\n      }\"}]}",
+  "edits": [
+    {
+      "old": "    if (LocaleNCompare((const char *) p,\"8BIM\",4) != 0)\n      break;",
+      "new": "    if (LocaleNCompare((const char *) p,\"8BIM\",4) != 0)\n      {\n        p++;\n        continue;\n      }"
+    }
+  ],
+  "fixed_code": "static void RemoveICCProfileFromResourceBlock(StringInfo *bim_profile)\n{\n  register const unsigned char\n    *p;\n\n  size_t\n    length;\n\n  unsigned char\n    *datum;\n\n  unsigned int\n    count,\n    long_sans;\n\n  unsigned short\n    id,\n    short_sans;\n\n  length=GetStringInfoLength(bim_profile);\n  if (length < 16)\n    return;\n  datum=GetStringInfoDatum(bim_profile);\n  for (p=datum; (p >= datum) && (p < (datum+length-16)); )\n  {\n    register unsigned char\n      *q;\n\n    q=(unsigned char *) p;\n    if (LocaleNCompare((const char *) p,\"8BIM\",4) != 0)\n      {\n        p++;\n        continue;\n      }\n    p=PushLongPixel(MSBEndian,p,&long_sans);\n    p=PushShortPixel(MSBEndian,p,&id);\n    p=PushShortPixel(MSBEndian,p,&short_sans);\n     p=PushLongPixel(MSBEndian,p,&count);\n     if (id == 0x0000040f)\n       {\n        (void) CopyMagickMemory(q,q+PSDQuantum(count)+12,length-\n          (PSDQuantum(count)+12)-(q-datum));\n        SetStringInfoLength(bim_profile,length-(PSDQuantum(count)+12));\n         break;\n       }\n     p+=count;\n    if ((count & 0x01) != 0)\n      p++;\n  }\n}\n",
+  "seconds": 2.757,
+  "attempts": 1,
+  "utc": "2026-12-15T07:29:10+00:00",
+  "sha256": "fed812e3ff6bab990051700c157e9e16d334548e3f36a80f6f6e688c029c7952",
+  "idx": 19811,
+  "pair_id": "19811:19812",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

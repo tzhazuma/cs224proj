@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 855,
+  "completion_tokens": 124,
+  "total_tokens": 979,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00647856,
+  "opencode_list_cost": 0.00161964,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\targs->valuelen = valuelen;\\n\\t}\\n\\treturn 0;\",\"new\":\"\\t\\targs->valuelen = valuelen;\\n\\t\\targs->rmtblkno = be32_to_cpu(name_rmt->valueblk);\\n\\t\\targs->rmtblkcnt = xfs_attr3_rmt_blocks(args->dp->i_mount,\\n\\t\\t\\t\\t\\t\\t       valuelen);\\n\\t}\\n\\treturn 0;\"}]}",
+  "edits": [
+    {
+      "old": "\t\targs->valuelen = valuelen;\n\t}\n\treturn 0;",
+      "new": "\t\targs->valuelen = valuelen;\n\t\targs->rmtblkno = be32_to_cpu(name_rmt->valueblk);\n\t\targs->rmtblkcnt = xfs_attr3_rmt_blocks(args->dp->i_mount,\n\t\t\t\t\t\t       valuelen);\n\t}\n\treturn 0;"
+    }
+  ],
+  "fixed_code": "xfs_attr3_leaf_getvalue(\n\tstruct xfs_buf\t\t*bp,\n\tstruct xfs_da_args\t*args)\n{\n\tstruct xfs_attr_leafblock *leaf;\n\tstruct xfs_attr3_icleaf_hdr ichdr;\n\tstruct xfs_attr_leaf_entry *entry;\n\tstruct xfs_attr_leaf_name_local *name_loc;\n\tstruct xfs_attr_leaf_name_remote *name_rmt;\n\tint\t\t\tvaluelen;\n\n\tleaf = bp->b_addr;\n\txfs_attr3_leaf_hdr_from_disk(&ichdr, leaf);\n\tASSERT(ichdr.count < XFS_LBSIZE(args->dp->i_mount) / 8);\n\tASSERT(args->index < ichdr.count);\n\n\tentry = &xfs_attr3_leaf_entryp(leaf)[args->index];\n\tif (entry->flags & XFS_ATTR_LOCAL) {\n\t\tname_loc = xfs_attr3_leaf_name_local(leaf, args->index);\n\t\tASSERT(name_loc->namelen == args->namelen);\n\t\tASSERT(memcmp(args->name, name_loc->nameval, args->namelen) == 0);\n\t\tvaluelen = be16_to_cpu(name_loc->valuelen);\n\t\tif (args->flags & ATTR_KERNOVAL) {\n\t\t\targs->valuelen = valuelen;\n\t\t\treturn 0;\n\t\t}\n\t\tif (args->valuelen < valuelen) {\n\t\t\targs->valuelen = valuelen;\n\t\t\treturn XFS_ERROR(ERANGE);\n\t\t}\n\t\targs->valuelen = valuelen;\n\t\tmemcpy(args->value, &name_loc->nameval[args->namelen], valuelen);\n\t} else {\n\t\tname_rmt = xfs_attr3_leaf_name_remote(leaf, args->index);\n\t\tASSERT(name_rmt->namelen == args->namelen);\n\t\tASSERT(memcmp(args->name, name_rmt->name, args->namelen) == 0);\n\t\tvaluelen = be32_to_cpu(name_rmt->valuelen);\n\t\targs->rmtblkno = be32_to_cpu(name_rmt->valueblk);\n\t\targs->rmtblkcnt = xfs_attr3_rmt_blocks(args->dp->i_mount,\n\t\t\t\t\t\t       valuelen);\n\t\tif (args->flags & ATTR_KERNOVAL) {\n\t\t\targs->valuelen = valuelen;\n\t\t\treturn 0;\n\t\t}\n\t\tif (args->valuelen < valuelen) {\n\t\t\targs->valuelen = valuelen;\n\t\t\treturn XFS_ERROR(ERANGE);\n\t\t}\n\t\targs->valuelen = valuelen;\n\t\targs->rmtblkno = be32_to_cpu(name_rmt->valueblk);\n\t\targs->rmtblkcnt = xfs_attr3_rmt_blocks(args->dp->i_mount,\n\t\t\t\t\t\t       valuelen);\n\t}\n\treturn 0;\n}",
+  "seconds": 5.172,
+  "attempts": 1,
+  "utc": "2026-12-15T07:32:48+00:00",
+  "sha256": "9755e3f8aa1d0c30261deb7ec008ce50786468dee17e5e3f0cf8bbcac2d28383",
+  "idx": 4581,
+  "pair_id": "4581:4577",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

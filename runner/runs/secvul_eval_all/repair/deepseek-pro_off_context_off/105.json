@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 762,
+  "completion_tokens": 74,
+  "total_tokens": 836,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00519552,
+  "opencode_list_cost": 0.00129888,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"\\tif (iterator->_bitmap_shifter & (1<<IEEE80211_RADIOTAP_EXT)) {\",\n    \"new\": \"\\tif (iterator->_bitmap_shifter & (1 << IEEE80211_RADIOTAP_EXT)) {\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "\tif (iterator->_bitmap_shifter & (1<<IEEE80211_RADIOTAP_EXT)) {",
+      "new": "\tif (iterator->_bitmap_shifter & (1 << IEEE80211_RADIOTAP_EXT)) {"
+    }
+  ],
+  "fixed_code": "int ieee80211_radiotap_iterator_init(\n\tstruct ieee80211_radiotap_iterator *iterator,\n\tstruct ieee80211_radiotap_header *radiotap_header,\n\tint max_length, const struct ieee80211_radiotap_vendor_namespaces *vns)\n{\n\t/* Linux only supports version 0 radiotap format */\n\tif (radiotap_header->it_version)\n\t\treturn -EINVAL;\n\n\t/* sanity check for allowed length and radiotap length field */\n\tif (max_length < get_unaligned_le16(&radiotap_header->it_len))\n\t\treturn -EINVAL;\n\n\titerator->_rtheader = radiotap_header;\n\titerator->_max_length = get_unaligned_le16(&radiotap_header->it_len);\n\titerator->_arg_index = 0;\n\titerator->_bitmap_shifter = get_unaligned_le32(&radiotap_header->it_present);\n\titerator->_arg = (uint8_t *)radiotap_header + sizeof(*radiotap_header);\n\titerator->_reset_on_ext = 0;\n\titerator->_next_bitmap = &radiotap_header->it_present;\n\titerator->_next_bitmap++;\n\titerator->_vns = vns;\n\titerator->current_namespace = &radiotap_ns;\n\titerator->is_radiotap_ns = 1;\n\n\t/* find payload start allowing for extended bitmap(s) */\n\n\tif (iterator->_bitmap_shifter & (1 << IEEE80211_RADIOTAP_EXT)) {\n\t\twhile (get_unaligned_le32(iterator->_arg) &\n\t\t\t\t\t(1 << IEEE80211_RADIOTAP_EXT)) {\n\t\t\titerator->_arg += sizeof(uint32_t);\n\n\t\t\t/*\n\t\t\t * check for insanity where the present bitmaps\n\t\t\t * keep claiming to extend up to or even beyond the\n\t\t\t * stated radiotap header length\n\t\t\t */\n\n\t\t\tif ((unsigned long)iterator->_arg -\n\t\t\t    (unsigned long)iterator->_rtheader >\n\t\t\t    (unsigned long)iterator->_max_length)\n\t\t\t\treturn -EINVAL;\n\t\t}\n\n\t\titerator->_arg += sizeof(uint32_t);\n\n\t\t/*\n\t\t * no need to check again for blowing past stated radiotap\n\t\t * header length, because ieee80211_radiotap_iterator_next\n\t\t * checks it before it is dereferenced\n\t\t */\n\t}\n\n\titerator->this_arg = iterator->_arg;\n\n\t/* we are all initialized happily */\n\n\treturn 0;\n}\n",
+  "seconds": 3.489,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:17+00:00",
+  "sha256": "e86f76c54b27c38bf98269a05b101e7da4b5c28f8c26239a305e649641f8ebef",
+  "idx": 294,
+  "pair_id": "294:295",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

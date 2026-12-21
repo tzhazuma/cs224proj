@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 253,
+  "completion_tokens": 41,
+  "total_tokens": 294,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 4.69e-05,
+  "opencode_list_cost": 4.69e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"PP_Resource ResourceTracker::AddResource(Resource* resource) {\",\"new\":\"PP_Resource ResourceTracker::AddResource(Resource* resource) {\\n  DCHECK(resource);\"}]}",
+  "edits": [
+    {
+      "old": "PP_Resource ResourceTracker::AddResource(Resource* resource) {",
+      "new": "PP_Resource ResourceTracker::AddResource(Resource* resource) {\n  DCHECK(resource);"
+    }
+  ],
+  "fixed_code": " PP_Resource ResourceTracker::AddResource(Resource* resource) {\n  DCHECK(resource);\n   if (last_resource_id_ ==\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))\n    return 0;\n\n  PP_Resource new_id = MakeTypedId(++last_resource_id_, PP_ID_TYPE_RESOURCE);\n  live_resources_.insert(std::make_pair(new_id, std::make_pair(resource, 1)));\n\n   PP_Instance pp_instance = resource->instance()->pp_instance();\n   DCHECK(instance_map_.find(pp_instance) != instance_map_.end());\n  instance_map_[pp_instance]->resources.insert(new_id);\n   return new_id;\n }\n",
+  "seconds": 4.985,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:38+00:00",
+  "sha256": "aae1545d3e07769df37cfbda324247f8e7cd47ebd2d0e8e8d597a86762d46a80",
+  "idx": 20677,
+  "pair_id": "20677:20681",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

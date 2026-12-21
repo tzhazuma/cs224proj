@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 468,
+  "completion_tokens": 157,
+  "total_tokens": 625,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00495792,
+  "opencode_list_cost": 0.00123948,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"printf(\\\"%-9s %5d %10s %4s %9s %18s %9zd %10ld %s\\\\n\\\",\\n                info->cmdline, info->pid, info->user, \\\"mem\\\",\\n \\\"???\\\", device, offset, inode, file);\",\n    \"new\": \"printf(\\\"%-9s %5d %10s %4s %9s %18s %9zd %10ld %s\\\\n\\\",\\n                info->cmdline, info->pid, info->user, \\\"mem\\\",\\n                \\\"???\\\", device, offset, inode, file);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "printf(\"%-9s %5d %10s %4s %9s %18s %9zd %10ld %s\\n\",\n                info->cmdline, info->pid, info->user, \"mem\",\n \"???\", device, offset, inode, file);",
+      "new": "printf(\"%-9s %5d %10s %4s %9s %18s %9zd %10ld %s\\n\",\n                info->cmdline, info->pid, info->user, \"mem\",\n                \"???\", device, offset, inode, file);"
+    }
+  ],
+  "fixed_code": " static void print_maps(struct pid_info_t* info)\n {\n     FILE *maps;\n     size_t offset;\n     char device[10];\n     long int inode;\n    char file[PATH_MAX];\n \n     strlcat(info->path, \"maps\", sizeof(info->path));\n \n    maps = fopen(info->path, \"r\");\n\n     if (!maps)\n         goto out;\n \n    while (fscanf(maps, \"%*x-%*x %*s %zx %s %ld %s\\n\", &offset, device, &inode,\n            file) == 4) {\n         if (inode == 0 || !strcmp(device, \"00:00\"))\n             continue;\n\n        printf(\"%-9s %5d %10s %4s %9s %18s %9zd %10ld %s\\n\",\n                info->cmdline, info->pid, info->user, \"mem\",\n                \"???\", device, offset, inode, file);\n }\n\n    fclose(maps);\n\nout:\n    info->path[info->parent_length] = '\\0';\n}\n",
+  "seconds": 3.984,
+  "attempts": 1,
+  "utc": "2026-12-15T07:32:52+00:00",
+  "sha256": "cba073a1ba38a1afc163936f46931a78ab831b1779e01537bde5f4d17efae608",
+  "idx": 24513,
+  "pair_id": "24513:24514",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

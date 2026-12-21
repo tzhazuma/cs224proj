@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 482,
+  "completion_tokens": 156,
+  "total_tokens": 638,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \"std::swap(srcAddr[topRowStartPosition + j + 2],\\n                    srcAddr[bottomRowStartPosition + j]);\",\n      \"new\": \"std::swap(srcAddr[topRowStartPosition + j + 2],\\n                    srcAddr[bottomRowStartPosition + j + 2]);\"\n    },\n    {\n      \"old\": \"std::swap(srcAddr[topRowStartPosition + j + 3],\\n                    srcAddr[bottomRowStartPosition + j + 3]);\",\n      \"new\": \"std::swap(srcAddr[topRowStartPosition + j + 3],\\n                    srcAddr[bottomRowStartPosition + j + 3]);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "std::swap(srcAddr[topRowStartPosition + j + 2],\n                    srcAddr[bottomRowStartPosition + j]);",
+      "new": "std::swap(srcAddr[topRowStartPosition + j + 2],\n                    srcAddr[bottomRowStartPosition + j + 2]);"
+    },
+    {
+      "old": "std::swap(srcAddr[topRowStartPosition + j + 3],\n                    srcAddr[bottomRowStartPosition + j + 3]);",
+      "new": "std::swap(srcAddr[topRowStartPosition + j + 3],\n                    srcAddr[bottomRowStartPosition + j + 3]);"
+    }
+  ],
+  "fixed_code": " static void swizzleImageData(unsigned char* srcAddr,\n                             size_t height,\n                             size_t bytesPerRow,\n                              bool flipY) {\n   if (flipY) {\n    for (size_t i = 0; i < height / 2; i++) {\n      size_t topRowStartPosition = i * bytesPerRow;\n      size_t bottomRowStartPosition = (height - 1 - i) * bytesPerRow;\n       if (kN32_SkColorType == kBGRA_8888_SkColorType) {  // needs to swizzle\n        for (size_t j = 0; j < bytesPerRow; j += 4) {\n           std::swap(srcAddr[topRowStartPosition + j],\n                     srcAddr[bottomRowStartPosition + j + 2]);\n           std::swap(srcAddr[topRowStartPosition + j + 1],\n                    srcAddr[bottomRowStartPosition + j + 1]);\n          std::swap(srcAddr[topRowStartPosition + j + 2],\n                    srcAddr[bottomRowStartPosition + j + 2]);\n          std::swap(srcAddr[topRowStartPosition + j + 3],\n                    srcAddr[bottomRowStartPosition + j + 3]);\n        }\n      } else {\n        std::swap_ranges(srcAddr + topRowStartPosition,\n                         srcAddr + topRowStartPosition + bytesPerRow,\n                         srcAddr + bottomRowStartPosition);\n      }\n     }\n   } else {\n     if (kN32_SkColorType == kBGRA_8888_SkColorType)  // needs to swizzle\n      for (size_t i = 0; i < height * bytesPerRow; i += 4)\n         std::swap(srcAddr[i], srcAddr[i + 2]);\n   }\n }\n",
+  "seconds": 30.519,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:43+00:00",
+  "sha256": "8ce8d56f2246a5c17f98d0165d3307fbb99328d423ad85a4bb92f3901b1d3b80",
+  "idx": 22910,
+  "pair_id": "22910:22920",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

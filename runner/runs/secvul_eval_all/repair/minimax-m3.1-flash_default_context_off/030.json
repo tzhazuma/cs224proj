@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 678,
+  "completion_tokens": 745,
+  "total_tokens": 1423,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 661,
+  "content_preview": "{\"edits\":[{\"old\":\"    *out = PyLong_AsDouble(v);\\n    if (PyErr_Occurred()) return ErrorOutOfRangeDouble;\",\"new\":\"    *out = PyLong_AsDouble(v);\\n    if (PyErr_Occurred()) {\\n      PyErr_Clear();\\n      return ErrorOutOfRangeDouble;\\n    }\"}]}",
+  "edits": [
+    {
+      "old": "    *out = PyLong_AsDouble(v);\n    if (PyErr_Occurred()) return ErrorOutOfRangeDouble;",
+      "new": "    *out = PyLong_AsDouble(v);\n    if (PyErr_Occurred()) {\n      PyErr_Clear();\n      return ErrorOutOfRangeDouble;\n    }"
+    }
+  ],
+  "fixed_code": "static const char* ConvertOneFloat(PyObject* v, T* out) {\n  if (PyErr_Occurred()) {\n    return nullptr;\n  }\n  if (TF_PREDICT_TRUE(PyFloat_Check(v))) {\n    const double as_double = PyFloat_AS_DOUBLE(v);\n    *out = static_cast<T>(as_double);\n    // Check for overflow\n    if (TF_PREDICT_FALSE(sizeof(T) < sizeof(double) && std::isinf(*out) &&\n                         std::isfinite(as_double))) {\n      return ErrorOutOfRangeDouble;\n    }\n    return nullptr;\n  }\n#if PY_MAJOR_VERSION < 3\n  if (PyInt_Check(v)) {\n    *out = PyInt_AS_LONG(v);\n    return nullptr;\n  }\n#endif\n  if (PyLong_Check(v)) {\n    *out = PyLong_AsDouble(v);\n    if (PyErr_Occurred()) {\n      PyErr_Clear();\n      return ErrorOutOfRangeDouble;\n    }\n    return nullptr;\n  }\n  if (PyIsInstance(v, &PyFloatingArrType_Type)) {  // NumPy float types\n    Safe_PyObjectPtr as_float = make_safe(PyNumber_Float(v));\n    if (PyErr_Occurred()) {\n      return nullptr;\n    }\n    return ConvertOneFloat<T>(as_float.get(), out);\n  }\n  if (PyIsInstance(v, &PyIntegerArrType_Type)) {  // NumPy integers\n#if PY_MAJOR_VERSION < 3\n    Safe_PyObjectPtr as_int = make_safe(PyNumber_Int(v));\n#else\n    Safe_PyObjectPtr as_int = make_safe(PyNumber_Long(v));\n#endif\n    if (PyErr_Occurred()) {\n      return nullptr;\n    }\n    return ConvertOneFloat<T>(as_int.get(), out);\n  }\n  return ErrorMixedTypes;\n}",
+  "seconds": 6.592,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:54+00:00",
+  "sha256": "e7a439ca32127ea7e4a706f53c0bf50bc9375d7996ecdd9a2422d50c5fb74891",
+  "idx": 12528,
+  "pair_id": "12528:12525",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

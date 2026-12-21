@@ -1,0 +1,95 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 624,
+  "completion_tokens": 730,
+  "total_tokens": 1354,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.01485792,
+  "opencode_list_cost": 0.00371448,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"  roi.delta_q[0] = 0;\",\n    \"new\": \"  roi.delta_q[0] = 0;\"\n    },\n    {\n    \"old\": \"  roi.delta_q[1] = -2;\",\n    \"new\": \"  roi.delta_q[1] = -2;\"\n    },\n    {\n    \"old\": \"  roi.delta_q[2] = -4;\",\n    \"new\": \"  roi.delta_q[2] = -4;\"\n    },\n    {\n    \"old\": \"  roi.delta_q[3] = -6;\",\n    \"new\": \"  roi.delta_q[3] = -6;\"\n    },\n    {\n    \"old\": \"  roi.delta_lf[0] = 0;\",\n    \"new\": \"  roi.delta_lf[0] = 0;\"\n    },\n    {\n    \"old\": \"  roi.delta_lf[1] = 1;\",\n    \"new\": \"  roi.delta_lf[1] = 1;\"\n    },\n    {\n    \"old\": \"  roi.delta_lf[2] = 2;\",\n    \"new\": \"  roi.delta_lf[2] = 2;\"\n    },\n    {\n    \"old\": \"  roi.delta_lf[3] = 3;\",\n    \"new\": \"  roi.delta_lf[3] = 3;\"\n    },\n    {\n    \"old\": \"  roi.static_threshold[0] = 1500;\",\n    \"new\": \"  roi.static_threshold[0] = 1500;\"\n    },\n    {\n    \"old\": \"  roi.static_threshold[1] = 1000;\",\n    \"new\": \"  roi.static_threshold[1] = 1000;\"\n    },\n    {\n    \"old\": \"  roi.static_threshold[2] = 500;\",\n    \"new\": \"  roi.static_thres",
+  "edits": [
+    {
+      "old": "  roi.delta_q[0] = 0;",
+      "new": "  roi.delta_q[0] = 0;"
+    },
+    {
+      "old": "  roi.delta_q[1] = -2;",
+      "new": "  roi.delta_q[1] = -2;"
+    },
+    {
+      "old": "  roi.delta_q[2] = -4;",
+      "new": "  roi.delta_q[2] = -4;"
+    },
+    {
+      "old": "  roi.delta_q[3] = -6;",
+      "new": "  roi.delta_q[3] = -6;"
+    },
+    {
+      "old": "  roi.delta_lf[0] = 0;",
+      "new": "  roi.delta_lf[0] = 0;"
+    },
+    {
+      "old": "  roi.delta_lf[1] = 1;",
+      "new": "  roi.delta_lf[1] = 1;"
+    },
+    {
+      "old": "  roi.delta_lf[2] = 2;",
+      "new": "  roi.delta_lf[2] = 2;"
+    },
+    {
+      "old": "  roi.delta_lf[3] = 3;",
+      "new": "  roi.delta_lf[3] = 3;"
+    },
+    {
+      "old": "  roi.static_threshold[0] = 1500;",
+      "new": "  roi.static_threshold[0] = 1500;"
+    },
+    {
+      "old": "  roi.static_threshold[1] = 1000;",
+      "new": "  roi.static_threshold[1] = 1000;"
+    },
+    {
+      "old": "  roi.static_threshold[2] = 500;",
+      "new": "  roi.static_threshold[2] = 500;"
+    },
+    {
+      "old": "  roi.static_threshold[3] = 0;",
+      "new": "  roi.static_threshold[3] = 0;"
+    },
+    {
+      "old": "  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);",
+      "new": "  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);"
+    },
+    {
+      "old": " for (i = 0; i < roi.rows * roi.cols; ++i)",
+      "new": " for (i = 0; i < roi.rows * roi.cols; ++i)"
+    },
+    {
+      "old": "    roi.roi_map[i] = i % 4;",
+      "new": "    roi.roi_map[i] = i % 4;"
+    },
+    {
+      "old": " if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))",
+      "new": " if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))"
+    }
+  ],
+  "fixed_code": " static void set_roi_map(const vpx_codec_enc_cfg_t *cfg,\n                         vpx_codec_ctx_t *codec) {\n   unsigned int i;\n  vpx_roi_map_t roi = {0};\n \n   roi.rows = (cfg->g_h + 15) / 16;\n   roi.cols = (cfg->g_w + 15) / 16;\n\n  roi.delta_q[0] = 0;\n  roi.delta_q[1] = -2;\n  roi.delta_q[2] = -4;\n  roi.delta_q[3] = -6;\n\n  roi.delta_lf[0] = 0;\n  roi.delta_lf[1] = 1;\n  roi.delta_lf[2] = 2;\n  roi.delta_lf[3] = 3;\n\n  roi.static_threshold[0] = 1500;\n  roi.static_threshold[1] = 1000;\n  roi.static_threshold[2] = 500;\n  roi.static_threshold[3] = 0;\n\n  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);\n for (i = 0; i < roi.rows * roi.cols; ++i)\n    roi.roi_map[i] = i % 4;\n\n if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))\n    die_codec(codec, \"Failed to set ROI map\");\n\n  free(roi.roi_map);\n}\n",
+  "seconds": 8.139,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:14+00:00",
+  "sha256": "6854513bc1228c335578e6de4e7e7d302593ffc3317a4f72d06327b3b03dd4fc",
+  "idx": 25248,
+  "pair_id": "25248:25253",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

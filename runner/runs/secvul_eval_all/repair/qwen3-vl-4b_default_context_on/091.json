@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 384,
+  "completion_tokens": 24,
+  "total_tokens": 408,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"if (!metafile) {\",\"new\":\"if (!metafile) {\"}]}",
+  "edits": [
+    {
+      "old": "if (!metafile) {",
+      "new": "if (!metafile) {"
+    }
+  ],
+  "fixed_code": "bool PrintRenderFrameHelper::PreviewPageRendered(int page_number,\n                                                 PdfMetafileSkia* metafile) {\n  DCHECK_GE(page_number, FIRST_PAGE_INDEX);\n\n  if (!print_preview_context_.IsModifiable() ||\n      !print_preview_context_.generate_draft_pages()) {\n    DCHECK(!metafile);\n    return true;\n  }\n\n  if (!metafile) {\n    NOTREACHED();\n    print_preview_context_.set_error(\n        PREVIEW_ERROR_PAGE_RENDERED_WITHOUT_METAFILE);\n    return false;\n   }\n \n   PrintHostMsg_DidPreviewPage_Params preview_page_params;\n  if (!CopyMetafileDataToSharedMem(*metafile,\n                                   &preview_page_params.metafile_data_handle)) {\n    LOG(ERROR) << \"CopyMetafileDataToSharedMem failed\";\n     print_preview_context_.set_error(PREVIEW_ERROR_METAFILE_COPY_FAILED);\n     return false;\n   }\n\n  preview_page_params.data_size = metafile->GetDataSize();\n  preview_page_params.page_number = page_number;\n  preview_page_params.preview_request_id =\n      print_pages_params_->params.preview_request_id;\n\n  Send(new PrintHostMsg_DidPreviewPage(routing_id(), preview_page_params));\n  return true;\n}\n",
+  "seconds": 23.304,
+  "attempts": 1,
+  "utc": "2026-12-15T07:44:03+00:00",
+  "sha256": "34db8efbcb850a352cf8d76258a7b4cb09bb368ca9ac8be307ba3fc1fb6cb844",
+  "idx": 23418,
+  "pair_id": "23418:23422",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

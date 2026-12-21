@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 519,
+  "completion_tokens": 49,
+  "total_tokens": 568,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"std::swap(srcAddr[topRowStartPosition + j + 2],\",\"new\":\"std::swap(srcAddr[topRowStartPosition + j + 2], srcAddr[bottomRowStartPosition + j]);\"}]}",
+  "edits": [
+    {
+      "old": "std::swap(srcAddr[topRowStartPosition + j + 2],",
+      "new": "std::swap(srcAddr[topRowStartPosition + j + 2], srcAddr[bottomRowStartPosition + j]);"
+    }
+  ],
+  "fixed_code": " static void swizzleImageData(unsigned char* srcAddr,\n                             size_t height,\n                             size_t bytesPerRow,\n                              bool flipY) {\n   if (flipY) {\n    for (size_t i = 0; i < height / 2; i++) {\n      size_t topRowStartPosition = i * bytesPerRow;\n      size_t bottomRowStartPosition = (height - 1 - i) * bytesPerRow;\n       if (kN32_SkColorType == kBGRA_8888_SkColorType) {  // needs to swizzle\n        for (size_t j = 0; j < bytesPerRow; j += 4) {\n           std::swap(srcAddr[topRowStartPosition + j],\n                     srcAddr[bottomRowStartPosition + j + 2]);\n           std::swap(srcAddr[topRowStartPosition + j + 1],\n                    srcAddr[bottomRowStartPosition + j + 1]);\n          std::swap(srcAddr[topRowStartPosition + j + 2], srcAddr[bottomRowStartPosition + j]);\n                    srcAddr[bottomRowStartPosition + j]);\n          std::swap(srcAddr[topRowStartPosition + j + 3],\n                    srcAddr[bottomRowStartPosition + j + 3]);\n        }\n      } else {\n        std::swap_ranges(srcAddr + topRowStartPosition,\n                         srcAddr + topRowStartPosition + bytesPerRow,\n                         srcAddr + bottomRowStartPosition);\n      }\n     }\n   } else {\n     if (kN32_SkColorType == kBGRA_8888_SkColorType)  // needs to swizzle\n      for (size_t i = 0; i < height * bytesPerRow; i += 4)\n         std::swap(srcAddr[i], srcAddr[i + 2]);\n   }\n }\n",
+  "seconds": 30.469,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:44+00:00",
+  "sha256": "705abf19b456e290ee791ceb78473b3c2db11922071a7d60ce03c53f597ceeb8",
+  "idx": 22910,
+  "pair_id": "22910:22920",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 374,
+  "completion_tokens": 124,
+  "total_tokens": 498,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 8.708e-05,
+  "opencode_list_cost": 8.708e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif(copy_from_user(&rcp, rt, sizeof(rcp)))\\n\\t\\treturn -EFAULT;\\n\",\"new\":\"\\tswitch(cmd)\\n\\t{\\n\\t\\tcase SIOCFINDIPDDPRT:\\n\\t\\t\\t/* Don't need to copy_from_user for find, but keep as is */\\n\\t\\t\\tbreak;\\n\\t\\tdefault:\\n\\t\\t\\tbreak;\\n\\t}\\n\\n\\tif(copy_from_user(&rcp, rt, sizeof(rcp)))\\n\\t\\treturn -EFAULT;\\n\"}]}",
+  "edits": [
+    {
+      "old": "\tif(copy_from_user(&rcp, rt, sizeof(rcp)))\n\t\treturn -EFAULT;\n",
+      "new": "\tswitch(cmd)\n\t{\n\t\tcase SIOCFINDIPDDPRT:\n\t\t\t/* Don't need to copy_from_user for find, but keep as is */\n\t\t\tbreak;\n\t\tdefault:\n\t\t\tbreak;\n\t}\n\n\tif(copy_from_user(&rcp, rt, sizeof(rcp)))\n\t\treturn -EFAULT;\n"
+    }
+  ],
+  "fixed_code": "static int ipddp_ioctl(struct net_device *dev, struct ifreq *ifr, int cmd)\n{\n        struct ipddp_route __user *rt = ifr->ifr_data;\n        struct ipddp_route rcp, rcp2, *rp;\n\n        if(!capable(CAP_NET_ADMIN))\n                return -EPERM;\n\n\tswitch(cmd)\n\t{\n\t\tcase SIOCFINDIPDDPRT:\n\t\t\t/* Don't need to copy_from_user for find, but keep as is */\n\t\t\tbreak;\n\t\tdefault:\n\t\t\tbreak;\n\t}\n\n\tif(copy_from_user(&rcp, rt, sizeof(rcp)))\n\t\treturn -EFAULT;\n\n        switch(cmd)\n        {\n\t\tcase SIOCADDIPDDPRT:\n                        return ipddp_create(&rcp);\n\n                case SIOCFINDIPDDPRT:\n\t\t\tspin_lock_bh(&ipddp_route_lock);\n\t\t\trp = __ipddp_find_route(&rcp);\n\t\t\tif (rp)\n\t\t\t\tmemcpy(&rcp2, rp, sizeof(rcp2));\n\t\t\tspin_unlock_bh(&ipddp_route_lock);\n\n\t\t\tif (rp) {\n\t\t\t\tif (copy_to_user(rt, &rcp2,\n\t\t\t\t\t\t sizeof(struct ipddp_route)))\n\t\t\t\t\treturn -EFAULT;\n\t\t\t\treturn 0;\n\t\t\t} else\n\t\t\t\treturn -ENOENT;\n\n                case SIOCDELIPDDPRT:\n                        return ipddp_delete(&rcp);\n\n                default:\n                        return -EINVAL;\n        }\n}",
+  "seconds": 7.697,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:12+00:00",
+  "sha256": "a5c94808be62bea506999282b184a6e18429f6020fe7db4cab46a0ab34b1d2f3",
+  "idx": 5691,
+  "pair_id": "5691:5692",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 339,
+  "completion_tokens": 145,
+  "total_tokens": 484,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00408672,
+  "opencode_list_cost": 0.00102168,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0) {\\n\\t\\twarn(\\\"write %s:\\\", name);\\n\\t\\tret = -1;\\n\\t}\", \"new\":\"\\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0) {\\n\\t\\twarn(\\\"write %s:\\\", name);\\n\\t\\tret = -1;\\n\\t\\tgoto out;\\n\\t}\\nout:\\n\\tfclose(f);\"}]}",
+  "edits": [
+    {
+      "old": "\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0) {\n\t\twarn(\"write %s:\", name);\n\t\tret = -1;\n\t}",
+      "new": "\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0) {\n\t\twarn(\"write %s:\", name);\n\t\tret = -1;\n\t\tgoto out;\n\t}\nout:\n\tfclose(f);"
+    }
+  ],
+  "fixed_code": "writefile(const char *name, struct string *s)\n{\n\tFILE *f;\n\tint ret;\n\n\tf = fopen(name, \"w\");\n\tif (!f) {\n\t\twarn(\"open %s:\", name);\n\t\treturn -1;\n\t}\n\tret = 0;\n\tif (fwrite(s->s, 1, s->n, f) != s->n || fflush(f) != 0) {\n\t\twarn(\"write %s:\", name);\n\t\tret = -1;\n\t\tgoto out;\n\t}\nout:\n\tfclose(f);\n\tfclose(f);\n\n\treturn ret;\n}",
+  "seconds": 3.562,
+  "attempts": 1,
+  "utc": "2026-12-15T07:25:23+00:00",
+  "sha256": "bd543d10f4126648bafc192f082ec484be9f12f68e59c5ad4abe337a33e6a9f6",
+  "idx": 17457,
+  "pair_id": "17457:17458",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

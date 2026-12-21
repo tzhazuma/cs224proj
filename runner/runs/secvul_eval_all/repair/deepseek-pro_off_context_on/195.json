@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 373,
+  "completion_tokens": 59,
+  "total_tokens": 432,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.002904,
+  "opencode_list_cost": 0.000726,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"strncat(buf_code, begin, inc);\",\n    \"new\": \"strncpy(buf_code, begin, inc);\\n\\tbuf_code[inc] = '\\\\0';\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "strncat(buf_code, begin, inc);",
+      "new": "strncpy(buf_code, begin, inc);\n\tbuf_code[inc] = '\\0';"
+    }
+  ],
+  "fixed_code": " int extract_status_code(char *buffer, size_t size)\n {\n\tchar *buf_code;\n\tchar *begin;\n \tchar *end = buffer + size;\n\tsize_t inc = 0;\n\tint code;\n\t/* Allocate the room */\n\tbuf_code = (char *)MALLOC(10);\n \n \t/* Status-Code extraction */\n\twhile (buffer < end && *buffer++ != ' ') ;\n\tbegin = buffer;\n\twhile (buffer < end && *buffer++ != ' ')\n\t\tinc++;\n\tstrncpy(buf_code, begin, inc);\n\tbuf_code[inc] = '\\0';\n\tcode = atoi(buf_code);\n\tFREE(buf_code);\n \treturn code;\n }\n",
+  "seconds": 3.567,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:05+00:00",
+  "sha256": "52b1adfce333b330147f8750954fd2bd7121854760e2b8984dd0058d33bd89cc",
+  "idx": 19923,
+  "pair_id": "19923:19924",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

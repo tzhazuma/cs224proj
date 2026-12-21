@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 554,
+  "completion_tokens": 47,
+  "total_tokens": 601,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.072e-05,
+  "opencode_list_cost": 9.072e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    port->mBuffers.push();\",\"new\":\"    port->mBuffers.push();\\n    CHECK_LT(port->mBuffers.size(), port->mDef.nBufferCountActual);\\n\"}]}",
+  "edits": [
+    {
+      "old": "    port->mBuffers.push();",
+      "new": "    port->mBuffers.push();\n    CHECK_LT(port->mBuffers.size(), port->mDef.nBufferCountActual);\n"
+    }
+  ],
+  "fixed_code": "OMX_ERRORTYPE SimpleSoftOMXComponent::useBuffer(\n        OMX_BUFFERHEADERTYPE **header,\n        OMX_U32 portIndex,\n        OMX_PTR appPrivate,\n        OMX_U32 size,\n        OMX_U8 *ptr) {\n\n     Mutex::Autolock autoLock(mLock);\n     CHECK_LT(portIndex, mPorts.size());\n \n     *header = new OMX_BUFFERHEADERTYPE;\n     (*header)->nSize = sizeof(OMX_BUFFERHEADERTYPE);\n     (*header)->nVersion.s.nVersionMajor = 1;\n (*header)->nVersion.s.nVersionMinor = 0;\n (*header)->nVersion.s.nRevision = 0;\n (*header)->nVersion.s.nStep = 0;\n (*header)->pBuffer = ptr;\n (*header)->nAllocLen = size;\n (*header)->nFilledLen = 0;\n (*header)->nOffset = 0;\n (*header)->pAppPrivate = appPrivate;\n (*header)->pPlatformPrivate = NULL;\n (*header)->pInputPortPrivate = NULL;\n (*header)->pOutputPortPrivate = NULL;\n (*header)->hMarkTargetComponent = NULL;\n (*header)->pMarkData = NULL;\n (*header)->nTickCount = 0;\n (*header)->nTimeStamp = 0;\n (*header)->nFlags = 0;\n\n     (*header)->nOutputPortIndex = portIndex;\n     (*header)->nInputPortIndex = portIndex;\n \n    PortInfo *port = &mPorts.editItemAt(portIndex);\n     CHECK(mState == OMX_StateLoaded || port->mDef.bEnabled == OMX_FALSE);\n \n     CHECK_LT(port->mBuffers.size(), port->mDef.nBufferCountActual);\n\n    port->mBuffers.push();\n    CHECK_LT(port->mBuffers.size(), port->mDef.nBufferCountActual);\n\n\n BufferInfo *buffer =\n &port->mBuffers.editItemAt(port->mBuffers.size() - 1);\n\n    buffer->mHeader = *header;\n    buffer->mOwnedByUs = false;\n\n if (port->mBuffers.size() == port->mDef.nBufferCountActual) {\n        port->mDef.bPopulated = OMX_TRUE;\n        checkTransitions();\n }\n\n return OMX_ErrorNone;\n}\n",
+  "seconds": 3.597,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:05+00:00",
+  "sha256": "d4427eed2d273a74ae18758eeca4b1a54bcb2ca71724e05de3b26e6551d540d9",
+  "idx": 24886,
+  "pair_id": "24886:24887",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

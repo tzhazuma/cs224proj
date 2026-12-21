@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 406,
+  "completion_tokens": 156,
+  "total_tokens": 562,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00461472,
+  "opencode_list_cost": 0.00115368,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"        if(unlikely(*s == '%')) {\\n            if(likely(s[1] && s[2])) {\\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\\n                s += 2;\\n            }\\n        }\", \"new\":\"        if(unlikely(*s == '%')) {\\n            if(likely(s[1] && s[2])) {\\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\\n                s += 2;\\n            } else {\\n                *d++ = *s;\\n            }\\n        }\"}]}",
+  "edits": [
+    {
+      "old": "        if(unlikely(*s == '%')) {\n            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            }\n        }",
+      "new": "        if(unlikely(*s == '%')) {\n            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            } else {\n                *d++ = *s;\n            }\n        }"
+    }
+  ],
+  "fixed_code": "char *url_decode_r(char *to, char *url, size_t size) {\n    char *s = url,           // source\n         *d = to,            // destination\n         *e = &to[size - 1]; // destination end\n\n    while(*s && d < e) {\n        if(unlikely(*s == '%')) {\n            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            } else {\n                *d++ = *s;\n            }\n        }\n        else if(unlikely(*s == '+'))\n            *d++ = ' ';\n\n        else\n            *d++ = *s;\n\n        s++;\n    }\n\n    *d = '\\0';\n\n    return to;\n}",
+  "seconds": 3.593,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:24+00:00",
+  "sha256": "851c663a9e23ffb7e084a004ef6532ef09fa63e62c8318cd6130efa7aa3f727c",
+  "idx": 12226,
+  "pair_id": "12226:12227",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

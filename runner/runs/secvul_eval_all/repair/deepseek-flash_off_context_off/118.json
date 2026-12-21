@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 1080,
+  "completion_tokens": 41,
+  "total_tokens": 1121,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00022392,
+  "opencode_list_cost": 0.0003732,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  if (node->type == BAG_OPTION)\\n    return compile_length_option_node(node, reg);\\n\\n\",\"new\":\"\"}]}",
+  "edits": [
+    {
+      "old": "  if (node->type == BAG_OPTION)\n    return compile_length_option_node(node, reg);\n\n",
+      "new": ""
+    }
+  ],
+  "fixed_code": "compile_length_bag_node(BagNode* node, regex_t* reg)\n{\n  int len;\n  int tlen;\n\n  if (NODE_BAG_BODY(node)) {\n    tlen = compile_length_tree(NODE_BAG_BODY(node), reg);\n    if (tlen < 0) return tlen;\n  }\n  else\n    tlen = 0;\n\n  switch (node->type) {\n  case BAG_MEMORY:\n#ifdef USE_CALL\n\n    if (node->m.regnum == 0 && NODE_IS_CALLED(node)) {\n      len = tlen + SIZE_OP_CALL + SIZE_OP_JUMP + SIZE_OP_RETURN;\n      return len;\n    }\n\n    if (NODE_IS_CALLED(node)) {\n      len = SIZE_OP_MEMORY_START_PUSH + tlen\n        + SIZE_OP_CALL + SIZE_OP_JUMP + SIZE_OP_RETURN;\n      if (MEM_STATUS_AT0(reg->bt_mem_end, node->m.regnum))\n        len += (NODE_IS_RECURSION(node)\n                ? SIZE_OP_MEMORY_END_PUSH_REC : SIZE_OP_MEMORY_END_PUSH);\n      else\n        len += (NODE_IS_RECURSION(node)\n                ? SIZE_OP_MEMORY_END_REC : SIZE_OP_MEMORY_END);\n    }\n    else if (NODE_IS_RECURSION(node)) {\n      len = SIZE_OP_MEMORY_START_PUSH;\n      len += tlen + (MEM_STATUS_AT0(reg->bt_mem_end, node->m.regnum)\n                     ? SIZE_OP_MEMORY_END_PUSH_REC : SIZE_OP_MEMORY_END_REC);\n    }\n    else\n#endif\n    {\n      if (MEM_STATUS_AT0(reg->bt_mem_start, node->m.regnum))\n        len = SIZE_OP_MEMORY_START_PUSH;\n      else\n        len = SIZE_OP_MEMORY_START;\n\n      len += tlen + (MEM_STATUS_AT0(reg->bt_mem_end, node->m.regnum)\n                     ? SIZE_OP_MEMORY_END_PUSH : SIZE_OP_MEMORY_END);\n    }\n    break;\n\n  case BAG_STOP_BACKTRACK:\n    if (NODE_IS_STOP_BT_SIMPLE_REPEAT(node)) {\n      int v;\n      QuantNode* qn;\n\n      qn = QUANT_(NODE_BAG_BODY(node));\n      tlen = compile_length_tree(NODE_QUANT_BODY(qn), reg);\n      if (tlen < 0) return tlen;\n\n      v = onig_positive_int_multiply(qn->lower, tlen);\n      if (v < 0) return ONIGERR_TOO_BIG_NUMBER_FOR_REPEAT_RANGE;\n      len = v + SIZE_OP_PUSH + tlen + SIZE_OP_POP_OUT + SIZE_OP_JUMP;\n    }\n    else {\n      len = SIZE_OP_ATOMIC_START + tlen + SIZE_OP_ATOMIC_END;\n    }\n    break;\n\n  case BAG_IF_ELSE:\n    {\n      Node* cond = NODE_BAG_BODY(node);\n      Node* Then = node->te.Then;\n      Node* Else = node->te.Else;\n\n      len = compile_length_tree(cond, reg);\n      if (len < 0) return len;\n      len += SIZE_OP_PUSH;\n      len += SIZE_OP_ATOMIC_START + SIZE_OP_ATOMIC_END;\n\n      if (IS_NOT_NULL(Then)) {\n        tlen = compile_length_tree(Then, reg);\n        if (tlen < 0) return tlen;\n        len += tlen;\n      }\n\n      if (IS_NOT_NULL(Else)) {\n        len += SIZE_OP_JUMP;\n        tlen = compile_length_tree(Else, reg);\n        if (tlen < 0) return tlen;\n        len += tlen;\n      }\n    }\n    break;\n\n  case BAG_OPTION:\n    /* never come here, but set for escape warning */\n    len = 0;\n    break;\n  }\n\n  return len;\n}",
+  "seconds": 3.45,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:20+00:00",
+  "sha256": "2ec44e47f2452f2f4b9beb020b2c6a41b9f473e3ee02e4e3c0c2ce141a2c28dd",
+  "idx": 11343,
+  "pair_id": "11343:11345",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 572,
+  "completion_tokens": 213,
+  "total_tokens": 785,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 68,
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\ttry_free_empty_list(ret->entry_list);\\n\\t\\ttry_free_empty_list(ret->symbol_list);\\n\\t\\ttry_free_empty_list(ret->section_list);\\n\\t\\ttry_free_empty_list(ret->string_list);\\n\\t}\\n\\n\\t_luac_build_info(proto, ret);\",\"new\":\"\\t\\ttry_free_empty_list(ret->entry_list);\\n\\t\\ttry_free_empty_list(ret->symbol_list);\\n\\t\\ttry_free_empty_list(ret->section_list);\\n\\t\\ttry_free_empty_list(ret->string_list);\\n\\t\\treturn NULL;\\n\\t}\\n\\n\\t_luac_build_info(proto, ret);\"}]}",
+  "edits": [
+    {
+      "old": "\t\ttry_free_empty_list(ret->entry_list);\n\t\ttry_free_empty_list(ret->symbol_list);\n\t\ttry_free_empty_list(ret->section_list);\n\t\ttry_free_empty_list(ret->string_list);\n\t}\n\n\t_luac_build_info(proto, ret);",
+      "new": "\t\ttry_free_empty_list(ret->entry_list);\n\t\ttry_free_empty_list(ret->symbol_list);\n\t\ttry_free_empty_list(ret->section_list);\n\t\ttry_free_empty_list(ret->string_list);\n\t\treturn NULL;\n\t}\n\n\t_luac_build_info(proto, ret);"
+    }
+  ],
+  "fixed_code": "LuacBinInfo *luac_build_info(LuaProto *proto) {\n\tif (!proto) {\n\t\tRZ_LOG_ERROR(\"Invalid luac file\\n\");\n\t\treturn NULL;\n\t}\n\n\tLuacBinInfo *ret = RZ_NEW0(LuacBinInfo);\n\tif (!ret) {\n\t\treturn NULL;\n\t}\n\n\tret->entry_list = rz_list_newf((RzListFree)free_rz_addr);\n\tret->symbol_list = rz_list_newf((RzListFree)rz_bin_symbol_free);\n\tret->section_list = rz_list_newf((RzListFree)free_rz_section);\n\tret->string_list = rz_list_newf((RzListFree)free_rz_string);\n\n\tif (!(ret->entry_list && ret->symbol_list && ret->section_list && ret->string_list)) {\n\t\ttry_free_empty_list(ret->entry_list);\n\t\ttry_free_empty_list(ret->symbol_list);\n\t\ttry_free_empty_list(ret->section_list);\n\t\ttry_free_empty_list(ret->string_list);\n\t\treturn NULL;\n\t}\n\n\t_luac_build_info(proto, ret);\n\n\t// add entry of main\n\tut64 main_entry_offset;\n\tmain_entry_offset = proto->code_offset + proto->code_skipped;\n\tluac_add_entry(ret->entry_list, main_entry_offset, RZ_BIN_ENTRY_TYPE_PROGRAM);\n\n\treturn ret;\n}",
+  "seconds": 2.812,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:03+00:00",
+  "sha256": "e94c85c778805ea443eff1d164d745391b5a2542a33e89ce7cc3aba3a143abdf",
+  "idx": 17834,
+  "pair_id": "17834:17837",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

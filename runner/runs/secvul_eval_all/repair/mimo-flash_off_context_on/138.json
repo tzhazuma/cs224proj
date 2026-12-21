@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 347,
+  "completion_tokens": 90,
+  "total_tokens": 437,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 7.378e-05,
+  "opencode_list_cost": 7.378e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif (sec > 0 || usec > 0) {\\n\\t\\tstruct timeval tv = {0};\\n\\t\\ttv.tv_sec = sec;\\n\\t\\ttv.tv_usec = usec;\",\"new\":\"\\t{\\n\\t\\tstruct timeval tv = {0};\\n\\t\\ttv.tv_sec = sec;\\n\\t\\ttv.tv_usec = usec;\"}]}",
+  "edits": [
+    {
+      "old": "\tif (sec > 0 || usec > 0) {\n\t\tstruct timeval tv = {0};\n\t\ttv.tv_sec = sec;\n\t\ttv.tv_usec = usec;",
+      "new": "\t{\n\t\tstruct timeval tv = {0};\n\t\ttv.tv_sec = sec;\n\t\ttv.tv_usec = usec;"
+    }
+  ],
+  "fixed_code": "R_API int r_socket_block_time(RSocket *s, int block, int sec, int usec) {\n#if __UNIX__\n\tint ret, flags;\n#endif\n\tif (!s) {\n\t\treturn false;\n\t}\n#if __UNIX__\n\tflags = fcntl (s->fd, F_GETFL, 0);\n\tif (flags < 0) {\n\t\treturn false;\n\t}\n\tret = fcntl (s->fd, F_SETFL, block?\n\t\t\t(flags & ~O_NONBLOCK):\n\t\t\t(flags | O_NONBLOCK));\n\tif (ret < 0) {\n\t\treturn false;\n\t}\n#elif __WINDOWS__\n\tioctlsocket (s->fd, FIONBIO, (u_long FAR*)&block);\n#endif\n\t{\n\t\tstruct timeval tv = {0};\n\t\ttv.tv_sec = sec;\n\t\ttv.tv_usec = usec;\n\t\tif (setsockopt (s->fd, SOL_SOCKET, SO_RCVTIMEO, (char *)&tv, sizeof (tv)) < 0) {\n\t\t\treturn false;\n\t\t}\n\t}\n\treturn true;\n}",
+  "seconds": 6.391,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:42+00:00",
+  "sha256": "988a0de73bfeeb33e4ec617483bc1b0371c113e0abe44e204d912f21c8066877",
+  "idx": 10942,
+  "pair_id": "10942:10937",
+  "split": "test",
+  "context_available": false,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": false
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 315,
+  "completion_tokens": 128,
+  "total_tokens": 443,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00369072,
+  "opencode_list_cost": 0.00092268,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"if (val >> (lsr->coord_bits-1) ) {\\n\\t\\ts32 v = val - (1<<lsr->coord_bits);\\n\\t\\treturn INT2FIX(v) / 256 ;\",\n    \"new\": \"if (val >> (lsr->coord_bits-1) ) {\\n\\t\\ts32 v = val - (1<<lsr->coord_bits);\\n\\t\\treturn INT2FIX(v) / (1<<16);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "if (val >> (lsr->coord_bits-1) ) {\n\t\ts32 v = val - (1<<lsr->coord_bits);\n\t\treturn INT2FIX(v) / 256 ;",
+      "new": "if (val >> (lsr->coord_bits-1) ) {\n\t\ts32 v = val - (1<<lsr->coord_bits);\n\t\treturn INT2FIX(v) / (1<<16);"
+    }
+  ],
+  "fixed_code": "static Fixed lsr_translate_scale(GF_LASeRCodec *lsr, u32 val)\n{\n\tif (val >> (lsr->coord_bits-1) ) {\n\t\ts32 v = val - (1<<lsr->coord_bits);\n\t\treturn INT2FIX(v) / (1<<16);\n\t} else {\n\t\treturn INT2FIX(val) / 256;\n\t}\n}",
+  "seconds": 4.448,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:43+00:00",
+  "sha256": "f6f518ca39c1b74d2138e4aba01348c8a52c899977fdba927c1191d723ae279d",
+  "idx": 11815,
+  "pair_id": "11815:11818",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

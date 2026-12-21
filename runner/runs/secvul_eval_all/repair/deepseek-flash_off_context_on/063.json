@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 470,
+  "completion_tokens": 127,
+  "total_tokens": 597,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00017604,
+  "opencode_list_cost": 0.0002934,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tlist_add_tail(&io_end->list,\\n\\t\\t &EXT4_I(io_end->inode)->i_completed_io_list);\",\"new\":\"\\tspin_lock(&EXT4_I(io_end->inode)->i_completed_io_lock);\\n\\tlist_add_tail(&io_end->list,\\n\\t\\t &EXT4_I(io_end->inode)->i_completed_io_list);\\n\\tspin_unlock(&EXT4_I(io_end->inode)->i_completed_io_lock);\"}]}",
+  "edits": [
+    {
+      "old": "\tlist_add_tail(&io_end->list,\n\t\t &EXT4_I(io_end->inode)->i_completed_io_list);",
+      "new": "\tspin_lock(&EXT4_I(io_end->inode)->i_completed_io_lock);\n\tlist_add_tail(&io_end->list,\n\t\t &EXT4_I(io_end->inode)->i_completed_io_list);\n\tspin_unlock(&EXT4_I(io_end->inode)->i_completed_io_lock);"
+    }
+  ],
+  "fixed_code": "static void ext4_end_io_dio(struct kiocb *iocb, loff_t offset,\n\t\t\t    ssize_t size, void *private)\n{\n        ext4_io_end_t *io_end = iocb->private;\n\tstruct workqueue_struct *wq;\n\n\t/* if not async direct IO or dio with 0 bytes write, just return */\n\tif (!io_end || !size)\n\t\treturn;\n\n\text_debug(\"ext4_end_io_dio(): io_end 0x%p\"\n\t\t  \"for inode %lu, iocb 0x%p, offset %llu, size %llu\\n\",\n \t\t  iocb->private, io_end->inode->i_ino, iocb, offset,\n\t\t  size);\n\n\t/* if not aio dio with unwritten extents, just free io and return */\n\tif (io_end->flag != EXT4_IO_UNWRITTEN){\n\t\text4_free_io_end(io_end);\n\t\tiocb->private = NULL;\n\t\treturn;\n\t}\n\n\tio_end->offset = offset;\n\tio_end->size = size;\n\twq = EXT4_SB(io_end->inode->i_sb)->dio_unwritten_wq;\n\n\t/* queue the work to convert unwritten extents to written */\n\tqueue_work(wq, &io_end->work);\n\n\t/* Add the io_end to per-inode completed aio dio list*/\n\tspin_lock(&EXT4_I(io_end->inode)->i_completed_io_lock);\n\tlist_add_tail(&io_end->list,\n\t\t &EXT4_I(io_end->inode)->i_completed_io_list);\n\tspin_unlock(&EXT4_I(io_end->inode)->i_completed_io_lock);\n\tiocb->private = NULL;\n}",
+  "seconds": 2.83,
+  "attempts": 1,
+  "utc": "2026-12-15T07:30:07+00:00",
+  "sha256": "06b8769425463ae783de57a2b1c710b721e87a5aad7918fd3a25dc05795f2ca0",
+  "idx": 3709,
+  "pair_id": "3709:3694",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

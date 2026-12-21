@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 683,
+  "completion_tokens": 2371,
+  "total_tokens": 3054,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1925,
+  "content_preview": "{\"edits\":[{\"old\":\"ND_PRINT((ndo, \\\"frag (0x%08x:%d|%ld)\\\",\\n\\t\\t       EXTRACT_32BITS(&dp->ip6f_ident),\\n\\t\\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\\n\\t\\t       sizeof(struct ip6_hdr) + EXTRACT_16BITS(&ip6->ip6_plen) -\\n\\t\\t\\t       (long)(bp - bp2) - sizeof(struct ip6_frag)));\",\"new\":\"ND_PRINT((ndo, \\\"frag (0x%08x:%d|%ld)\\\",\\n\\t\\t       EXTRACT_32BITS(&dp->ip6f_ident),\\n\\t\\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\\n\\t\\t       (long)sizeof(struct ip6_hdr) + (long)EXTRACT_16BITS(&ip6->ip6_plen) -\\n\\t\\t\\t       (long)(bp - bp2) - (long)sizeof(struct ip6_frag)));\"},{\"old\":\"ND_PRINT((ndo, \\\"frag (%d|%ld)\\\",\\n\\t\\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\\n\\t\\t       sizeof(struct ip6_hdr) + EXTRACT_16BITS(&ip6->ip6_plen) -\\n\\t\\t\\t       (long)(bp - bp2) - sizeof(struct ip6_frag)));\",\"new\":\"ND_PRINT((ndo, \\\"frag (%d|%ld)\\\",\\n\\t\\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\\n\\t\\t       (long)sizeof(struct ip6_hdr) + (long)EXTRACT_16BITS(",
+  "edits": [
+    {
+      "old": "ND_PRINT((ndo, \"frag (0x%08x:%d|%ld)\",\n\t\t       EXTRACT_32BITS(&dp->ip6f_ident),\n\t\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\n\t\t       sizeof(struct ip6_hdr) + EXTRACT_16BITS(&ip6->ip6_plen) -\n\t\t\t       (long)(bp - bp2) - sizeof(struct ip6_frag)));",
+      "new": "ND_PRINT((ndo, \"frag (0x%08x:%d|%ld)\",\n\t\t       EXTRACT_32BITS(&dp->ip6f_ident),\n\t\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\n\t\t       (long)sizeof(struct ip6_hdr) + (long)EXTRACT_16BITS(&ip6->ip6_plen) -\n\t\t\t       (long)(bp - bp2) - (long)sizeof(struct ip6_frag)));"
+    },
+    {
+      "old": "ND_PRINT((ndo, \"frag (%d|%ld)\",\n\t\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\n\t\t       sizeof(struct ip6_hdr) + EXTRACT_16BITS(&ip6->ip6_plen) -\n\t\t\t       (long)(bp - bp2) - sizeof(struct ip6_frag)));",
+      "new": "ND_PRINT((ndo, \"frag (%d|%ld)\",\n\t\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\n\t\t       (long)sizeof(struct ip6_hdr) + (long)EXTRACT_16BITS(&ip6->ip6_plen) -\n\t\t\t       (long)(bp - bp2) - (long)sizeof(struct ip6_frag)));"
+    }
+  ],
+  "fixed_code": "frag6_print(netdissect_options *ndo, register const u_char *bp, register const u_char *bp2)\n{\n\tregister const struct ip6_frag *dp;\n\tregister const struct ip6_hdr *ip6;\n\n\tdp = (const struct ip6_frag *)bp;\n\tip6 = (const struct ip6_hdr *)bp2;\n\n\tND_TCHECK(dp->ip6f_offlg);\n\n\tif (ndo->ndo_vflag) {\n\t\tND_PRINT((ndo, \"frag (0x%08x:%d|%ld)\",\n\t\t       EXTRACT_32BITS(&dp->ip6f_ident),\n\t\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\n\t\t       (long)sizeof(struct ip6_hdr) + (long)EXTRACT_16BITS(&ip6->ip6_plen) -\n\t\t\t       (long)(bp - bp2) - (long)sizeof(struct ip6_frag)));\n\t} else {\n\t\tND_PRINT((ndo, \"frag (%d|%ld)\",\n\t\t       EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK,\n\t\t       (long)sizeof(struct ip6_hdr) + (long)EXTRACT_16BITS(&ip6->ip6_plen) -\n\t\t\t       (long)(bp - bp2) - (long)sizeof(struct ip6_frag)));\n\t}\n\n\t/* it is meaningless to decode non-first fragment */\n\tif ((EXTRACT_16BITS(&dp->ip6f_offlg) & IP6F_OFF_MASK) != 0)\n\t\treturn -1;\n\telse\n\t{\n\t\tND_PRINT((ndo, \" \"));\n\t\treturn sizeof(struct ip6_frag);\n\t}\ntrunc:\n\tND_PRINT((ndo, \"[|frag]\"));\n\treturn -1;\n}",
+  "seconds": 12.744,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:58+00:00",
+  "sha256": "ea45567044a4beb148b132f71e05b17919e9e16f32769b0a30718bca31233dd8",
+  "idx": 8378,
+  "pair_id": "8378:8377",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

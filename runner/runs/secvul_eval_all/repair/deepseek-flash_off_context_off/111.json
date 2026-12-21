@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 247,
+  "completion_tokens": 30,
+  "total_tokens": 277,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 6.606e-05,
+  "opencode_list_cost": 0.0001101,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"return *ExecutorForDevice(i);\",\"new\":\"return ExecutorForDevice(i).value();\"}]}",
+  "edits": [
+    {
+      "old": "return *ExecutorForDevice(i);",
+      "new": "return ExecutorForDevice(i).value();"
+    }
+  ],
+  "fixed_code": "tsl::StatusOr<StreamExecutor*> CudaPlatform::FirstExecutorForBus(\n    int bus_ordinal) {\n  InspectNumaNodes();\n  CHECK_LT(bus_ordinal, BusCount()) << \"bus ordinal out of available range\";\n  for (int i = 0; i < VisibleDeviceCount(); i++) {\n    if (DeviceToBus(i) == bus_ordinal) {\n      return ExecutorForDevice(i).value();\n    }\n  }\n\n  return tsl::Status(\n      port::error::NOT_FOUND,\n      absl::StrFormat(\"Executor for bus %d not found.\", bus_ordinal));\n}",
+  "seconds": 2.697,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:45+00:00",
+  "sha256": "a99a624ce62b115610a9a6dbeab930256d2a1949c9398180cfc81f847c8ce2ed",
+  "idx": 13918,
+  "pair_id": "13918:13920",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

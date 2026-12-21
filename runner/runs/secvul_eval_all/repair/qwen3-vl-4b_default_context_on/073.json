@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 963,
+  "completion_tokens": 62,
+  "total_tokens": 1025,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \"pNBL->Status = NDIS_STATUS_SUCCESS;\",\n      \"new\": \"pNBL->Status = NDIS_STATUS_SUCCESS; pNBL->MiniportReserved[0] = pBuffersDesc;\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "pNBL->Status = NDIS_STATUS_SUCCESS;",
+      "new": "pNBL->Status = NDIS_STATUS_SUCCESS; pNBL->MiniportReserved[0] = pBuffersDesc;"
+    }
+  ],
+  "fixed_code": "tPacketIndicationType ParaNdis_PrepareReceivedPacket(\n    PARANDIS_ADAPTER *pContext,\n    pRxNetDescriptor pBuffersDesc,\n    PUINT            pnCoalescedSegmentsCount)\n{\n    PMDL pMDL = pBuffersDesc->Holder;\n    PNET_BUFFER_LIST pNBL = NULL;\n    *pnCoalescedSegmentsCount = 1;\n\n    if (pMDL)\n    {\n        ULONG nBytesStripped = 0;\n        PNET_PACKET_INFO pPacketInfo = &pBuffersDesc->PacketInfo;\n\n        if (pContext->ulPriorityVlanSetting && pPacketInfo->hasVlanHeader)\n        {\n            nBytesStripped = ParaNdis_StripVlanHeaderMoveHead(pPacketInfo);\n        }\n\n        ParaNdis_PadPacketToMinimalLength(pPacketInfo);\n        ParaNdis_AdjustRxBufferHolderLength(pBuffersDesc, nBytesStripped);\n        pNBL = NdisAllocateNetBufferAndNetBufferList(pContext->BufferListsPool, 0, 0, pMDL, nBytesStripped, pPacketInfo->dataLength);\n\n        if (pNBL)\n        {\n            virtio_net_hdr_basic *pHeader = (virtio_net_hdr_basic *) pBuffersDesc->PhysicalPages[0].Virtual;\n            tChecksumCheckResult csRes;\n            pNBL->SourceHandle = pContext->MiniportHandle;\n            NBLSetRSSInfo(pContext, pNBL, pPacketInfo);\n            NBLSet8021QInfo(pContext, pNBL, pPacketInfo);\n\n            pNBL->MiniportReserved[0] = pBuffersDesc;\n\n#if PARANDIS_SUPPORT_RSC\n            if(pHeader->gso_type != VIRTIO_NET_HDR_GSO_NONE)\n            {\n                *pnCoalescedSegmentsCount = PktGetTCPCoalescedSegmentsCount(pPacketInfo, pContext->MaxPacketSize.nMaxDataSize);\n                NBLSetRSCInfo(pContext, pNBL, pPacketInfo, *pnCoalescedSegmentsCount);\n            }\n            else\n#endif\n            {\n                csRes = ParaNdis_CheckRxChecksum(\n                    pContext,\n                    pHeader->flags,\n                    &pBuffersDesc->PhysicalPages[PARANDIS_FIRST_RX_DATA_PAGE],\n                    pPacketInfo->dataLength,\n                    nBytesStripped);\n                if (csRes.value)\n                {\n                    NDIS_TCP_IP_CHECKSUM_NET_BUFFER_LIST_INFO qCSInfo;\n                    qCSInfo.Value = NULL;\n                    qCSInfo.Receive.IpChecksumFailed = csRes.flags.IpFailed;\n                    qCSInfo.Receive.IpChecksumSucceeded = csRes.flags.IpOK;\n                    qCSInfo.Receive.TcpChecksumFailed = csRes.flags.TcpFailed;\n                    qCSInfo.Receive.TcpChecksumSucceeded = csRes.flags.TcpOK;\n                    qCSInfo.Receive.UdpChecksumFailed = csRes.flags.UdpFailed;\n                    qCSInfo.Receive.UdpChecksumSucceeded = csRes.flags.UdpOK;\n                    NET_BUFFER_LIST_INFO(pNBL, TcpIpChecksumNetBufferListInfo) = qCSInfo.Value;\n                    DPrintf(1, (\"Reporting CS %X->%X\\n\", csRes.value, (ULONG)(ULONG_PTR)qCSInfo.Value));\n                }\n            }\n            pNBL->Status = NDIS_STATUS_SUCCESS; pNBL->MiniportReserved[0] = pBuffersDesc;\n#if defined(ENABLE_HISTORY_LOG)\n            {\n                tTcpIpPacketParsingResult packetReview = ParaNdis_CheckSumVerify(\n                    RtlOffsetToPointer(pPacketInfo->headersBuffer, ETH_HEADER_SIZE),\n                    pPacketInfo->dataLength,\n                    pcrIpChecksum | pcrTcpChecksum | pcrUdpChecksum,\n                    __FUNCTION__\n                    );\n                ParaNdis_DebugHistory(pContext, hopPacketReceived, pNBL, pPacketInfo->dataLength, (ULONG)(ULONG_PTR)qInfo.Value, packetReview.value);\n            }\n#endif\n        }\n    }\n    return pNBL;\n}",
+  "seconds": 55.913,
+  "attempts": 1,
+  "utc": "2026-12-15T07:42:34+00:00",
+  "sha256": "59f243307f9818bb5103da9c9bdfa7b9519bd8d13766734aa47c9fc4105787f6",
+  "idx": 8890,
+  "pair_id": "8890:8891",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

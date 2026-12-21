@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 437,
+  "completion_tokens": 3513,
+  "total_tokens": 3950,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 3441,
+  "content_preview": "{\"edits\":[{\"old\":\"\\tput_device(&adpt->phydev->mdio.dev);\\n\\tmdiobus_unregister(adpt->mii_bus);\",\"new\":\"\\tmdiobus_unregister(adpt->mii_bus);\\n\\tput_device(&adpt->phydev->mdio.dev);\"}]}",
+  "edits": [
+    {
+      "old": "\tput_device(&adpt->phydev->mdio.dev);\n\tmdiobus_unregister(adpt->mii_bus);",
+      "new": "\tmdiobus_unregister(adpt->mii_bus);\n\tput_device(&adpt->phydev->mdio.dev);"
+    }
+  ],
+  "fixed_code": "static int emac_remove(struct platform_device *pdev)\n{\n\tstruct net_device *netdev = dev_get_drvdata(&pdev->dev);\n\tstruct emac_adapter *adpt = netdev_priv(netdev);\n\n\tunregister_netdev(netdev);\n\tnetif_napi_del(&adpt->rx_q.napi);\n\n\temac_clks_teardown(adpt);\n\n\tmdiobus_unregister(adpt->mii_bus);\n\tput_device(&adpt->phydev->mdio.dev);\n\n\tif (adpt->phy.digital)\n\t\tiounmap(adpt->phy.digital);\n\tiounmap(adpt->phy.base);\n\n\tfree_netdev(netdev);\n\n\treturn 0;\n}\n",
+  "seconds": 20.904,
+  "attempts": 1,
+  "utc": "2026-12-15T07:44:09+00:00",
+  "sha256": "9d88d14fa3f75ffdc92e343023218193e4a3d71540b326ba504c1a8e28781363",
+  "idx": 1002,
+  "pair_id": "1002:1003",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

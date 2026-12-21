@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 576,
+  "completion_tokens": 100,
+  "total_tokens": 676,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010864,
+  "opencode_list_cost": 0.00010864,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    ctx->last_error = PJMEDIA_SDP_EINMEDIA;\\n\\n    /* check the equal sign */\\n    if (*(scanner->curptr+1) != '=') {\",\"new\":\"    ctx->last_error = PJMEDIA_SDP_EINMEDIA;\\n\\n    /* check the equal sign */\\n    if (*scanner->curptr != 'm' || *(scanner->curptr+1) != '=') {\"}]}",
+  "edits": [
+    {
+      "old": "    ctx->last_error = PJMEDIA_SDP_EINMEDIA;\n\n    /* check the equal sign */\n    if (*(scanner->curptr+1) != '=') {",
+      "new": "    ctx->last_error = PJMEDIA_SDP_EINMEDIA;\n\n    /* check the equal sign */\n    if (*scanner->curptr != 'm' || *(scanner->curptr+1) != '=') {"
+    }
+  ],
+  "fixed_code": "static void parse_media(pj_scanner *scanner, pjmedia_sdp_media *med,\n\t\t\tvolatile parse_context *ctx)\n{\n    pj_str_t str;\n\n    ctx->last_error = PJMEDIA_SDP_EINMEDIA;\n\n    /* check the equal sign */\n    if (*scanner->curptr != 'm' || *(scanner->curptr+1) != '=') {\n\ton_scanner_error(scanner);\n\treturn;\n    }\n\n    /* m= */\n    pj_scan_advance_n(scanner, 2, SKIP_WS);\n\n    /* type */\n    pj_scan_get_until_ch(scanner, ' ', &med->desc.media);\n    pj_scan_get_char(scanner);\n\n    /* port */\n    pj_scan_get(scanner, &cs_token, &str);\n    med->desc.port = (unsigned short)pj_strtoul(&str);\n    if (*scanner->curptr == '/') {\n\t/* port count */\n\tpj_scan_get_char(scanner);\n\tpj_scan_get(scanner, &cs_token, &str);\n\tmed->desc.port_count = pj_strtoul(&str);\n\n    } else {\n\tmed->desc.port_count = 0;\n    }\n\n    if (pj_scan_get_char(scanner) != ' ') {\n\tPJ_THROW(SYNTAX_ERROR);\n    }\n\n    /* transport */\n    pj_scan_get_until_chr(scanner, \" \\t\\r\\n\", &med->desc.transport);\n\n    /* format list */\n    med->desc.fmt_count = 0;\n    while (*scanner->curptr == ' ') {\n\tpj_str_t fmt;\n\n\tpj_scan_get_char(scanner);\n\n\t/* Check again for the end of the line */\n\tif ((*scanner->curptr == '\\r') || (*scanner->curptr == '\\n'))\n\t\tbreak;\n\n\tpj_scan_get(scanner, &cs_token, &fmt);\n\tif (med->desc.fmt_count < PJMEDIA_MAX_SDP_FMT)\n\t    med->desc.fmt[med->desc.fmt_count++] = fmt;\n\telse\n\t    PJ_PERROR(2,(THIS_FILE, PJ_ETOOMANY, \n\t\t         \"Error adding SDP media format %.*s, \"\n\t\t\t \"format is ignored\",\n\t\t\t (int)fmt.slen, fmt.ptr));\n    }\n\n    /* We've got what we're looking for, skip anything until newline */\n    pj_scan_skip_line(scanner);\n}",
+  "seconds": 6.078,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:33+00:00",
+  "sha256": "7199500b78fc2335363267ee25f749d37464f9e15600ad94cf7ce740e1e7e071",
+  "idx": 15922,
+  "pair_id": "15922:15928",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

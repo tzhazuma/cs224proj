@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 301,
+  "completion_tokens": 59,
+  "total_tokens": 360,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 5.866e-05,
+  "opencode_list_cost": 5.866e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  *state = CCS_VALUE;\\n  *type  = CCV_CLASS;\\n  return 0;\",\"new\":\"  *state = CCS_VALUE;\\n  *type  = CCV_CODE_POINT;\\n  return 0;\"}]}",
+  "edits": [
+    {
+      "old": "  *state = CCS_VALUE;\n  *type  = CCV_CLASS;\n  return 0;",
+      "new": "  *state = CCS_VALUE;\n  *type  = CCV_CODE_POINT;\n  return 0;"
+    }
+  ],
+  "fixed_code": "next_state_class(CClassNode* cc, OnigCodePoint* vs, enum CCVALTYPE* type,\n\t\t enum CCSTATE* state, ScanEnv* env)\n{\n  int r;\n\n  if (*state == CCS_RANGE)\n    return ONIGERR_CHAR_CLASS_VALUE_AT_END_OF_RANGE;\n\n  if (*state == CCS_VALUE && *type != CCV_CLASS) {\n    if (*type == CCV_SB)\n      BITSET_SET_BIT(cc->bs, (int )(*vs));\n    else if (*type == CCV_CODE_POINT) {\n      r = add_code_range(&(cc->mbuf), env, *vs, *vs);\n      if (r < 0) return r;\n    }\n  }\n\n  *state = CCS_VALUE;\n  *type  = CCV_CODE_POINT;\n  return 0;\n}",
+  "seconds": 4.745,
+  "attempts": 1,
+  "utc": "2026-12-15T07:28:45+00:00",
+  "sha256": "49eef87605a1ea3994e0217a315468422c1bd561105c4348a136c3acd9c6195e",
+  "idx": 11340,
+  "pair_id": "11340:11341",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

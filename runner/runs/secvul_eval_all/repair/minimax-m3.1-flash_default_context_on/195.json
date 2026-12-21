@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 438,
+  "completion_tokens": 607,
+  "total_tokens": 1045,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 533,
+  "content_preview": "{\"edits\":[{\"old\":\"\\tbuf_code = (char *)MALLOC(10);\\n \\n \\t/* Status-Code extraction */\",\"new\":\"\\tbuf_code = (char *)MALLOC(10);\\n\\tbuf_code[0] = '\\\\0';\\n \\n \\t/* Status-Code extraction */\"}]}",
+  "edits": [
+    {
+      "old": "\tbuf_code = (char *)MALLOC(10);\n \n \t/* Status-Code extraction */",
+      "new": "\tbuf_code = (char *)MALLOC(10);\n\tbuf_code[0] = '\\0';\n \n \t/* Status-Code extraction */"
+    }
+  ],
+  "fixed_code": " int extract_status_code(char *buffer, size_t size)\n {\n\tchar *buf_code;\n\tchar *begin;\n \tchar *end = buffer + size;\n\tsize_t inc = 0;\n\tint code;\n\t/* Allocate the room */\n\tbuf_code = (char *)MALLOC(10);\n\tbuf_code[0] = '\\0';\n \n \t/* Status-Code extraction */\n\twhile (buffer < end && *buffer++ != ' ') ;\n\tbegin = buffer;\n\twhile (buffer < end && *buffer++ != ' ')\n\t\tinc++;\n\tstrncat(buf_code, begin, inc);\n\tcode = atoi(buf_code);\n\tFREE(buf_code);\n \treturn code;\n }\n",
+  "seconds": 5.043,
+  "attempts": 1,
+  "utc": "2026-12-15T07:50:57+00:00",
+  "sha256": "f0c90c6b5132f663e49cab30365d893b23f21774d36211adde00aa349f224f5c",
+  "idx": 19923,
+  "pair_id": "19923:19924",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

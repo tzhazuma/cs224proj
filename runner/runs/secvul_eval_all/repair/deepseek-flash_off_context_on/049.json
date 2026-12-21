@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 226,
+  "completion_tokens": 76,
+  "total_tokens": 302,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.54e-05,
+  "opencode_list_cost": 0.000159,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"          base::Unretained(\\n              process_->GetStoragePartition()->GetURLRequestContext()),\\n           std::move(callback)));\",\"new\":\"          base::Unretained(\\n              process_->GetStoragePartition()->GetURLRequestContext()),\\n          std::move(callback)));\"}]}",
+  "edits": [
+    {
+      "old": "          base::Unretained(\n              process_->GetStoragePartition()->GetURLRequestContext()),\n           std::move(callback)));",
+      "new": "          base::Unretained(\n              process_->GetStoragePartition()->GetURLRequestContext()),\n          std::move(callback)));"
+    }
+  ],
+  "fixed_code": " void NetworkHandler::ClearBrowserCookies(\n     std::unique_ptr<ClearBrowserCookiesCallback> callback) {\n  if (!process_) {\n     callback->sendFailure(Response::InternalError());\n     return;\n   }\n\n  BrowserThread::PostTask(\n       BrowserThread::IO, FROM_HERE,\n       base::BindOnce(\n           &ClearCookiesOnIO,\n          base::Unretained(\n              process_->GetStoragePartition()->GetURLRequestContext()),\n          std::move(callback)));\n }\n",
+  "seconds": 4.951,
+  "attempts": 1,
+  "utc": "2026-12-15T07:29:02+00:00",
+  "sha256": "1adc779633e7503871aa712ade0ad56c90726d76ddaaa955027dc44ba46b0984",
+  "idx": 23247,
+  "pair_id": "23247:23259",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

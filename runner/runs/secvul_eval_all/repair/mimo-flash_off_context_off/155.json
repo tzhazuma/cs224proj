@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 251,
+  "completion_tokens": 323,
+  "total_tokens": 574,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00012558,
+  "opencode_list_cost": 0.00012558,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"size_t NormalPage::objectPayloadSizeForTesting() {\\n  size_t objectPayloadSize = 0;\\n  Address headerAddress = payload();\\n  markAsSwept();\\n  ASSERT(headerAddress != payloadEnd());\\n  do {\\n     HeapObjectHeader* header =\\n         reinterpret_cast<HeapObjectHeader*>(headerAddress);\\n     if (!header->isFree()) {\\n      ASSERT(header->checkHeader());\\n       objectPayloadSize += header->payloadSize();\\n     }\\n     ASSERT(header->size() < blinkPagePayloadSize());\\n    headerAddress += header->size();\\n    ASSERT(headerAddress <= payloadEnd());\\n  } while (headerAddress < payloadEnd());\\n  return objectPayloadSize;\\n}\",\"new\":\"size_t NormalPage::objectPayloadSizeForTesting() {\\n  size_t objectPayloadSize = 0;\\n  Address headerAddress = payload();\\n  markAsSwept();\\n  ASSERT(headerAddress != payloadEnd());\\n  while (headerAddress < payloadEnd()) {\\n    HeapObjectHeader* header =\\n        reinterpret_cast<HeapObjectHeader*>(headerAddress);\\n    ASSERT(header->checkHeader",
+  "edits": [
+    {
+      "old": "size_t NormalPage::objectPayloadSizeForTesting() {\n  size_t objectPayloadSize = 0;\n  Address headerAddress = payload();\n  markAsSwept();\n  ASSERT(headerAddress != payloadEnd());\n  do {\n     HeapObjectHeader* header =\n         reinterpret_cast<HeapObjectHeader*>(headerAddress);\n     if (!header->isFree()) {\n      ASSERT(header->checkHeader());\n       objectPayloadSize += header->payloadSize();\n     }\n     ASSERT(header->size() < blinkPagePayloadSize());\n    headerAddress += header->size();\n    ASSERT(headerAddress <= payloadEnd());\n  } while (headerAddress < payloadEnd());\n  return objectPayloadSize;\n}",
+      "new": "size_t NormalPage::objectPayloadSizeForTesting() {\n  size_t objectPayloadSize = 0;\n  Address headerAddress = payload();\n  markAsSwept();\n  ASSERT(headerAddress != payloadEnd());\n  while (headerAddress < payloadEnd()) {\n    HeapObjectHeader* header =\n        reinterpret_cast<HeapObjectHeader*>(headerAddress);\n    ASSERT(header->checkHeader());\n    if (!header->isFree())\n      objectPayloadSize += header->payloadSize();\n    headerAddress += header->size();\n  }\n  ASSERT(headerAddress == payloadEnd());\n  return objectPayloadSize;\n}"
+    }
+  ],
+  "fixed_code": "size_t NormalPage::objectPayloadSizeForTesting() {\n  size_t objectPayloadSize = 0;\n  Address headerAddress = payload();\n  markAsSwept();\n  ASSERT(headerAddress != payloadEnd());\n  while (headerAddress < payloadEnd()) {\n    HeapObjectHeader* header =\n        reinterpret_cast<HeapObjectHeader*>(headerAddress);\n    ASSERT(header->checkHeader());\n    if (!header->isFree())\n      objectPayloadSize += header->payloadSize();\n    headerAddress += header->size();\n  }\n  ASSERT(headerAddress == payloadEnd());\n  return objectPayloadSize;\n}\n",
+  "seconds": 12.054,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:42+00:00",
+  "sha256": "98b745f4ee6eb394100beb0698bad65038d189bc64287b6263f900d232165f67",
+  "idx": 23208,
+  "pair_id": "23208:23217",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

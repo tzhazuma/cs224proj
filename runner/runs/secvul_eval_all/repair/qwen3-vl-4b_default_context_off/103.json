@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 427,
+  "completion_tokens": 53,
+  "total_tokens": 480,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);\",\"new\":\"roi.roi_map = (uint8_t *)calloc(roi.rows * roi.cols, sizeof(uint8_t));\"}]}",
+  "edits": [
+    {
+      "old": "roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);",
+      "new": "roi.roi_map = (uint8_t *)calloc(roi.rows * roi.cols, sizeof(uint8_t));"
+    }
+  ],
+  "fixed_code": " static void set_roi_map(const vpx_codec_enc_cfg_t *cfg,\n                         vpx_codec_ctx_t *codec) {\n   unsigned int i;\n  vpx_roi_map_t roi = {0};\n \n   roi.rows = (cfg->g_h + 15) / 16;\n   roi.cols = (cfg->g_w + 15) / 16;\n\n  roi.delta_q[0] = 0;\n  roi.delta_q[1] = -2;\n  roi.delta_q[2] = -4;\n  roi.delta_q[3] = -6;\n\n  roi.delta_lf[0] = 0;\n  roi.delta_lf[1] = 1;\n  roi.delta_lf[2] = 2;\n  roi.delta_lf[3] = 3;\n\n  roi.static_threshold[0] = 1500;\n  roi.static_threshold[1] = 1000;\n  roi.static_threshold[2] = 500;\n  roi.static_threshold[3] = 0;\n\n  roi.roi_map = (uint8_t *)calloc(roi.rows * roi.cols, sizeof(uint8_t));\n for (i = 0; i < roi.rows * roi.cols; ++i)\n    roi.roi_map[i] = i % 4;\n\n if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))\n    die_codec(codec, \"Failed to set ROI map\");\n\n  free(roi.roi_map);\n}\n",
+  "seconds": 12.436,
+  "attempts": 1,
+  "utc": "2026-12-15T07:44:42+00:00",
+  "sha256": "594a1ad74593aab96496a7c8e739a20dcf139f9757d4a40d3500ddd73971bb45",
+  "idx": 25248,
+  "pair_id": "25248:25253",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

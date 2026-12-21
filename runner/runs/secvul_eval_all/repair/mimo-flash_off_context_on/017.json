@@ -1,0 +1,34 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 3603,
+  "completion_tokens": 859,
+  "total_tokens": 4462,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00073616,
+  "opencode_list_cost": 0.00073616,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"            case MESSAGE_MH_REQUEST_SRC_SPECIFIC : {\\n            if(!ndo->ndo_vflag)\\n                ND_PRINT((ndo, \\\" ss-mh-request\\\"));\\n            else {\\n                int rc, parsed_len = 14;\\n                u_short seqno;\\n                u_char ae, plen, src_plen, prefix[16], src_prefix[16], hopc;\\n                const u_char *router_id = NULL;\\n                ND_PRINT((ndo, \\\"\\\\n\\\\tSS-MH-Request \\\"));\\n                if(len < 14) goto invalid;\\n                ae = message[2];\\n                plen = message[3];\\n                seqno = EXTRACT_16BITS(message + 4);\\n                hopc = message[6];\\n                src_plen = message[7];\\n                router_id = message + 8;\\n                rc = network_prefix(ae, plen, 0, message + 2 + parsed_len,\\n                                    NULL, len - parsed_len, prefix);\\n                if(rc < 0) goto invalid;\\n                if(ae == 1)\\n                    plen += 96;\\n                parsed_l",
+  "edits": [
+    {
+      "old": "            case MESSAGE_MH_REQUEST_SRC_SPECIFIC : {\n            if(!ndo->ndo_vflag)\n                ND_PRINT((ndo, \" ss-mh-request\"));\n            else {\n                int rc, parsed_len = 14;\n                u_short seqno;\n                u_char ae, plen, src_plen, prefix[16], src_prefix[16], hopc;\n                const u_char *router_id = NULL;\n                ND_PRINT((ndo, \"\\n\\tSS-MH-Request \"));\n                if(len < 14) goto invalid;\n                ae = message[2];\n                plen = message[3];\n                seqno = EXTRACT_16BITS(message + 4);\n                hopc = message[6];\n                src_plen = message[7];\n                router_id = message + 8;\n                rc = network_prefix(ae, plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    plen += 96;\n                parsed_len += rc;\n                rc = network_prefix(ae, src_plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, src_prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    src_plen += 96;\n                ND_PRINT((ndo, \"(%u hops) for (%s, \",\n                          hopc, format_prefix(ndo, prefix, plen)));\n                ND_PRINT((ndo, \"%s) seqno %u id %s\",\n                          format_prefix(ndo, src_prefix, src_plen),\n                          seqno, format_id(router_id)));\n            }\n        }\n            break;",
+      "new": "        case MESSAGE_MH_REQUEST_SRC_SPECIFIC : {\n            if(!ndo->ndo_vflag)\n                ND_PRINT((ndo, \" ss-mh-request\"));\n            else {\n                int rc, parsed_len = 14;\n                u_short seqno;\n                u_char ae, plen, src_plen, prefix[16], src_prefix[16], hopc;\n                const u_char *router_id = NULL;\n                ND_PRINT((ndo, \"\\n\\tSS-MH-Request \"));\n                if(len < 14) goto invalid;\n                ae = message[2];\n                plen = message[3];\n                seqno = EXTRACT_16BITS(message + 4);\n                hopc = message[6];\n                src_plen = message[7];\n                router_id = message + 8;\n                rc = network_prefix(ae, plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    plen += 96;\n                parsed_len += rc;\n                rc = network_prefix(ae, src_plen, 0, message + 2 + parsed_len,\n                                    NULL, len - parsed_len, src_prefix);\n                if(rc < 0) goto invalid;\n                if(ae == 1)\n                    src_plen += 96;\n                parsed_len += rc;\n                ND_PRINT((ndo, \"(%u hops) for (%s, \",\n                          hopc, format_prefix(ndo, prefix, plen)));\n                ND_PRINT((ndo, \"%s) seqno %u id %s\",\n                          format_prefix(ndo, src_prefix, src_plen),\n                          seqno, format_id(router_id)));\n            }\n        }\n            break;"
+    }
+  ],
+  "seconds": 14.227,
+  "attempts": 1,
+  "utc": "2026-12-15T07:26:36+00:00",
+  "sha256": "8662201c45931ff36d29af13238e5755dfc8c94d2f4378a15afa71111431c828",
+  "idx": 20228,
+  "pair_id": "20228:20229",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

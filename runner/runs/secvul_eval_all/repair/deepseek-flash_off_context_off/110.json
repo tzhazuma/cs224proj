@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 585,
+  "completion_tokens": 281,
+  "total_tokens": 866,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00030762,
+  "opencode_list_cost": 0.0005127,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \"    LocalFrame* frame = contextDocument->frame();\\n\\n    bool shouldBypassMainWorldContentSecurityPolicy = (frame && frame->script().shouldBypassMainWorldContentSecurityPolicy()) || elementDocument->contentSecurityPolicy()->allowScriptNonce(m_element->fastGetAttribute(HTMLNames::nonceAttr)) || elementDocument->contentSecurityPolicy()->allowScriptHash(sourceCode.source());\\n\\n     if (!m_isExternalScript && (!shouldBypassMainWorldContentSecurityPolicy && !elementDocument->contentSecurityPolicy()->allowInlineScript(elementDocument->url(), m_startLineNumber)))\",\n      \"new\": \"    LocalFrame* frame = contextDocument->frame();\\n\\n    bool shouldBypassMainWorldContentSecurityPolicy = (frame && frame->script().shouldBypassMainWorldContentSecurityPolicy()) || elementDocument->contentSecurityPolicy()->allowScriptNonce(m_element->fastGetAttribute(HTMLNames::nonceAttr)) || elementDocument->contentSecurityPolicy()->allowScriptHash(sourceCode.source());\\n\\n    if ",
+  "edits": [
+    {
+      "old": "    LocalFrame* frame = contextDocument->frame();\n\n    bool shouldBypassMainWorldContentSecurityPolicy = (frame && frame->script().shouldBypassMainWorldContentSecurityPolicy()) || elementDocument->contentSecurityPolicy()->allowScriptNonce(m_element->fastGetAttribute(HTMLNames::nonceAttr)) || elementDocument->contentSecurityPolicy()->allowScriptHash(sourceCode.source());\n\n     if (!m_isExternalScript && (!shouldBypassMainWorldContentSecurityPolicy && !elementDocument->contentSecurityPolicy()->allowInlineScript(elementDocument->url(), m_startLineNumber)))",
+      "new": "    LocalFrame* frame = contextDocument->frame();\n\n    bool shouldBypassMainWorldContentSecurityPolicy = (frame && frame->script().shouldBypassMainWorldContentSecurityPolicy()) || elementDocument->contentSecurityPolicy()->allowScriptNonce(m_element->fastGetAttribute(HTMLNames::nonceAttr)) || elementDocument->contentSecurityPolicy()->allowScriptHash(sourceCode.source());\n\n    if (!m_isExternalScript && !shouldBypassMainWorldContentSecurityPolicy && !elementDocument->contentSecurityPolicy()->allowInlineScript(elementDocument->url(), m_startLineNumber))"
+    }
+  ],
+  "fixed_code": "void ScriptLoader::executeScript(const ScriptSourceCode& sourceCode)\n{\n    ASSERT(m_alreadyStarted);\n\n    if (sourceCode.isEmpty())\n        return;\n\n    RefPtr<Document> elementDocument(m_element->document());\n    RefPtr<Document> contextDocument = elementDocument->contextDocument().get();\n    if (!contextDocument)\n        return;\n\n    LocalFrame* frame = contextDocument->frame();\n\n    bool shouldBypassMainWorldContentSecurityPolicy = (frame && frame->script().shouldBypassMainWorldContentSecurityPolicy()) || elementDocument->contentSecurityPolicy()->allowScriptNonce(m_element->fastGetAttribute(HTMLNames::nonceAttr)) || elementDocument->contentSecurityPolicy()->allowScriptHash(sourceCode.source());\n\n    if (!m_isExternalScript && !shouldBypassMainWorldContentSecurityPolicy && !elementDocument->contentSecurityPolicy()->allowInlineScript(elementDocument->url(), m_startLineNumber))\n         return;\n \n    if (m_isExternalScript && m_resource && !m_resource->mimeTypeAllowedByNosniff()) {\n        contextDocument->addConsoleMessage(SecurityMessageSource, ErrorMessageLevel, \"Refused to execute script from '\" + m_resource->url().elidedString() + \"' because its MIME type ('\" + m_resource->mimeType() + \"') is not executable, and strict MIME type checking is enabled.\");\n        return;\n     }\n \n     if (frame) {\n        const bool isImportedScript = contextDocument != elementDocument;\n        IgnoreDestructiveWriteCountIncrementer ignoreDestructiveWriteCountIncrementer(m_isExternalScript || isImportedScript ? contextDocument.get() : 0);\n\n        if (isHTMLScriptLoader(m_element))\n            contextDocument->pushCurrentScript(toHTMLScriptElement(m_element));\n\n        AccessControlStatus corsCheck = NotSharableCrossOrigin;\n        if (sourceCode.resource() && sourceCode.resource()->passesAccessControlCheck(m_element->document().securityOrigin()))\n            corsCheck = SharableCrossOrigin;\n\n        frame->script().executeScriptInMainWorld(sourceCode, corsCheck);\n\n        if (isHTMLScriptLoader(m_element)) {\n            ASSERT(contextDocument->currentScript() == m_element);\n            contextDocument->popCurrentScript();\n        }\n    }\n}\n",
+  "seconds": 3.584,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:43+00:00",
+  "sha256": "cdf28a4b0cc243b8068b030064dc8726c4db63767e78a7f9cb57674219ece31a",
+  "idx": 21628,
+  "pair_id": "21628:21629",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

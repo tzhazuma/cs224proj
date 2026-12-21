@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 830,
+  "completion_tokens": 497,
+  "total_tokens": 1327,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00050724,
+  "opencode_list_cost": 0.0008454,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\t\\tif (lastBorder) {\\n\\t\\t\\t\\tif ((c != border) && (c != color)) {\\n\\t\\t\\t\\t\\tgdImageFillToBorder (im, i, y - 1, border, color);\\n\\t\\t\\t\\t\\tlastBorder = 0;\\n\\t\\t\\t\\t}\\n\\t\\t\\t} else if ((c == border) || (c == color)) {\\n\\t\\t\\t\\tlastBorder = 1;\\n\\t\\t\\t}\",\"new\":\"\\t\\t\\tif (lastBorder) {\\n\\t\\t\\t\\tif ((c != border) && (c != color)) {\\n\\t\\t\\t\\t\\tgdImageFillToBorder (im, i, y - 1, border, color);\\n\\t\\t\\t\\t\\tlastBorder = 0;\\n\\t\\t\\t\\t}\\n\\t\\t\\t} else if ((c == border) || (c == color)) {\\n\\t\\t\\t\\tlastBorder = 1;\\n\\t\\t\\t}\\n\\t\\t}\"},{\"old\":\"\\t\\t\\tif (lastBorder) {\\n\\t\\t\\t\\tif ((c != border) && (c != color)) {\\n\\t\\t\\t\\t\\tgdImageFillToBorder (im, i, y + 1, border, color);\\n\\t\\t\\t\\t\\tlastBorder = 0;\\n\\t\\t\\t\\t}\\n\\t\\t\\t} else if ((c == border) || (c == color)) {\\n\\t\\t\\t\\tlastBorder = 1;\\n\\t\\t\\t}\\n\\t\\t}\\n\\t}\\n\\tim->alphaBlendingFlag = restoreAlphaBleding;\",\"new\":\"\\t\\t\\tif (lastBorder) {\\n\\t\\t\\t\\tif ((c != border) && (c != color)) {\\n\\t\\t\\t\\t\\tgdImageFillToBorder (im, i, y + 1, border, ",
+  "edits": [
+    {
+      "old": "\t\t\tif (lastBorder) {\n\t\t\t\tif ((c != border) && (c != color)) {\n\t\t\t\t\tgdImageFillToBorder (im, i, y - 1, border, color);\n\t\t\t\t\tlastBorder = 0;\n\t\t\t\t}\n\t\t\t} else if ((c == border) || (c == color)) {\n\t\t\t\tlastBorder = 1;\n\t\t\t}",
+      "new": "\t\t\tif (lastBorder) {\n\t\t\t\tif ((c != border) && (c != color)) {\n\t\t\t\t\tgdImageFillToBorder (im, i, y - 1, border, color);\n\t\t\t\t\tlastBorder = 0;\n\t\t\t\t}\n\t\t\t} else if ((c == border) || (c == color)) {\n\t\t\t\tlastBorder = 1;\n\t\t\t}\n\t\t}"
+    },
+    {
+      "old": "\t\t\tif (lastBorder) {\n\t\t\t\tif ((c != border) && (c != color)) {\n\t\t\t\t\tgdImageFillToBorder (im, i, y + 1, border, color);\n\t\t\t\t\tlastBorder = 0;\n\t\t\t\t}\n\t\t\t} else if ((c == border) || (c == color)) {\n\t\t\t\tlastBorder = 1;\n\t\t\t}\n\t\t}\n\t}\n\tim->alphaBlendingFlag = restoreAlphaBleding;",
+      "new": "\t\t\tif (lastBorder) {\n\t\t\t\tif ((c != border) && (c != color)) {\n\t\t\t\t\tgdImageFillToBorder (im, i, y + 1, border, color);\n\t\t\t\t\tlastBorder = 0;\n\t\t\t\t}\n\t\t\t} else if ((c == border) || (c == color)) {\n\t\t\t\tlastBorder = 1;\n\t\t\t}\n\t\t}\n\t}\n\tim->alphaBlendingFlag = restoreAlphaBleding;\n}"
+    }
+  ],
+  "fixed_code": "BGD_DECLARE(void) gdImageFillToBorder (gdImagePtr im, int x, int y, int border, int color)\n{\n\tint lastBorder;\n\t/* Seek left */\n\tint leftLimit, rightLimit;\n\tint i;\n\tint restoreAlphaBleding;\n\n\tif (border < 0) {\n\t\t/* Refuse to fill to a non-solid border */\n\t\treturn;\n\t}\n\n\tleftLimit = (-1);\n\n\trestoreAlphaBleding = im->alphaBlendingFlag;\n\tim->alphaBlendingFlag = 0;\n\n\tif (x >= im->sx) {\n\t\tx = im->sx - 1;\n\t} else if (x < 0) {\n\t\tx = 0;\n\t}\n\tif (y >= im->sy) {\n\t\ty = im->sy - 1;\n\t} else if (y < 0) {\n\t\ty = 0;\n\t}\n\t\n\tfor (i = x; (i >= 0); i--) {\n\t\tif (gdImageGetPixel (im, i, y) == border) {\n\t\t\tbreak;\n\t\t}\n\t\tgdImageSetPixel (im, i, y, color);\n\t\tleftLimit = i;\n\t}\n\tif (leftLimit == (-1)) {\n\t\tim->alphaBlendingFlag = restoreAlphaBleding;\n\t\treturn;\n\t}\n\t/* Seek right */\n\trightLimit = x;\n\tfor (i = (x + 1); (i < im->sx); i++) {\n\t\tif (gdImageGetPixel (im, i, y) == border) {\n\t\t\tbreak;\n\t\t}\n\t\tgdImageSetPixel (im, i, y, color);\n\t\trightLimit = i;\n\t}\n\t/* Look at lines above and below and start paints */\n\t/* Above */\n\tif (y > 0) {\n\t\tlastBorder = 1;\n\t\tfor (i = leftLimit; (i <= rightLimit); i++) {\n\t\t\tint c;\n\t\t\tc = gdImageGetPixel (im, i, y - 1);\n\t\t\tif (lastBorder) {\n\t\t\t\tif ((c != border) && (c != color)) {\n\t\t\t\t\tgdImageFillToBorder (im, i, y - 1, border, color);\n\t\t\t\t\tlastBorder = 0;\n\t\t\t\t}\n\t\t\t} else if ((c == border) || (c == color)) {\n\t\t\t\tlastBorder = 1;\n\t\t\t}\n\t\t}\n\t\t}\n\t}\n\t/* Below */\n\tif (y < ((im->sy) - 1)) {\n\t\tlastBorder = 1;\n\t\tfor (i = leftLimit; (i <= rightLimit); i++) {\n\t\t\tint c = gdImageGetPixel (im, i, y + 1);\n\t\t\tif (lastBorder) {\n\t\t\t\tif ((c != border) && (c != color)) {\n\t\t\t\t\tgdImageFillToBorder (im, i, y + 1, border, color);\n\t\t\t\t\tlastBorder = 0;\n\t\t\t\t}\n\t\t\t} else if ((c == border) || (c == color)) {\n\t\t\t\tlastBorder = 1;\n\t\t\t}\n\t\t}\n\t}\n\tim->alphaBlendingFlag = restoreAlphaBleding;\n}\n}",
+  "seconds": 5.0,
+  "attempts": 1,
+  "utc": "2026-12-15T07:30:00+00:00",
+  "sha256": "1ad3c9dadb6bb61c74a6f24b5689a449b6601da36f74629d2e9a61d488426b97",
+  "idx": 7734,
+  "pair_id": "7734:7735",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

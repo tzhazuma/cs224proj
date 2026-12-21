@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 292,
+  "completion_tokens": 87,
+  "total_tokens": 379,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0001152,
+  "opencode_list_cost": 0.000192,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tStream_Write_UINT8(s, orderInfo->controlFlags); /* controlFlags (1 byte) */\",\"new\":\"\\tStream_Write_UINT8(s, orderInfo->controlFlags); /* controlFlags (1 byte) */\\n\\tStream_Write_UINT8(s, orderInfo->orderType); /* orderType (1 byte) */\"}]}",
+  "edits": [
+    {
+      "old": "\tStream_Write_UINT8(s, orderInfo->controlFlags); /* controlFlags (1 byte) */",
+      "new": "\tStream_Write_UINT8(s, orderInfo->controlFlags); /* controlFlags (1 byte) */\n\tStream_Write_UINT8(s, orderInfo->orderType); /* orderType (1 byte) */"
+    }
+  ],
+  "fixed_code": "static int update_write_order_info(rdpContext* context, wStream* s, ORDER_INFO* orderInfo,\n                                   size_t offset)\n{\n\tsize_t position;\n\tWINPR_UNUSED(context);\n\tposition = Stream_GetPosition(s);\n\tStream_SetPosition(s, offset);\n\tStream_Write_UINT8(s, orderInfo->controlFlags); /* controlFlags (1 byte) */\n\tStream_Write_UINT8(s, orderInfo->orderType); /* orderType (1 byte) */\n\n\tif (orderInfo->controlFlags & ORDER_TYPE_CHANGE)\n\t\tStream_Write_UINT8(s, orderInfo->orderType); /* orderType (1 byte) */\n\n\tupdate_write_field_flags(s, orderInfo->fieldFlags, orderInfo->controlFlags,\n\t                         PRIMARY_DRAWING_ORDER_FIELD_BYTES[orderInfo->orderType]);\n\tupdate_write_bounds(s, orderInfo);\n\tStream_SetPosition(s, position);\n\treturn 0;\n}",
+  "seconds": 2.533,
+  "attempts": 1,
+  "utc": "2026-12-15T07:32:32+00:00",
+  "sha256": "544a01738dc8a8b3681990928c00ff3a15e56c651dfa095da80403e6e0b96f28",
+  "idx": 7341,
+  "pair_id": "7341:7343",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 391,
+  "completion_tokens": 95,
+  "total_tokens": 486,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"if (!(ret->entry_list && ret->symbol_list && ret->section_list && ret->string_list)) {\",\"new\":\"if (!(ret->entry_list && ret->symbol_list && ret->section_list && ret->string_list)) { try_free_empty_list(ret->entry_list); try_free_empty_list(ret->symbol_list); try_free_empty_list(ret->section_list); try_free_empty_list(ret->string_list); }\"}]}",
+  "edits": [
+    {
+      "old": "if (!(ret->entry_list && ret->symbol_list && ret->section_list && ret->string_list)) {",
+      "new": "if (!(ret->entry_list && ret->symbol_list && ret->section_list && ret->string_list)) { try_free_empty_list(ret->entry_list); try_free_empty_list(ret->symbol_list); try_free_empty_list(ret->section_list); try_free_empty_list(ret->string_list); }"
+    }
+  ],
+  "fixed_code": "LuacBinInfo *luac_build_info(LuaProto *proto) {\n\tif (!proto) {\n\t\tRZ_LOG_ERROR(\"Invalid luac file\\n\");\n\t\treturn NULL;\n\t}\n\n\tLuacBinInfo *ret = RZ_NEW0(LuacBinInfo);\n\tif (!ret) {\n\t\treturn NULL;\n\t}\n\n\tret->entry_list = rz_list_newf((RzListFree)free_rz_addr);\n\tret->symbol_list = rz_list_newf((RzListFree)rz_bin_symbol_free);\n\tret->section_list = rz_list_newf((RzListFree)free_rz_section);\n\tret->string_list = rz_list_newf((RzListFree)free_rz_string);\n\n\tif (!(ret->entry_list && ret->symbol_list && ret->section_list && ret->string_list)) { try_free_empty_list(ret->entry_list); try_free_empty_list(ret->symbol_list); try_free_empty_list(ret->section_list); try_free_empty_list(ret->string_list); }\n\t\ttry_free_empty_list(ret->entry_list);\n\t\ttry_free_empty_list(ret->symbol_list);\n\t\ttry_free_empty_list(ret->section_list);\n\t\ttry_free_empty_list(ret->string_list);\n\t}\n\n\t_luac_build_info(proto, ret);\n\n\t// add entry of main\n\tut64 main_entry_offset;\n\tmain_entry_offset = proto->code_offset + proto->code_skipped;\n\tluac_add_entry(ret->entry_list, main_entry_offset, RZ_BIN_ENTRY_TYPE_PROGRAM);\n\n\treturn ret;\n}",
+  "seconds": 15.129,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:14+00:00",
+  "sha256": "88c738944a2ef33a325af5e99188a3ad48d3664838da81c934c9bf327d979081",
+  "idx": 17834,
+  "pair_id": "17834:17837",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

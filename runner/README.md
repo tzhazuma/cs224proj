@@ -1,5 +1,79 @@
 # SecVulEval 实验运行器
 
+## 八组独立入口
+
+每个入口固定一种配置，默认检测 200 条、修复 200 条。首次可在命令末尾加 `--dry-run` 离线检查。去掉该参数会调用付费 API。
+
+| 模型 | Thinking | 上下文 | 仓库根目录下的命令 |
+|---|---|---|---|
+| flash | 关闭 | 无 | `python runner/flash_thinking_off_context_off.py` |
+| flash | 关闭 | 有 | `python runner/flash_thinking_off_context_on.py` |
+| flash | High | 无 | `python runner/flash_thinking_on_context_off.py` |
+| flash | High | 有 | `python runner/flash_thinking_on_context_on.py` |
+| pro | 关闭 | 无 | `python runner/pro_thinking_off_context_off.py` |
+| pro | 关闭 | 有 | `python runner/pro_thinking_off_context_on.py` |
+| pro | High | 无 | `python runner/pro_thinking_on_context_off.py` |
+| pro | High | 有 | `python runner/pro_thinking_on_context_on.py` |
+
+用 `--task detection` 或 `--task repair` 单独执行一项。每组单独保存断点及同名 `*_summary.json`，单组结果看各任务的 `all`。跨组 PNG 展示八组共同样本。八组共用 50 元累计估算上限，重启不会重置。请保留 runner/runs/deepseek_sec200/budget.sqlite，删除账本将丢失预算记录。Thinking High 上限为 32,768 Token，关闭时为 8,192 Token。
+
+## DeepSeek Sec200 上下文对照与参考修复评测
+
+在仓库根目录运行。检测使用 `datasets/independent_200.json`，修复只给出 `datasets/vulnerable_fixed_200_pairs.json` 中的错误版本。两项各有 Flash/Pro × Thinking 关闭/开启（high）× 无/有上下文八组，每组 200 条，合计 3,200 个请求。
+
+```powershell
+# 离线检查和汇总。PNG 需要 Pillow 和微软雅黑或 Noto Sans CJK
+python runner/deepseek_sec200.py --task both --dry-run
+python runner/sec200_summary.py
+python runner/sec200_summary.py --json-only
+
+# 以下命令会发送基准函数及所选上下文给 DeepSeek，按用量收费
+python runner/deepseek_sec200.py --model flash --thinking off --context both --limit 2
+python runner/deepseek_repair200.py --model pro --thinking on --context on
+python runner/deepseek_sec200.py --task both --workers 2 --budget-cny 50
+```
+
+优先读取环境变量 `DEEPSEEK_API_KEY`，否则读取 Git 忽略的 `runner/deepseek_api_key.json`。模板为 `{"DEEPSEEK_API_KEY":""}`，只在本地填写。
+
+- 默认运行入口指定的任务。`--task both` 同时运行两项。`--model flash|pro|all`、`--thinking on|off|both`、`--context on|off|both` 可组合。样本范围为从 0 开始的 [start, limit)。上下文沿用仓库白名单，只取原始函数的环境、外部函数、参数、全局变量和类型声明。缺失时仅提供代码。参考函数和标签仅用于本地评分。
+- 开始前查询可用余额。默认 2 并发、八组累计估算预算 50 元，--budget-cny 仅可进一步限制单次运行。按 [DeepSeek 高峰单价](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) 预留在途请求的最大输出及输入估算费用，收到用量后调整。人民币账户再预留 1 元余量。本地估算不能代替平台硬限额，其他进程、费率变化和结算延迟都会影响账单。不要并行运行多个实例。
+- 单条响应保存在 `runner/runs/deepseek_sec200/{detection,repair}/`，按配置和样本序号归档。续跑跳过已收到的回答，仅重试传输失败及未开始项。`--retry-invalid` 会额外付费重试无效、截断及无法应用的回答并覆盖原记录。需要保留首轮记录时请先备份。脚本不保存密钥或推理原文，不执行生成的代码。
+- `summary.json` 的 `all` 是每组所有已返回样本，另有 dev/test、上下文可用性分层。`common` 是八组共同收到模型回答的样本，`summary.png` 使用此口径。排除 HTTP 402、429 等传输错误和未开始项。上下文增益仅在可提取上下文的相同样本上计算。
+- 检测严格指标将截断和无效输出算作错误，另列 `valid_only`。修复按下文的参考匹配规则计分。
+- 遇到 402、达到预算或有无效回答时，退出码为 1，已完成部分可离线汇总。
+
+<a id="sec200-repair"></a>
+
+## SecVulEval 200 对函数的修复评价
+
+每组配置评测同一批 200 对函数，其中开发集 20 对、测试集 180 对。每对包含原始错误函数和开发者的参考修复。模型只收到错误函数，以及按配置提供的白名单上下文。参考修复留在本地，仅供评分使用。
+
+模型返回一组文本替换操作。每段待替换文本必须能在原函数中唯一定位，各处修改不能重叠。[编辑应用代码](sec200_matrix.py) 在本地重建函数，再由 [评分代码](sec200_summary.py) 中的 `assess()` 判定每条结果。
+
+| 判定 | 判定依据 | 计入通过数 |
+|---|---|---|
+| `pass` 通过 | 修改后的函数与参考版本文本一致，或在适用的情况下词法单元序列一致 | 是 |
+| `review` 待复核 | 改法与参考不同、存在结构警告，或代码对排版敏感且无法直接匹配 | 否 |
+| `fail` 未实质修改 | 结果为空、与原函数相同，或普通代码仅改动空白和注释 | 否 |
+| `no_submission` 未交付 | 模型响应被截断、格式无效或替换操作无法应用 | 否 |
+
+文本比较先统一换行并去除首尾空白。词法比较会忽略普通空白和注释，保留字符串内容并区分运算符。遇到预处理指令、原始字符串、反斜杠续行或 `__LINE__` 时，若修改后的文本与参考不一致，脚本会转入复核，避免忽略有意义的排版差异。
+
+### 通过率与分母
+
+`pass_rate = pass / (pass + review + fail + no_submission)`
+
+例如，若 200 条回答中有 60 条通过、100 条待复核、30 条未实质修改、10 条未交付，则参考修复匹配率为 **60 / 200 = 30%**。这是计分示例。待复核的其他改法可能同样正确。
+
+- 每个样本在每组配置中只计一次。截断和无效回答计入分母。未开始的请求和 HTTP 402、429 等传输失败不计入分母。分母为零时，匹配率为 `null`。
+- 在 `summary.json` 的各组 `repair` 下，`all` 汇总该组已返回的回答，`dev` 和 `test` 分别统计开发集与测试集。正式报告测试集结果时应注明实际样本数 `n`。
+- `summary.png` 使用八组均收到回答的共同样本 `common`。上下文对比进一步限定为能提取上下文的共同样本。实验未完成时，图表分母可能小于 200。
+- 逐条判定保存在 `runner/runs/deepseek_sec200/repair/<配置名>/assessment.json`。可按 `pair_id` 查找样本，查看 `verdict` 和 `reason`。
+
+**验证范围**：当前评分衡量模型复现参考修复的程度。脚本不编译或执行补丁，也未验证漏洞是否消除、原功能是否保持。即使参考匹配率达到 100%，仍需结合原项目构建和回归测试才能判断运行时表现。
+
+## 原版多策略实验运行器
+
 本目录实现一个**真实可运行、可恢复**的 LLM 实验运行器，用于在同一批 SecVulEval 数据上比较 2–3 种提示方法。运行器只使用 Python 标准库和 `httpx`，通过 OpenAI 兼容的 Chat Completions 接口调用模型。
 
 > 当前没有可用的有效 API 凭证。用户原有的 OpenCode Go key 已过期，真实请求返回 `401`；因此本目录**没有产生任何真实模型结果**。验证只使用了 WSL 本地临时 mock HTTP 服务；mock 结果不是模型实验结果，也没有写入项目报告或数据目录。
@@ -421,3 +495,14 @@ python3 runner/compare_runs.py \
 - 运行器不实现并发限流令牌桶；默认并发 1，只有明确设置 `--concurrency` 才并发。遇到 429 会依赖退避/重试。
 - 运行器不实现硬性美元预算上限；全量 600 请求的规模可控，但真实计费取决于供应商价格。建议先用 `--limit`/pilot 估算，再用 `--resume` 完成全量。
 - 真实 API 的 JSON mode、最大输出 token、缓存价格和 usage 字段可能因供应商而异；运行器记录原始响应，不做未经证实的兼容性承诺。过期/无效 key 的 `401` 不会重试，也不会产生看似有效的预测。
+
+
+## SecVulEval 统一矩阵、语义评判与 SEC Agent（2026-12-15）
+
+- `python3 runner/secvul_eval_all.py --models deepseek-flash,deepseek-pro,mimo-flash --thinking off --context both --task both --split all --workers 8`
+  - DeepSeek Flash/Pro、MiMo V2.6 Flash 走 **OpenCode Go** 端点；端点、API key 与 Kimi Code 配置中的 `x-opencode-session` 请求头在运行时读取，不写入产物。
+  - `minimax-m3.1-flash` 走 MiniMax M Plan 端点（`reasoning_effort=low`）；`qwen3-vl-4b` 为 5090 服务器常驻本地模型（经 SSH tunnel）。
+  - 结果写入 `runner/runs/secvul_eval_all/`，`python3 runner/secvul_summary.py` 生成 `summary.json` / `summary.md`。
+- `python3 runner/secvul_judge.py ... --judge-provider opencode-go --judge-model gpt-6-luna` 使用另一 LLM 对修复候选与参考修复做语义一致性评判；支持 `--judge-api responses`（上海科技大学 GPT-6.1-sol）与 `--reuse-from` 合并先前成功结果。
+- `python3 runner/run_agent_kimi.py --kimi-config /mnt/c/Users/tzh03/.kimi-code/config.toml --task detection|repair --dataset independent|pairs --split test` 运行有界 SEC agent（检测证据行压缩 + 自检，修复 edits + 结构校验重试）；实现见 `runner/secvul_agent.py`。
+- 已有 `sec200_matrix.py` / `deepseek_sec200.py` 已改为默认使用 OpenCode Go 的 DeepSeek，并自动附带 Kimi 配置中的 `x-opencode-session` 头；需显式覆盖可用 `SEC200_PROVIDER=deepseek`。

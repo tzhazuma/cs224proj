@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 343,
+  "completion_tokens": 70,
+  "total_tokens": 413,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00011214,
+  "opencode_list_cost": 0.0001869,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tunregister_netdev(ax->dev);\\n\\tfree_netdev(ax->dev);\",\"new\":\"\\tunregister_netdev(ax->dev);\\n\\tfree_netdev(ax->dev);\\n\\tkfree(ax);\"}]}",
+  "edits": [
+    {
+      "old": "\tunregister_netdev(ax->dev);\n\tfree_netdev(ax->dev);",
+      "new": "\tunregister_netdev(ax->dev);\n\tfree_netdev(ax->dev);\n\tkfree(ax);"
+    }
+  ],
+  "fixed_code": "static void mkiss_close(struct tty_struct *tty)\n{\n\tstruct mkiss *ax;\n\n\twrite_lock_irq(&disc_data_lock);\n\tax = tty->disc_data;\n\ttty->disc_data = NULL;\n\twrite_unlock_irq(&disc_data_lock);\n\n\tif (!ax)\n\t\treturn;\n\n\t/*\n\t * We have now ensured that nobody can start using ap from now on, but\n\t * we have to wait for all existing users to finish.\n\t */\n\tif (!refcount_dec_and_test(&ax->refcnt))\n\t\twait_for_completion(&ax->dead);\n\t/*\n\t * Halt the transmit queue so that a new transmit cannot scribble\n\t * on our buffers\n\t */\n\tnetif_stop_queue(ax->dev);\n\n\t/* Free all AX25 frame buffers. */\n\tkfree(ax->rbuff);\n\tkfree(ax->xbuff);\n\n\tax->tty = NULL;\n\n\tunregister_netdev(ax->dev);\n\tfree_netdev(ax->dev);\n\tkfree(ax);\n}\n",
+  "seconds": 2.415,
+  "attempts": 1,
+  "utc": "2026-12-15T07:28:09+00:00",
+  "sha256": "df8de4d1eb06bff67474c797c3188bf9d6d3f49ceb20fd08e36c71239620093c",
+  "idx": 1491,
+  "pair_id": "1491:1492",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 278,
+  "completion_tokens": 132,
+  "total_tokens": 410,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00014508,
+  "opencode_list_cost": 0.0002418,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"            if(likely(s[1] && s[2])) {\\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\\n                s += 2;\\n            }\\n        }\",\"new\":\"            if(likely(s[1] && s[2])) {\\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\\n                s += 2;\\n            }\\n            else\\n                *d++ = *s;\\n        }\"}]}",
+  "edits": [
+    {
+      "old": "            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            }\n        }",
+      "new": "            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            }\n            else\n                *d++ = *s;\n        }"
+    }
+  ],
+  "fixed_code": "char *url_decode_r(char *to, char *url, size_t size) {\n    char *s = url,           // source\n         *d = to,            // destination\n         *e = &to[size - 1]; // destination end\n\n    while(*s && d < e) {\n        if(unlikely(*s == '%')) {\n            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            }\n            else\n                *d++ = *s;\n        }\n        else if(unlikely(*s == '+'))\n            *d++ = ' ';\n\n        else\n            *d++ = *s;\n\n        s++;\n    }\n\n    *d = '\\0';\n\n    return to;\n}",
+  "seconds": 3.181,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:21+00:00",
+  "sha256": "86200135eb3a9e27751e85193a3a57ce9816018efbddcdb0e854db4634319858",
+  "idx": 12226,
+  "pair_id": "12226:12227",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

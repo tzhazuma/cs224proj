@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 576,
+  "completion_tokens": 251,
+  "total_tokens": 827,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00701712,
+  "opencode_list_cost": 0.00175428,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n  \"old\": \"mutex_lock(&idev->info_lock);\\n\\tif (!idev->info) {\\n\\t\\tmutex_unlock(&idev->info_lock);\\n\\t\\tret = -EINVAL;\\n\\t\\tgoto err_infoopen;\\n\\t}\\n\\n\\tif (idev->info->open)\\n\\t\\tret = idev->info->open(idev->info, inode);\\n\\tmutex_unlock(&idev->info_lock);\\n\\tif (ret)\\n\\t\\tgoto err_infoopen;\",\n\"new\": \"mutex_lock(&idev->info_lock);\\n\\tif (!idev->info)\\n\\t\\tgoto err_infoopen;\\n\\n\\tif (idev->info->open)\\n\\t\\tret = idev->info->open(idev->info, inode);\\n\\telse\\n\\t\\tmutex_unlock(&idev->info_lock);\\n\\tif (ret)\\n\\t\\tmutex_unlock(&idev->info_lock);\\n\\t\\tgoto err_infoopen;\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "mutex_lock(&idev->info_lock);\n\tif (!idev->info) {\n\t\tmutex_unlock(&idev->info_lock);\n\t\tret = -EINVAL;\n\t\tgoto err_infoopen;\n\t}\n\n\tif (idev->info->open)\n\t\tret = idev->info->open(idev->info, inode);\n\tmutex_unlock(&idev->info_lock);\n\tif (ret)\n\t\tgoto err_infoopen;",
+      "new": "mutex_lock(&idev->info_lock);\n\tif (!idev->info)\n\t\tgoto err_infoopen;\n\n\tif (idev->info->open)\n\t\tret = idev->info->open(idev->info, inode);\n\telse\n\t\tmutex_unlock(&idev->info_lock);\n\tif (ret)\n\t\tmutex_unlock(&idev->info_lock);\n\t\tgoto err_infoopen;"
+    }
+  ],
+  "fixed_code": "static int uio_open(struct inode *inode, struct file *filep)\n{\n\tstruct uio_device *idev;\n\tstruct uio_listener *listener;\n\tint ret = 0;\n\n\tmutex_lock(&minor_lock);\n\tidev = idr_find(&uio_idr, iminor(inode));\n\tmutex_unlock(&minor_lock);\n\tif (!idev) {\n\t\tret = -ENODEV;\n\t\tgoto out;\n\t}\n\n\tget_device(&idev->dev);\n\n\tif (!try_module_get(idev->owner)) {\n\t\tret = -ENODEV;\n\t\tgoto err_module_get;\n\t}\n\n\tlistener = kmalloc(sizeof(*listener), GFP_KERNEL);\n\tif (!listener) {\n\t\tret = -ENOMEM;\n\t\tgoto err_alloc_listener;\n\t}\n\n\tlistener->dev = idev;\n\tlistener->event_count = atomic_read(&idev->event);\n\tfilep->private_data = listener;\n\n\tmutex_lock(&idev->info_lock);\n\tif (!idev->info)\n\t\tgoto err_infoopen;\n\n\tif (idev->info->open)\n\t\tret = idev->info->open(idev->info, inode);\n\telse\n\t\tmutex_unlock(&idev->info_lock);\n\tif (ret)\n\t\tmutex_unlock(&idev->info_lock);\n\t\tgoto err_infoopen;\n\n\treturn 0;\n\nerr_infoopen:\n\tkfree(listener);\n\nerr_alloc_listener:\n\tmodule_put(idev->owner);\n\nerr_module_get:\n\tput_device(&idev->dev);\n\nout:\n\treturn ret;\n}\n",
+  "seconds": 6.366,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:23+00:00",
+  "sha256": "5073f2bf677bb3615ff5ec65338968078295408d3a51c15294d51b20f6981e08",
+  "idx": 1207,
+  "pair_id": "1207:1209",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

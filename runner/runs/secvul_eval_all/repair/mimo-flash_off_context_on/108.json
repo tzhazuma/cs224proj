@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 425,
+  "completion_tokens": 65,
+  "total_tokens": 490,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 7.77e-05,
+  "opencode_list_cost": 7.77e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tdev_dbg(ms_dev(host),\\n\\t\\t\\\": Realtek USB Memstick controller has been removed\\\\n\\\");\",\"new\":\"\\tdev_dbg(ms_dev(host),\\n\\t\\t\\\": Realtek USB Memstick controller has been removed.\\\\n\\\");\"}]}",
+  "edits": [
+    {
+      "old": "\tdev_dbg(ms_dev(host),\n\t\t\": Realtek USB Memstick controller has been removed\\n\");",
+      "new": "\tdev_dbg(ms_dev(host),\n\t\t\": Realtek USB Memstick controller has been removed.\\n\");"
+    }
+  ],
+  "fixed_code": "static int rtsx_usb_ms_drv_remove(struct platform_device *pdev)\n{\n\tstruct rtsx_usb_ms *host = platform_get_drvdata(pdev);\n\tstruct memstick_host *msh = host->msh;\n\tint err;\n\n\thost->eject = true;\n\tcancel_work_sync(&host->handle_req);\n\n\tmutex_lock(&host->host_mutex);\n\tif (host->req) {\n\t\tdev_dbg(ms_dev(host),\n\t\t\t\"%s: Controller removed during transfer\\n\",\n\t\t\tdev_name(&msh->dev));\n\t\thost->req->error = -ENOMEDIUM;\n\t\tdo {\n\t\t\terr = memstick_next_req(msh, &host->req);\n\t\t\tif (!err)\n\t\t\t\thost->req->error = -ENOMEDIUM;\n\t\t} while (!err);\n\t}\n\tmutex_unlock(&host->host_mutex);\n\n\tmemstick_remove_host(msh);\n\tmemstick_free_host(msh);\n\n\t/* Balance possible unbalanced usage count\n\t * e.g. unconditional module removal\n\t */\n\tif (pm_runtime_active(ms_dev(host)))\n\t\tpm_runtime_put(ms_dev(host));\n\n\tpm_runtime_disable(ms_dev(host));\n\tplatform_set_drvdata(pdev, NULL);\n\n\tdev_dbg(ms_dev(host),\n\t\t\": Realtek USB Memstick controller has been removed.\\n\");\n\n\treturn 0;\n}\n",
+  "seconds": 5.648,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:40+00:00",
+  "sha256": "e59c303812e237a873a42c5b5a420bf547cecdadcd5b2acbd4c5d13222ce7a4d",
+  "idx": 1501,
+  "pair_id": "1501:1502",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

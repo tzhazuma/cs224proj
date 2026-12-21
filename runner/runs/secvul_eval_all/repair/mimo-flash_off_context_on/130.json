@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 238,
+  "completion_tokens": 71,
+  "total_tokens": 309,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 4.442e-05,
+  "opencode_list_cost": 4.442e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tsynic = to_hv_synic(vcpu);\\n\\treturn (synic->active) ? synic : NULL;\",\"new\":\"\\tsynic = to_hv_synic(vcpu);\\n\\treturn (synic && synic->active) ? synic : NULL;\"}]}",
+  "edits": [
+    {
+      "old": "\tsynic = to_hv_synic(vcpu);\n\treturn (synic->active) ? synic : NULL;",
+      "new": "\tsynic = to_hv_synic(vcpu);\n\treturn (synic && synic->active) ? synic : NULL;"
+    }
+  ],
+  "fixed_code": "static struct kvm_vcpu_hv_synic *synic_get(struct kvm *kvm, u32 vpidx)\n{\n\tstruct kvm_vcpu *vcpu;\n\tstruct kvm_vcpu_hv_synic *synic;\n\n\tvcpu = get_vcpu_by_vpidx(kvm, vpidx);\n\tif (!vcpu)\n\t\treturn NULL;\n\tsynic = to_hv_synic(vcpu);\n\treturn (synic && synic->active) ? synic : NULL;\n}\n",
+  "seconds": 8.745,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:15+00:00",
+  "sha256": "3be5a6e509cb0390e8946ec40bd2dd5e847c7655776b978b06e5f7ee470d2909",
+  "idx": 2633,
+  "pair_id": "2633:2634",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 423,
+  "completion_tokens": 159,
+  "total_tokens": 582,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.496e-05,
+  "opencode_list_cost": 9.496e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif (idev->info->open)\\n\\t\\tret = idev->info->open(idev->info, inode);\\n\\tmutex_unlock(&idev->info_lock);\\n\\tif (ret)\\n\\t\\tgoto err_infoopen;\\n\\n\\treturn 0;\",\"new\":\"\\tif (idev->info->open)\\n\\t\\tret = idev->info->open(idev->info, inode);\\n\\tmutex_unlock(&idev->info_lock);\\n\\tif (ret) {\\n\\t\\tkfree(listener);\\n\\t\\tlistener = NULL;\\n\\t}\\n\\n\\tif (ret)\\n\\t\\tgoto err_infoopen;\\n\\n\\treturn 0;\"}]}",
+  "edits": [
+    {
+      "old": "\tif (idev->info->open)\n\t\tret = idev->info->open(idev->info, inode);\n\tmutex_unlock(&idev->info_lock);\n\tif (ret)\n\t\tgoto err_infoopen;\n\n\treturn 0;",
+      "new": "\tif (idev->info->open)\n\t\tret = idev->info->open(idev->info, inode);\n\tmutex_unlock(&idev->info_lock);\n\tif (ret) {\n\t\tkfree(listener);\n\t\tlistener = NULL;\n\t}\n\n\tif (ret)\n\t\tgoto err_infoopen;\n\n\treturn 0;"
+    }
+  ],
+  "fixed_code": "static int uio_open(struct inode *inode, struct file *filep)\n{\n\tstruct uio_device *idev;\n\tstruct uio_listener *listener;\n\tint ret = 0;\n\n\tmutex_lock(&minor_lock);\n\tidev = idr_find(&uio_idr, iminor(inode));\n\tmutex_unlock(&minor_lock);\n\tif (!idev) {\n\t\tret = -ENODEV;\n\t\tgoto out;\n\t}\n\n\tget_device(&idev->dev);\n\n\tif (!try_module_get(idev->owner)) {\n\t\tret = -ENODEV;\n\t\tgoto err_module_get;\n\t}\n\n\tlistener = kmalloc(sizeof(*listener), GFP_KERNEL);\n\tif (!listener) {\n\t\tret = -ENOMEM;\n\t\tgoto err_alloc_listener;\n\t}\n\n\tlistener->dev = idev;\n\tlistener->event_count = atomic_read(&idev->event);\n\tfilep->private_data = listener;\n\n\tmutex_lock(&idev->info_lock);\n\tif (!idev->info) {\n\t\tmutex_unlock(&idev->info_lock);\n\t\tret = -EINVAL;\n\t\tgoto err_infoopen;\n\t}\n\n\tif (idev->info->open)\n\t\tret = idev->info->open(idev->info, inode);\n\tmutex_unlock(&idev->info_lock);\n\tif (ret) {\n\t\tkfree(listener);\n\t\tlistener = NULL;\n\t}\n\n\tif (ret)\n\t\tgoto err_infoopen;\n\n\treturn 0;\n\nerr_infoopen:\n\tkfree(listener);\n\nerr_alloc_listener:\n\tmodule_put(idev->owner);\n\nerr_module_get:\n\tput_device(&idev->dev);\n\nout:\n\treturn ret;\n}\n",
+  "seconds": 7.018,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:25+00:00",
+  "sha256": "41dc362ae1f14e9213c835759f42cbf827e195152be26a27fd9863fccc046c0a",
+  "idx": 1207,
+  "pair_id": "1207:1209",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

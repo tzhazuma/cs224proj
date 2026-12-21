@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 225,
+  "completion_tokens": 220,
+  "total_tokens": 445,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.31e-05,
+  "opencode_list_cost": 9.31e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tstruct udp_sock  *up = udp_sk(sk);\\n\\tstruct inet_sock *inet = inet_sk(sk);\\n\\tstruct flowi4 *fl4 = &inet->cork.fl.u.ip4;\\n\\tstruct sk_buff *skb;\\n\\tint err = 0;\\n\\n\\tskb = ip_finish_skb(sk, fl4);\\n\\tif (!skb)\\n\\t\\tgoto out;\\n\\n\\terr = udp_send_skb(skb, fl4);\\n\\nout:\",\"new\":\"\\tstruct inet_sock *inet = inet_sk(sk);\\n\\tstruct udp_sock  *up = udp_sk(sk);\\n\\tstruct flowi4 *fl4 = &inet->cork.fl.u.ip4;\\n\\tstruct sk_buff *skb;\\n\\tint err = 0;\\n\\n\\tskb = ip_finish_skb(sk, fl4);\\n\\tif (!skb)\\n\\t\\tgoto out;\\n\\n\\terr = udp_send_skb(skb, fl4);\\n\\nout:\"}]}",
+  "edits": [
+    {
+      "old": "\tstruct udp_sock  *up = udp_sk(sk);\n\tstruct inet_sock *inet = inet_sk(sk);\n\tstruct flowi4 *fl4 = &inet->cork.fl.u.ip4;\n\tstruct sk_buff *skb;\n\tint err = 0;\n\n\tskb = ip_finish_skb(sk, fl4);\n\tif (!skb)\n\t\tgoto out;\n\n\terr = udp_send_skb(skb, fl4);\n\nout:",
+      "new": "\tstruct inet_sock *inet = inet_sk(sk);\n\tstruct udp_sock  *up = udp_sk(sk);\n\tstruct flowi4 *fl4 = &inet->cork.fl.u.ip4;\n\tstruct sk_buff *skb;\n\tint err = 0;\n\n\tskb = ip_finish_skb(sk, fl4);\n\tif (!skb)\n\t\tgoto out;\n\n\terr = udp_send_skb(skb, fl4);\n\nout:"
+    }
+  ],
+  "fixed_code": "static int udp_push_pending_frames(struct sock *sk)\n{\n\tstruct inet_sock *inet = inet_sk(sk);\n\tstruct udp_sock  *up = udp_sk(sk);\n\tstruct flowi4 *fl4 = &inet->cork.fl.u.ip4;\n\tstruct sk_buff *skb;\n\tint err = 0;\n\n\tskb = ip_finish_skb(sk, fl4);\n\tif (!skb)\n\t\tgoto out;\n\n\terr = udp_send_skb(skb, fl4);\n\nout:\n\tup->len = 0;\n\tup->pending = 0;\n\treturn err;\n}",
+  "seconds": 5.628,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:30+00:00",
+  "sha256": "240ad5811db2bfa92a6c4253038219c562e979b1809d6eedc14db2abbd096c70",
+  "idx": 4432,
+  "pair_id": "4432:4430",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

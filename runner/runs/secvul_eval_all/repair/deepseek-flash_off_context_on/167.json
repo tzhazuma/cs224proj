@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 324,
+  "completion_tokens": 76,
+  "total_tokens": 400,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00011304,
+  "opencode_list_cost": 0.0001884,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif (!aux->cmd_busy)\\n\\t\\treturn;\\n\\n\\tif (aux->native)\",\"new\":\"\\tif (!isr)\\n\\t\\treturn;\\n\\n\\tif (!aux->cmd_busy)\\n\\t\\treturn;\\n\\n\\tif (aux->native)\"}]}",
+  "edits": [
+    {
+      "old": "\tif (!aux->cmd_busy)\n\t\treturn;\n\n\tif (aux->native)",
+      "new": "\tif (!isr)\n\t\treturn;\n\n\tif (!aux->cmd_busy)\n\t\treturn;\n\n\tif (aux->native)"
+    }
+  ],
+  "fixed_code": "void dp_aux_isr(struct drm_dp_aux *dp_aux)\n{\n\tu32 isr;\n\tstruct dp_aux_private *aux;\n\n\tif (!dp_aux) {\n\t\tDRM_ERROR(\"invalid input\\n\");\n\t\treturn;\n\t}\n\n\taux = container_of(dp_aux, struct dp_aux_private, dp_aux);\n\n\tisr = dp_catalog_aux_get_irq(aux->catalog);\n\n\tif (!isr)\n\t\treturn;\n\n\tif (!aux->cmd_busy)\n\t\treturn;\n\n\tif (aux->native)\n\t\tdp_aux_native_handler(aux, isr);\n\telse\n\t\tdp_aux_i2c_handler(aux, isr);\n\n\tcomplete(&aux->comp);\n}\n",
+  "seconds": 2.682,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:14+00:00",
+  "sha256": "27678f727a70d48aba406152f7a1eb9a16c0ee17d8d5ed657142708110374d09",
+  "idx": 875,
+  "pair_id": "875:876",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

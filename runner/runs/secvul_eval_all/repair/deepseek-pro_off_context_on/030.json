@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 825,
+  "completion_tokens": 202,
+  "total_tokens": 1027,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00755568,
+  "opencode_list_cost": 0.00188892,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"  if (PyLong_Check(v)) {\\n    *out = PyLong_AsDouble(v);\\n    if (PyErr_Occurred()) return ErrorOutOfRangeDouble;\\n    return nullptr;\\n  }\\n  if (PyIsInstance(v, &PyFloatingArrType_Type)) {\",\n    \"new\": \"  if (PyLong_Check(v)) {\\n    *out = PyLong_AsDouble(v);\\n    if (PyErr_Occurred()) return ErrorOutOfRangeDouble;\\n    if (TF_PREDICT_FALSE(sizeof(T) < sizeof(double) && std::isinf(*out))) {\\n      return ErrorOutOfRangeDouble;\\n    }\\n    return nullptr;\\n  }\\n  if (PyIsInstance(v, &PyFloatingArrType_Type)) {\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "  if (PyLong_Check(v)) {\n    *out = PyLong_AsDouble(v);\n    if (PyErr_Occurred()) return ErrorOutOfRangeDouble;\n    return nullptr;\n  }\n  if (PyIsInstance(v, &PyFloatingArrType_Type)) {",
+      "new": "  if (PyLong_Check(v)) {\n    *out = PyLong_AsDouble(v);\n    if (PyErr_Occurred()) return ErrorOutOfRangeDouble;\n    if (TF_PREDICT_FALSE(sizeof(T) < sizeof(double) && std::isinf(*out))) {\n      return ErrorOutOfRangeDouble;\n    }\n    return nullptr;\n  }\n  if (PyIsInstance(v, &PyFloatingArrType_Type)) {"
+    }
+  ],
+  "fixed_code": "static const char* ConvertOneFloat(PyObject* v, T* out) {\n  if (PyErr_Occurred()) {\n    return nullptr;\n  }\n  if (TF_PREDICT_TRUE(PyFloat_Check(v))) {\n    const double as_double = PyFloat_AS_DOUBLE(v);\n    *out = static_cast<T>(as_double);\n    // Check for overflow\n    if (TF_PREDICT_FALSE(sizeof(T) < sizeof(double) && std::isinf(*out) &&\n                         std::isfinite(as_double))) {\n      return ErrorOutOfRangeDouble;\n    }\n    return nullptr;\n  }\n#if PY_MAJOR_VERSION < 3\n  if (PyInt_Check(v)) {\n    *out = PyInt_AS_LONG(v);\n    return nullptr;\n  }\n#endif\n  if (PyLong_Check(v)) {\n    *out = PyLong_AsDouble(v);\n    if (PyErr_Occurred()) return ErrorOutOfRangeDouble;\n    if (TF_PREDICT_FALSE(sizeof(T) < sizeof(double) && std::isinf(*out))) {\n      return ErrorOutOfRangeDouble;\n    }\n    return nullptr;\n  }\n  if (PyIsInstance(v, &PyFloatingArrType_Type)) {  // NumPy float types\n    Safe_PyObjectPtr as_float = make_safe(PyNumber_Float(v));\n    if (PyErr_Occurred()) {\n      return nullptr;\n    }\n    return ConvertOneFloat<T>(as_float.get(), out);\n  }\n  if (PyIsInstance(v, &PyIntegerArrType_Type)) {  // NumPy integers\n#if PY_MAJOR_VERSION < 3\n    Safe_PyObjectPtr as_int = make_safe(PyNumber_Int(v));\n#else\n    Safe_PyObjectPtr as_int = make_safe(PyNumber_Long(v));\n#endif\n    if (PyErr_Occurred()) {\n      return nullptr;\n    }\n    return ConvertOneFloat<T>(as_int.get(), out);\n  }\n  return ErrorMixedTypes;\n}",
+  "seconds": 3.768,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:19+00:00",
+  "sha256": "f723efdd19beb781ba770ca3de3c7cb0042ec0e20934534449fbd11e3f4d4273",
+  "idx": 12528,
+  "pair_id": "12528:12525",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

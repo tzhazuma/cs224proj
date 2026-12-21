@@ -1,0 +1,46 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 897,
+  "completion_tokens": 563,
+  "total_tokens": 1460,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00056682,
+  "opencode_list_cost": 0.0009447,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tunsigned char nbuf[BUFSIZ];\\n\\tchar ibuf[BUFSIZ];\\n\\tssize_t bufsize;\\n\\tsize_t offset, align, len;\",\"new\":\"\\tunsigned char nbuf[BUFSIZ];\\n\\tchar ibuf[BUFSIZ];\\n\\tssize_t bufsize;\\n\\tsize_t offset, align, len;\\n\\tuint64_t xph_type;\\n\\tuint64_t xph_offset, xph_filesz;\\n\\tuint64_t xph_align;\\n\\tvoid *xph_addr;\\n\\tsize_t xph_sizeof;\"},{\"old\":\"\\tif (size != xph_sizeof) {\",\"new\":\"\\txph_sizeof = size;\\n\\tif (size != (clazz == ELFCLASS32 ? sizeof(ph32) : sizeof(ph64))) {\"},{\"old\":\"\\t  \\tfor ( ; num; num--) {\\n\\t\\tif (pread(fd, xph_addr, xph_sizeof, off) == -1) {\",\"new\":\"\\tfor ( ; num; num--) {\\n\\t\\tif (pread(fd, xph_addr, xph_sizeof, off) == -1) {\"},{\"old\":\"\\t\\t\\toff += size;\\n\\t\\tbufsize = 0;\\n\\t\\talign = 4;\",\"new\":\"\\t\\t\\toff += xph_sizeof;\\n\\t\\tbufsize = 0;\\n\\t\\talign = 4;\\n\\t\\tif (clazz == ELFCLASS32) {\\n\\t\\t\\tph32 = *(Elf32_Phdr *)xph_addr;\\n\\t\\t\\tswap = swap;\\n\\t\\t\\txph_type = ph32.p_type;\\n\\t\\t\\txph_offset = ph32.p_offset;\\n\\t\\t\\txph_filesz = ph32.p_filesz;\\n\\t\\t\\txp",
+  "edits": [
+    {
+      "old": "\tunsigned char nbuf[BUFSIZ];\n\tchar ibuf[BUFSIZ];\n\tssize_t bufsize;\n\tsize_t offset, align, len;",
+      "new": "\tunsigned char nbuf[BUFSIZ];\n\tchar ibuf[BUFSIZ];\n\tssize_t bufsize;\n\tsize_t offset, align, len;\n\tuint64_t xph_type;\n\tuint64_t xph_offset, xph_filesz;\n\tuint64_t xph_align;\n\tvoid *xph_addr;\n\tsize_t xph_sizeof;"
+    },
+    {
+      "old": "\tif (size != xph_sizeof) {",
+      "new": "\txph_sizeof = size;\n\tif (size != (clazz == ELFCLASS32 ? sizeof(ph32) : sizeof(ph64))) {"
+    },
+    {
+      "old": "\t  \tfor ( ; num; num--) {\n\t\tif (pread(fd, xph_addr, xph_sizeof, off) == -1) {",
+      "new": "\tfor ( ; num; num--) {\n\t\tif (pread(fd, xph_addr, xph_sizeof, off) == -1) {"
+    },
+    {
+      "old": "\t\t\toff += size;\n\t\tbufsize = 0;\n\t\talign = 4;",
+      "new": "\t\t\toff += xph_sizeof;\n\t\tbufsize = 0;\n\t\talign = 4;\n\t\tif (clazz == ELFCLASS32) {\n\t\t\tph32 = *(Elf32_Phdr *)xph_addr;\n\t\t\tswap = swap;\n\t\t\txph_type = ph32.p_type;\n\t\t\txph_offset = ph32.p_offset;\n\t\t\txph_filesz = ph32.p_filesz;\n\t\t\txph_align = ph32.p_align;\n\t\t\txph_addr = (void *)&ph32;\n\t\t} else {\n\t\t\tph64 = *(Elf64_Phdr *)xph_addr;\n\t\t\tswap = swap;\n\t\t\txph_type = ph64.p_type;\n\t\t\txph_offset = ph64.p_offset;\n\t\t\txph_filesz = ph64.p_filesz;\n\t\t\txph_align = ph64.p_align;\n\t\t\txph_addr = (void *)&ph64;\n\t\t}"
+    }
+  ],
+  "seconds": 6.449,
+  "attempts": 1,
+  "utc": "2026-12-15T07:32:24+00:00",
+  "sha256": "dbf15c8a6aee8018bfa53847208eeb8e44bb7a72c1d98d1145c827bb1026f389",
+  "idx": 7686,
+  "pair_id": "7686:7683",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

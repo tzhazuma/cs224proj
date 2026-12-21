@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 444,
+  "completion_tokens": 185,
+  "total_tokens": 629,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00011396,
+  "opencode_list_cost": 0.00011396,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    Proto *p = clLvalue(s2v(ci->func))->p;\\n    if (p->is_vararg)\\n      delta = ci->u.l.nextraargs + p->numparams + 1;\\n    if (L->top < ci->top)\\n      L->top = ci->top;  /* correct top to run hook */\",\"new\":\"    Proto *p = clLvalue(s2v(ci->func))->p;\\n    if (p->is_vararg)\\n      delta = ci->u.l.nextraargs + p->numparams + 1;\\n    if (L->top < ci->top) {\\n      L->top = ci->top;  /* correct top to run hook */\\n      oldtop = savestack(L, L->top);\\n    }\"}]}",
+  "edits": [
+    {
+      "old": "    Proto *p = clLvalue(s2v(ci->func))->p;\n    if (p->is_vararg)\n      delta = ci->u.l.nextraargs + p->numparams + 1;\n    if (L->top < ci->top)\n      L->top = ci->top;  /* correct top to run hook */",
+      "new": "    Proto *p = clLvalue(s2v(ci->func))->p;\n    if (p->is_vararg)\n      delta = ci->u.l.nextraargs + p->numparams + 1;\n    if (L->top < ci->top) {\n      L->top = ci->top;  /* correct top to run hook */\n      oldtop = savestack(L, L->top);\n    }"
+    }
+  ],
+  "fixed_code": "static StkId rethook (lua_State *L, CallInfo *ci, StkId firstres, int nres) {\n  ptrdiff_t oldtop = savestack(L, L->top);  /* hook may change top */\n  int delta = 0;\n  if (isLuacode(ci)) {\n    Proto *p = clLvalue(s2v(ci->func))->p;\n    if (p->is_vararg)\n      delta = ci->u.l.nextraargs + p->numparams + 1;\n    if (L->top < ci->top) {\n      L->top = ci->top;  /* correct top to run hook */\n      oldtop = savestack(L, L->top);\n    }\n  }\n  if (L->hookmask & LUA_MASKRET) {  /* is return hook on? */\n    int ftransfer;\n    ci->func += delta;  /* if vararg, back to virtual 'func' */\n    ftransfer = cast(unsigned short, firstres - ci->func);\n    luaD_hook(L, LUA_HOOKRET, -1, ftransfer, nres);  /* call it */\n    ci->func -= delta;\n  }\n  if (isLua(ci->previous))\n    L->oldpc = ci->previous->u.l.savedpc;  /* update 'oldpc' */\n  return restorestack(L, oldtop);\n}",
+  "seconds": 6.653,
+  "attempts": 1,
+  "utc": "2026-12-15T07:26:06+00:00",
+  "sha256": "debe5c223f71f3c5f0c63b8f8fa7b838d33f5886a2874d8a4c79b0cb595aa59b",
+  "idx": 15421,
+  "pair_id": "15421:15420",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

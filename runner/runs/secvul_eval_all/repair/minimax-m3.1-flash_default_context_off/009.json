@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 572,
+  "completion_tokens": 3580,
+  "total_tokens": 4152,
+  "prompt_cache_hit_tokens": 512,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 3369,
+  "content_preview": "{\"edits\":[{\"old\":\"  const char\\t*extension;\\t/* Pointer to directory separator */\",\"new\":\"  const char\\t*extension;\\t/* Pointer to directory separator */\\n  const char\\t*slash;\\n  const char\\t*backslash;\"},{\"old\":\"  else if ((extension = strrchr(s, '/')) != NULL)\\n    extension ++;\\n  else if ((extension = strrchr(s, '\\\\\\\\')) != NULL)\\n    extension ++;\\n  else\\n    extension = s;\",\"new\":\"  else\\n  {\\n    slash = strrchr(s, '/');\\n    backslash = strrchr(s, '\\\\\\\\');\\n\\n    if (backslash != NULL && (slash == NULL || backslash > slash))\\n      extension = backslash;\\n    else\\n      extension = slash;\\n\\n    if (extension != NULL)\\n      extension ++;\\n    else\\n      extension = s;\\n  }\"}]}",
+  "edits": [
+    {
+      "old": "  const char\t*extension;\t/* Pointer to directory separator */",
+      "new": "  const char\t*extension;\t/* Pointer to directory separator */\n  const char\t*slash;\n  const char\t*backslash;"
+    },
+    {
+      "old": "  else if ((extension = strrchr(s, '/')) != NULL)\n    extension ++;\n  else if ((extension = strrchr(s, '\\\\')) != NULL)\n    extension ++;\n  else\n    extension = s;",
+      "new": "  else\n  {\n    slash = strrchr(s, '/');\n    backslash = strrchr(s, '\\\\');\n\n    if (backslash != NULL && (slash == NULL || backslash > slash))\n      extension = backslash;\n    else\n      extension = slash;\n\n    if (extension != NULL)\n      extension ++;\n    else\n      extension = s;\n  }"
+    }
+  ],
+  "fixed_code": "file_extension(const char *s)\t/* I - Filename or URL */\n{\n  const char\t*extension;\t/* Pointer to directory separator */\n  const char\t*slash;\n  const char\t*backslash;\n  static char\tbuf[1024];\t/* Buffer for files with targets */\n\n\n  if (s == NULL)\n    return (NULL);\n  else if (!strncmp(s, \"data:image/bmp;\", 15))\n    return (\"bmp\");\n  else if (!strncmp(s, \"data:image/gif;\", 15))\n    return (\"gif\");\n  else if (!strncmp(s, \"data:image/jpeg;\", 16))\n    return (\"jpg\");\n  else if (!strncmp(s, \"data:image/png;\", 15))\n    return (\"png\");\n  else\n  {\n    slash = strrchr(s, '/');\n    backslash = strrchr(s, '\\\\');\n\n    if (backslash != NULL && (slash == NULL || backslash > slash))\n      extension = backslash;\n    else\n      extension = slash;\n\n    if (extension != NULL)\n      extension ++;\n    else\n      extension = s;\n  }\n\n  if ((extension = strrchr(extension, '.')) == NULL)\n    return (\"\");\n  else\n    extension ++;\n\n  if (strchr(extension, '#') == NULL)\n    return (extension);\n\n  strlcpy(buf, extension, sizeof(buf));\n\n  *(char *)strchr(buf, '#') = '\\0';\n\n  return (buf);\n}",
+  "seconds": 58.629,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:09+00:00",
+  "sha256": "696b6eda3ce726842dbd2ba7259942ef80e7b570ba0a9152cad78a844ea6e945",
+  "idx": 17204,
+  "pair_id": "17204:17205",
+  "split": "dev",
+  "context_available": false,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

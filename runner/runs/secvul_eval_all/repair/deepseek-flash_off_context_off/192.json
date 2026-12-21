@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 377,
+  "completion_tokens": 27,
+  "total_tokens": 404,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 8.73e-05,
+  "opencode_list_cost": 0.0001455,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"// #ifdef CONFIG_OF\",\"new\":\"#ifdef CONFIG_OF\"}]}",
+  "edits": [
+    {
+      "old": "// #ifdef CONFIG_OF",
+      "new": "#ifdef CONFIG_OF"
+    }
+  ],
+  "fixed_code": "void imx_register_uart_clocks(unsigned int clk_count)\n{\n\timx_enabled_uart_clocks = 0;\n\n/* i.MX boards use device trees now.  For build tests without CONFIG_OF, do nothing */\n#ifdef CONFIG_OF\n\tif (imx_keep_uart_clocks) {\n\t\tint i;\n\n\t\timx_uart_clocks = kcalloc(clk_count, sizeof(struct clk *), GFP_KERNEL);\n\n\t\tif (!of_stdout)\n\t\t\treturn;\n\n\t\tfor (i = 0; i < clk_count; i++) {\n\t\t\timx_uart_clocks[imx_enabled_uart_clocks] = of_clk_get(of_stdout, i);\n\n\t\t\t/* Stop if there are no more of_stdout references */\n\t\t\tif (IS_ERR(imx_uart_clocks[imx_enabled_uart_clocks]))\n\t\t\t\treturn;\n\n\t\t\t/* Only enable the clock if it's not NULL */\n\t\t\tif (imx_uart_clocks[imx_enabled_uart_clocks])\n\t\t\t\tclk_prepare_enable(imx_uart_clocks[imx_enabled_uart_clocks++]);\n\t\t}\n\t}\n#endif\n}\n",
+  "seconds": 2.025,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:50+00:00",
+  "sha256": "27ea619f15bfc83a21170ff3273935a8161f04bb3ba6cfb3e1a0ca4601023a86",
+  "idx": 2948,
+  "pair_id": "2948:2949",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

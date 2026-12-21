@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 269,
+  "completion_tokens": 82,
+  "total_tokens": 351,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010746,
+  "opencode_list_cost": 0.0001791,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"     if (!header->isFree()) {\\n      ASSERT(header->checkHeader());\\n       objectPayloadSize += header->payloadSize();\\n     }\",\"new\":\"    if (!header->isFree()) {\\n      ASSERT(header->checkHeader());\\n      objectPayloadSize += header->payloadSize();\\n    }\"}]}",
+  "edits": [
+    {
+      "old": "     if (!header->isFree()) {\n      ASSERT(header->checkHeader());\n       objectPayloadSize += header->payloadSize();\n     }",
+      "new": "    if (!header->isFree()) {\n      ASSERT(header->checkHeader());\n      objectPayloadSize += header->payloadSize();\n    }"
+    }
+  ],
+  "fixed_code": "size_t NormalPage::objectPayloadSizeForTesting() {\n  size_t objectPayloadSize = 0;\n  Address headerAddress = payload();\n  markAsSwept();\n  ASSERT(headerAddress != payloadEnd());\n  do {\n     HeapObjectHeader* header =\n         reinterpret_cast<HeapObjectHeader*>(headerAddress);\n    if (!header->isFree()) {\n      ASSERT(header->checkHeader());\n      objectPayloadSize += header->payloadSize();\n    }\n     ASSERT(header->size() < blinkPagePayloadSize());\n    headerAddress += header->size();\n    ASSERT(headerAddress <= payloadEnd());\n  } while (headerAddress < payloadEnd());\n  return objectPayloadSize;\n}\n",
+  "seconds": 2.372,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:30+00:00",
+  "sha256": "eb88468305dc3c76a85ef625cbd9175c9a7ce51d73bcb168bfab5ab03870b998",
+  "idx": 23208,
+  "pair_id": "23208:23217",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

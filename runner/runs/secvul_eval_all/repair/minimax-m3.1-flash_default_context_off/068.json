@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 347,
+  "completion_tokens": 2441,
+  "total_tokens": 2788,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 2307,
+  "content_preview": "{\"edits\":[{\"old\":\"static inline void sem_putref(struct sem_array *sma)\\n{\\n\\tipc_lock_by_ptr(&sma->sem_perm);\\n\\tipc_rcu_putref(sma);\\n\\tipc_unlock(&(sma)->sem_perm);\\n}\",\"new\":\"static inline void sem_putref(struct sem_array *sma)\\n{\\n\\tif (ipc_rcu_putref(sma)) {\\n\\t\\tipc_lock_by_ptr(&sma->sem_perm);\\n\\t\\tipc_unlock(&(sma)->sem_perm);\\n\\t}\\n}\"}]}",
+  "edits": [
+    {
+      "old": "static inline void sem_putref(struct sem_array *sma)\n{\n\tipc_lock_by_ptr(&sma->sem_perm);\n\tipc_rcu_putref(sma);\n\tipc_unlock(&(sma)->sem_perm);\n}",
+      "new": "static inline void sem_putref(struct sem_array *sma)\n{\n\tif (ipc_rcu_putref(sma)) {\n\t\tipc_lock_by_ptr(&sma->sem_perm);\n\t\tipc_unlock(&(sma)->sem_perm);\n\t}\n}"
+    }
+  ],
+  "fixed_code": "static inline void sem_putref(struct sem_array *sma)\n{\n\tif (ipc_rcu_putref(sma)) {\n\t\tipc_lock_by_ptr(&sma->sem_perm);\n\t\tipc_unlock(&(sma)->sem_perm);\n\t}\n}",
+  "seconds": 20.232,
+  "attempts": 1,
+  "utc": "2026-12-15T07:40:12+00:00",
+  "sha256": "ff14c50bdf5f5ec731d2873f67bf81e504dea3af3ad01aab0011d081e73d6d68",
+  "idx": 4386,
+  "pair_id": "4386:4400",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

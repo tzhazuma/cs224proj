@@ -1,0 +1,34 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 437,
+  "completion_tokens": 392,
+  "total_tokens": 829,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00017094,
+  "opencode_list_cost": 0.00017094,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t/* if not async direct IO or dio with 0 bytes write, just return */\\n\\tif (!io_end || !size)\\n\\t\\treturn;\\n\\n\\text_debug(\\\"ext4_end_io_dio(): io_end 0x%p\\\"\\n\\t\\t  \\\"for inode %lu, iocb 0x%p, offset %llu, size %llu\\\\n\\\",\\n  \\t\\t  iocb->private, io_end->inode->i_ino, iocb, offset,\\n\\t\\t  size);\\n\\n\\t/* if not aio dio with unwritten extents, just free io and return */\\n\\tif (io_end->flag != EXT4_IO_UNWRITTEN){\\n\\t\\text4_free_io_end(io_end);\\n\\t\\tiocb->private = NULL;\\n\\t\\treturn;\\n\\t}\",\"new\":\"\\t/* if not async direct IO or dio with 0 bytes write, just return */\\n\\tif (!io_end || !size) {\\n\\t\\tiocb->private = NULL;\\n\\t\\treturn;\\n\\t}\\n\\n\\text_debug(\\\"ext4_end_io_dio(): io_end 0x%p\\\"\\n\\t\\t  \\\"for inode %lu, iocb 0x%p, offset %llu, size %llu\\\\n\\\",\\n  \\t\\t  iocb->private, io_end->inode->i_ino, iocb, offset,\\n\\t\\t  size);\\n\\n\\t/* if not aio dio with unwritten extents, just free io and return */\\n\\tif (io_end->flag != EXT4_IO_UNWRITTEN) {\\n\\t\\text4_free_io_end(io_end);\\n\\t\\ti",
+  "edits": [
+    {
+      "old": "\t/* if not async direct IO or dio with 0 bytes write, just return */\n\tif (!io_end || !size)\n\t\treturn;\n\n\text_debug(\"ext4_end_io_dio(): io_end 0x%p\"\n\t\t  \"for inode %lu, iocb 0x%p, offset %llu, size %llu\\n\",\n  \t\t  iocb->private, io_end->inode->i_ino, iocb, offset,\n\t\t  size);\n\n\t/* if not aio dio with unwritten extents, just free io and return */\n\tif (io_end->flag != EXT4_IO_UNWRITTEN){\n\t\text4_free_io_end(io_end);\n\t\tiocb->private = NULL;\n\t\treturn;\n\t}",
+      "new": "\t/* if not async direct IO or dio with 0 bytes write, just return */\n\tif (!io_end || !size) {\n\t\tiocb->private = NULL;\n\t\treturn;\n\t}\n\n\text_debug(\"ext4_end_io_dio(): io_end 0x%p\"\n\t\t  \"for inode %lu, iocb 0x%p, offset %llu, size %llu\\n\",\n  \t\t  iocb->private, io_end->inode->i_ino, iocb, offset,\n\t\t  size);\n\n\t/* if not aio dio with unwritten extents, just free io and return */\n\tif (io_end->flag != EXT4_IO_UNWRITTEN) {\n\t\text4_free_io_end(io_end);\n\t\tiocb->private = NULL;\n\t\treturn;\n\t}"
+    }
+  ],
+  "seconds": 7.764,
+  "attempts": 1,
+  "utc": "2026-12-15T07:30:15+00:00",
+  "sha256": "a0bb8e3df9e263b2f532d8e062351b5d16838b6f38668372658a8ec3193fdf34",
+  "idx": 3709,
+  "pair_id": "3709:3694",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

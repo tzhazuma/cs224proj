@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 288,
+  "completion_tokens": 224,
+  "total_tokens": 512,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.426e-05,
+  "opencode_list_cost": 9.426e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"        if(unlikely(*s == '%')) {\\n            if(likely(s[1] && s[2])) {\\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\\n                s += 2;\\n            }\\n        }\\n        else if(unlikely(*s == '+'))\\n            *d++ = ' ';\\n\\n        else\\n            *d++ = *s;\\n\\n        s++;\",\"new\":\"        if(unlikely(*s == '%')) {\\n            if(likely(s[1] && s[2])) {\\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\\n                s += 2;\\n            }\\n            else\\n                *d++ = *s;\\n        }\\n        else if(unlikely(*s == '+'))\\n            *d++ = ' ';\\n\\n        else\\n            *d++ = *s;\\n\\n        s++;\"}]}",
+  "edits": [
+    {
+      "old": "        if(unlikely(*s == '%')) {\n            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            }\n        }\n        else if(unlikely(*s == '+'))\n            *d++ = ' ';\n\n        else\n            *d++ = *s;\n\n        s++;",
+      "new": "        if(unlikely(*s == '%')) {\n            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            }\n            else\n                *d++ = *s;\n        }\n        else if(unlikely(*s == '+'))\n            *d++ = ' ';\n\n        else\n            *d++ = *s;\n\n        s++;"
+    }
+  ],
+  "fixed_code": "char *url_decode_r(char *to, char *url, size_t size) {\n    char *s = url,           // source\n         *d = to,            // destination\n         *e = &to[size - 1]; // destination end\n\n    while(*s && d < e) {\n        if(unlikely(*s == '%')) {\n            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            }\n            else\n                *d++ = *s;\n        }\n        else if(unlikely(*s == '+'))\n            *d++ = ' ';\n\n        else\n            *d++ = *s;\n\n        s++;\n    }\n\n    *d = '\\0';\n\n    return to;\n}",
+  "seconds": 5.765,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:27+00:00",
+  "sha256": "6b1aef0c5993bb111492cfe4496b5b0f2dd027954d8cbad33b6c5a24860b9c4d",
+  "idx": 12226,
+  "pair_id": "12226:12227",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

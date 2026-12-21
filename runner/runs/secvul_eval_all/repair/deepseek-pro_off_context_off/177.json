@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 548,
+  "completion_tokens": 170,
+  "total_tokens": 718,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00558624,
+  "opencode_list_cost": 0.00139656,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"  sqlite3 *db = pParse->db;\\n  if( sqlite3WritableSchema(db) || db->init.imposterTable ){\\n    /* Skip these error checks for writable_schema=ON */\\n    return SQLITE_OK;\\n  }\\n  if( db->init.busy ){\",\n    \"new\": \"  sqlite3 *db = pParse->db;\\n  if( sqlite3WritableSchema(db) || db->init.imposterTable ){\\n    /* Skip these error checks for writable_schema=ON */\\n    return SQLITE_OK;\\n  }\\n  if( db->init.busy ){\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "  sqlite3 *db = pParse->db;\n  if( sqlite3WritableSchema(db) || db->init.imposterTable ){\n    /* Skip these error checks for writable_schema=ON */\n    return SQLITE_OK;\n  }\n  if( db->init.busy ){",
+      "new": "  sqlite3 *db = pParse->db;\n  if( sqlite3WritableSchema(db) || db->init.imposterTable ){\n    /* Skip these error checks for writable_schema=ON */\n    return SQLITE_OK;\n  }\n  if( db->init.busy ){"
+    }
+  ],
+  "fixed_code": "int sqlite3CheckObjectName(\n  Parse *pParse,            /* Parsing context */\n  const char *zName,        /* Name of the object to check */\n  const char *zType,        /* Type of this object */\n  const char *zTblName      /* Parent table name for triggers and indexes */\n){\n  sqlite3 *db = pParse->db;\n  if( sqlite3WritableSchema(db) || db->init.imposterTable ){\n    /* Skip these error checks for writable_schema=ON */\n    return SQLITE_OK;\n  }\n  if( db->init.busy ){\n    if( sqlite3_stricmp(zType, db->init.azInit[0])\n     || sqlite3_stricmp(zName, db->init.azInit[1])\n     || sqlite3_stricmp(zTblName, db->init.azInit[2])\n    ){\n      if( sqlite3Config.bExtraSchemaChecks ){\n        sqlite3ErrorMsg(pParse, \"\"); /* corruptSchema() will supply the error */\n        return SQLITE_ERROR;\n      }\n    }\n  }else{\n    if( pParse->nested==0 \n     && 0==sqlite3StrNICmp(zName, \"sqlite_\", 7)\n    ){\n      sqlite3ErrorMsg(pParse, \"object name reserved for internal use: %s\",\n                      zName);\n      return SQLITE_ERROR;\n    }\n  }\n  return SQLITE_OK;\n}",
+  "seconds": 4.049,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:51+00:00",
+  "sha256": "ce42fb28d7a282f30b54915c4c32a421f7fdeec451e4c6e54485d87ffec560e0",
+  "idx": 15057,
+  "pair_id": "15057:15059",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 591,
+  "completion_tokens": 2480,
+  "total_tokens": 3071,
+  "prompt_cache_hit_tokens": 291,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 2320,
+  "content_preview": "{\"edits\":[{\"old\":\"    else if(ipv4_hdr->proto == PICO_PROTO_ICMP4) {\\n        icmp_hdr = (struct pico_icmp4_hdr *) f->transport_hdr;\\n        if(icmp_hdr->type == PICO_ICMP_UNREACH && icmp_hdr->code == PICO_ICMP_UNREACH_FILTER_PROHIB)\",\"new\":\"    else if (ipv4_hdr->proto == PICO_PROTO_ICMP4) {\\n        icmp_hdr = (struct pico_icmp4_hdr *) f->transport_hdr;\\n        if (icmp_hdr->type == PICO_ICMP_UNREACH && icmp_hdr->code == PICO_ICMP_UNREACH_FILTER_PROHIB)\"}]}",
+  "edits": [
+    {
+      "old": "    else if(ipv4_hdr->proto == PICO_PROTO_ICMP4) {\n        icmp_hdr = (struct pico_icmp4_hdr *) f->transport_hdr;\n        if(icmp_hdr->type == PICO_ICMP_UNREACH && icmp_hdr->code == PICO_ICMP_UNREACH_FILTER_PROHIB)",
+      "new": "    else if (ipv4_hdr->proto == PICO_PROTO_ICMP4) {\n        icmp_hdr = (struct pico_icmp4_hdr *) f->transport_hdr;\n        if (icmp_hdr->type == PICO_ICMP_UNREACH && icmp_hdr->code == PICO_ICMP_UNREACH_FILTER_PROHIB)"
+    }
+  ],
+  "fixed_code": "int ipfilter(struct pico_frame *f)\n{\n    struct filter_node temp;\n    struct pico_ipv4_hdr *ipv4_hdr = (struct pico_ipv4_hdr *) f->net_hdr;\n    struct pico_trans *trans;\n    struct pico_icmp4_hdr *icmp_hdr;\n\n    memset(&temp, 0u, sizeof(struct filter_node));\n\n    temp.fdev = f->dev;\n    temp.out_addr = ipv4_hdr->dst.addr;\n    temp.in_addr = ipv4_hdr->src.addr;\n    if ((ipv4_hdr->proto == PICO_PROTO_TCP) || (ipv4_hdr->proto == PICO_PROTO_UDP)) {\n        trans = (struct pico_trans *) f->transport_hdr;\n        temp.out_port = short_be(trans->dport);\n        temp.in_port = short_be(trans->sport);\n    }\n    else if (ipv4_hdr->proto == PICO_PROTO_ICMP4) {\n        icmp_hdr = (struct pico_icmp4_hdr *) f->transport_hdr;\n        if (icmp_hdr->type == PICO_ICMP_UNREACH && icmp_hdr->code == PICO_ICMP_UNREACH_FILTER_PROHIB)\n            return 0;\n    }\n\n    temp.proto = ipv4_hdr->proto;\n    temp.priority = f->priority;\n    temp.tos = ipv4_hdr->tos;\n    return ipfilter_apply_filter(f, &temp);\n}",
+  "seconds": 18.957,
+  "attempts": 1,
+  "utc": "2026-12-15T07:40:58+00:00",
+  "sha256": "43524c7a73b88ae3291c00fe363787189199b3846ce57272f5c3e373c7353ff9",
+  "idx": 18582,
+  "pair_id": "18582:18581",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

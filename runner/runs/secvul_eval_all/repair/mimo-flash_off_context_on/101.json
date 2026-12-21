@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 546,
+  "completion_tokens": 43,
+  "total_tokens": 589,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 8.848e-05,
+  "opencode_list_cost": 8.848e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    if (std::move(generate_stream_test_callback_).Run(controls)) {\",\"new\":\"    if (generate_stream_test_callback_.Run(controls)) {\"}]}",
+  "edits": [
+    {
+      "old": "    if (std::move(generate_stream_test_callback_).Run(controls)) {",
+      "new": "    if (generate_stream_test_callback_.Run(controls)) {"
+    }
+  ],
+  "fixed_code": " void MediaStreamManager::GenerateStream(\n     int render_process_id,\n     int render_frame_id,\n     int page_request_id,\n     const StreamControls& controls,\n     MediaDeviceSaltAndOrigin salt_and_origin,\n    bool user_gesture,\n    GenerateStreamCallback generate_stream_cb,\n    DeviceStoppedCallback device_stopped_cb,\n    DeviceChangedCallback device_changed_cb) {\n  DCHECK_CURRENTLY_ON(BrowserThread::IO);\n   DVLOG(1) << \"GenerateStream()\";\n \n   DeviceRequest* request = new DeviceRequest(\n      render_process_id, render_frame_id, page_request_id, user_gesture,\n      MEDIA_GENERATE_STREAM, controls, std::move(salt_and_origin),\n       std::move(device_stopped_cb));\n   request->device_changed_cb = std::move(device_changed_cb);\n \n  const std::string& label = AddRequest(request);\n\n  request->generate_stream_cb = std::move(generate_stream_cb);\n\n  if (generate_stream_test_callback_) {\n    if (generate_stream_test_callback_.Run(controls)) {\n      FinalizeGenerateStream(label, request);\n    } else {\n      FinalizeRequestFailed(label, request, MEDIA_DEVICE_INVALID_STATE);\n    }\n    return;\n  }\n\n  base::PostTaskWithTraits(FROM_HERE, {BrowserThread::IO},\n                           base::BindOnce(&MediaStreamManager::SetUpRequest,\n                                          base::Unretained(this), label));\n}\n",
+  "seconds": 6.795,
+  "attempts": 1,
+  "utc": "2026-12-15T07:33:06+00:00",
+  "sha256": "bf5c8a6a9e5363c398af10683e89c43cf4ef240f0834ec3f72c24ad4d5188978",
+  "idx": 23812,
+  "pair_id": "23812:23818",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

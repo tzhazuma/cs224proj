@@ -1,0 +1,42 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 1069,
+  "completion_tokens": 490,
+  "total_tokens": 1559,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.01340592,
+  "opencode_list_cost": 0.00335148,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n\t\t\t\"old\": \"\\tfault = VM_FAULT_BADACCESS;\\n\\tif (unlikely(!(vma->vm_flags & access)))\\n\\t\\tgoto out_up;\",\n\t\t\t\"new\": \"\\tfault = VM_FAULT_BADACCESS;\\n\\tif (unlikely(!(vma->vm_flags & access)))\\n\\t\\tgoto bad_access;\\n\\n\\tif (is_vm_hugetlb_page(vma))\\n\\t\\taddress &= huge_page_mask(hstate_vma(vma));\\n\\t/*\\n\\t * If for any reason at all we couldn't handle the fault,\\n\\t * make sure we exit gracefully rather than endlessly redo\\n\\t * the fault.\\n\\t */\\n\\tfault = handle_mm_fault(mm, vma, address, flags);\\n\\tif (unlikely(fault & VM_FAULT_ERROR))\\n\\t\\tgoto out_up;\"\n\t\t},\n\t\t{\n\t\t\t\"old\": \"\\t\\tif (fault & VM_FAULT_RETRY) {\\n\\t\\t\\t/* Clear FAULT_FLAG_ALLOW_RETRY to avoid any risk\\n\\t\\t\\t * of starvation. */\\n\\t\\t\\tflags &= ~FAULT_FLAG_ALLOW_RETRY;\\n\\t\\t\\tgoto retry;\\n\\t\\t}\\n\\t}\",\n\t\t\t\"new\": \"\\t\\tif (fault & VM_FAULT_RETRY) {\\n\\t\\t\\t/* Clear FAULT_FLAG_ALLOW_RETRY to avoid any risk\\n\\t\\t\\t * of starvation. */\\n\\t\\t\\tflags &= ~FAULT_FLAG_ALLOW_RETRY;\\n\\t\\t\\tflags |= FAULT_FLAG_TRIED;\\",
+  "edits": [
+    {
+      "old": "\tfault = VM_FAULT_BADACCESS;\n\tif (unlikely(!(vma->vm_flags & access)))\n\t\tgoto out_up;",
+      "new": "\tfault = VM_FAULT_BADACCESS;\n\tif (unlikely(!(vma->vm_flags & access)))\n\t\tgoto bad_access;\n\n\tif (is_vm_hugetlb_page(vma))\n\t\taddress &= huge_page_mask(hstate_vma(vma));\n\t/*\n\t * If for any reason at all we couldn't handle the fault,\n\t * make sure we exit gracefully rather than endlessly redo\n\t * the fault.\n\t */\n\tfault = handle_mm_fault(mm, vma, address, flags);\n\tif (unlikely(fault & VM_FAULT_ERROR))\n\t\tgoto out_up;"
+    },
+    {
+      "old": "\t\tif (fault & VM_FAULT_RETRY) {\n\t\t\t/* Clear FAULT_FLAG_ALLOW_RETRY to avoid any risk\n\t\t\t * of starvation. */\n\t\t\tflags &= ~FAULT_FLAG_ALLOW_RETRY;\n\t\t\tgoto retry;\n\t\t}\n\t}",
+      "new": "\t\tif (fault & VM_FAULT_RETRY) {\n\t\t\t/* Clear FAULT_FLAG_ALLOW_RETRY to avoid any risk\n\t\t\t * of starvation. */\n\t\t\tflags &= ~FAULT_FLAG_ALLOW_RETRY;\n\t\t\tflags |= FAULT_FLAG_TRIED;\n\t\t\tgoto retry;\n\t\t}\n\t}"
+    },
+    {
+      "old": "\tout_up:\n\tup_read(&mm->mmap_sem);\nout:\n\treturn fault;",
+      "new": "\tbad_access:\n\tfault = VM_FAULT_BADACCESS;\n\tout_up:\n\tup_read(&mm->mmap_sem);\nout:\n\treturn fault;"
+    }
+  ],
+  "seconds": 6.984,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:52+00:00",
+  "sha256": "2d6c62c903489c85a6c924c5ae7974c1d2e23cec632d7380459b1f83f9ce847e",
+  "idx": 19316,
+  "pair_id": "19316:19317",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,46 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 1510,
+  "completion_tokens": 826,
+  "total_tokens": 2336,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00044268,
+  "opencode_list_cost": 0.00044268,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"RList *r_bin_ne_get_relocs(r_bin_ne_obj_t *bin) {\\n\\tRList *segments = bin->segments;\\n\\tif (!segments) {\\n\\t\\treturn NULL;\\n\\t}\\n\\tRList *entries = bin->entries;\\n\\tif (!entries) {\\n\\t\\treturn NULL;\\n\\t}\\n\\tRList *symbols = bin->symbols;\\n\\tif (!symbols) {\\n\\t\\treturn NULL;\\n\\t}\",\"new\":\"RList *r_bin_ne_get_relocs(r_bin_ne_obj_t *bin) {\\n\\tRList *segments = bin->segments;\\n\\tif (!segments) {\\n\\t\\treturn NULL;\\n\\t}\\n\\tRList *entries = bin->entries;\\n\\tif (!entries) {\\n\\t\\treturn NULL;\\n\\t}\\n\\tRList *symbols = bin->symbols;\\n\\tif (!symbols) {\\n\\t\\treturn NULL;\\n\\t}\\n\\tif (!bin->ne_header) {\\n\\t\\treturn NULL;\\n\\t}\"},{\"old\":\"\\t\\toff += 2;\\n\\t\\t// size_t buf_size = r_buf_size (bin->buf);\\n\\t\\twhile (off < start + length * sizeof (NE_image_reloc_item)) {\\n\\t\\t\\t// && off + sizeof (NE_image_reloc_item) < buf_size)\\n\\t\\t\\tNE_image_reloc_item rel = {0};\\n\\t\\t\\tif (r_buf_read_at (bin->buf, off, (ut8 *)&rel, sizeof (rel)) < 1) {\\n\\t\\t\\t\\treturn NULL;\\n\\t\\t\\t}\",\"new\":\"\\t\\toff += ",
+  "edits": [
+    {
+      "old": "RList *r_bin_ne_get_relocs(r_bin_ne_obj_t *bin) {\n\tRList *segments = bin->segments;\n\tif (!segments) {\n\t\treturn NULL;\n\t}\n\tRList *entries = bin->entries;\n\tif (!entries) {\n\t\treturn NULL;\n\t}\n\tRList *symbols = bin->symbols;\n\tif (!symbols) {\n\t\treturn NULL;\n\t}",
+      "new": "RList *r_bin_ne_get_relocs(r_bin_ne_obj_t *bin) {\n\tRList *segments = bin->segments;\n\tif (!segments) {\n\t\treturn NULL;\n\t}\n\tRList *entries = bin->entries;\n\tif (!entries) {\n\t\treturn NULL;\n\t}\n\tRList *symbols = bin->symbols;\n\tif (!symbols) {\n\t\treturn NULL;\n\t}\n\tif (!bin->ne_header) {\n\t\treturn NULL;\n\t}"
+    },
+    {
+      "old": "\t\toff += 2;\n\t\t// size_t buf_size = r_buf_size (bin->buf);\n\t\twhile (off < start + length * sizeof (NE_image_reloc_item)) {\n\t\t\t// && off + sizeof (NE_image_reloc_item) < buf_size)\n\t\t\tNE_image_reloc_item rel = {0};\n\t\t\tif (r_buf_read_at (bin->buf, off, (ut8 *)&rel, sizeof (rel)) < 1) {\n\t\t\t\treturn NULL;\n\t\t\t}",
+      "new": "\t\toff += 2;\n\t\tsize_t buf_size = r_buf_size (bin->buf);\n\t\twhile (off < start + length * sizeof (NE_image_reloc_item)) {\n\t\t\tif (off + sizeof (NE_image_reloc_item) >= buf_size) {\n\t\t\t\tbreak;\n\t\t\t}\n\t\t\tNE_image_reloc_item rel = {0};\n\t\t\tif (r_buf_read_at (bin->buf, off, (ut8 *)&rel, sizeof (rel)) < 1) {\n\t\t\t\tbreak;\n\t\t\t}"
+    },
+    {
+      "old": "\t\t\t\t#if NE_BUG\n\t\t\t\tif (rel.index > 0 && rel.index < bin->ne_header->ModRefs) {",
+      "new": "\t\t\t\t#if NE_BUG\n\t\t\t\tif (rel.index > 0 && rel.index <= bin->ne_header->ModRefs) {"
+    },
+    {
+      "old": "\t\t\t\t\tif (rel.index > bin->ne_header->ModRefs) {\n\t\t\t\t\t\tname = r_str_newf (\"UnknownModule%d_%x\", rel.index, off); // ????\n\t\t\t\t\t} else {\n\t\t\t\t\t\toffset = modref[rel.index - 1] + bin->header_offset + bin->ne_header->ImportNameTable;\n\t\t\t\t\t\tname = __read_nonnull_str_at (bin->buf, offset);\n\t\t\t\t\t}",
+      "new": "\t\t\t\t\tif (rel.index > bin->ne_header->ModRefs || rel.index == 0) {\n\t\t\t\t\t\tname = r_str_newf (\"UnknownModule%d_%x\", rel.index, off); // ????\n\t\t\t\t\t} else {\n\t\t\t\t\t\toffset = modref[rel.index - 1] + bin->header_offset + bin->ne_header->ImportNameTable;\n\t\t\t\t\t\tname = __read_nonnull_str_at (bin->buf, offset);\n\t\t\t\t\t}"
+    }
+  ],
+  "seconds": 14.748,
+  "attempts": 1,
+  "utc": "2026-12-15T07:28:29+00:00",
+  "sha256": "6a871d617f0e02ab76d1d8133b9ac4a48b3fabb19c2c096a820e78229ce1b449",
+  "idx": 11099,
+  "pair_id": "11099:11098",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

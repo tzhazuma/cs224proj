@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 1385,
+  "completion_tokens": 85,
+  "total_tokens": 1470,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0002177,
+  "opencode_list_cost": 0.0002177,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    ncname = xsltSplitQName(style->dict, value, &prefix);\\n    xmlFree(value);\\n    value = NULL;\",\"new\":\"    ncname = xsltSplitQName(style->dict, value, &prefix);\\n    xmlFree(value);\\n    value = NULL;\\n    if (ncname == NULL)\\n\\treturn;\"}]}",
+  "edits": [
+    {
+      "old": "    ncname = xsltSplitQName(style->dict, value, &prefix);\n    xmlFree(value);\n    value = NULL;",
+      "new": "    ncname = xsltSplitQName(style->dict, value, &prefix);\n    xmlFree(value);\n    value = NULL;\n    if (ncname == NULL)\n\treturn;"
+    }
+  ],
+  "fixed_code": "xsltParseStylesheetAttributeSet(xsltStylesheetPtr style, xmlNodePtr cur) {\n    const xmlChar *ncname;\n    const xmlChar *prefix;\n    xmlChar *value;\n    xmlNodePtr child;\n    xsltAttrElemPtr attrItems;\n\n    if ((cur == NULL) || (style == NULL) || (cur->type != XML_ELEMENT_NODE))\n \treturn;\n \n     value = xmlGetNsProp(cur, (const xmlChar *)\"name\", NULL);\n    if (value == NULL) {\n \txsltGenericError(xsltGenericErrorContext,\n \t     \"xsl:attribute-set : name is missing\\n\");\n \treturn;\n     }\n \n    ncname = xsltSplitQName(style->dict, value, &prefix);\n    xmlFree(value);\n    value = NULL;\n    if (ncname == NULL)\n\treturn;\n\n    if (style->attributeSets == NULL) {\n#ifdef WITH_XSLT_DEBUG_ATTRIBUTES\n\txsltGenericDebug(xsltGenericDebugContext,\n\t    \"creating attribute set table\\n\");\n#endif\n\tstyle->attributeSets = xmlHashCreate(10);\n    }\n    if (style->attributeSets == NULL)\n\treturn;\n\n    attrItems = xmlHashLookup2(style->attributeSets, ncname, prefix);\n\n    /*\n    * Parse the content. Only xsl:attribute elements are allowed.\n    */\n    child = cur->children;\n    while (child != NULL) {\n\t/*\n\t* Report invalid nodes.\n\t*/\n\tif ((child->type != XML_ELEMENT_NODE) ||\n\t    (child->ns == NULL) ||\n\t    (! IS_XSLT_ELEM(child)))\n\t{\n\t    if (child->type == XML_ELEMENT_NODE)\n\t\txsltTransformError(NULL, style, child,\n\t\t\t\"xsl:attribute-set : unexpected child %s\\n\",\n\t\t                 child->name);\n\t    else\n\t\txsltTransformError(NULL, style, child,\n\t\t\t\"xsl:attribute-set : child of unexpected type\\n\");\n\t} else if (!IS_XSLT_NAME(child, \"attribute\")) {\n\t    xsltTransformError(NULL, style, child,\n\t\t\"xsl:attribute-set : unexpected child xsl:%s\\n\",\n\t\tchild->name);\n\t} else {\n#ifdef XSLT_REFACTORED\n\t    xsltAttrElemPtr nextAttr, curAttr;\n\n\t    /*\n\t    * Process xsl:attribute\n\t    * ---------------------\n\t    */\n\n#ifdef WITH_XSLT_DEBUG_ATTRIBUTES\n\t    xsltGenericDebug(xsltGenericDebugContext,\n\t\t\"add attribute to list %s\\n\", ncname);\n#endif\n\t    /*\n\t    * The following was taken over from\n\t    * xsltAddAttrElemList().\n\t    */\n\t    if (attrItems == NULL) {\n\t\tattrItems = xsltNewAttrElem(child);\n\t    } else {\n\t\tcurAttr = attrItems;\n\t\twhile (curAttr != NULL) {\n\t\t    nextAttr = curAttr->next;\n\t\t    if (curAttr->attr == child) {\n\t\t\t/*\n\t\t\t* URGENT TODO: Can somebody explain\n\t\t\t*  why attrItems is set to curAttr\n\t\t\t*  here? Is this somehow related to\n\t\t\t*  avoidance of recursions?\n\t\t\t*/\n\t\t\tattrItems = curAttr;\n\t\t\tgoto next_child;\n\t\t    }\n\t\t    if (curAttr->next == NULL)\n\t\t\tcurAttr->next = xsltNewAttrElem(child);\n\t\t    curAttr = nextAttr;\n\t\t}\n\t    }\n\t    /*\n\t    * Parse the xsl:attribute and its content.\n\t    */\n\t    xsltParseAnyXSLTElem(XSLT_CCTXT(style), child);\n#else\n#ifdef WITH_XSLT_DEBUG_ATTRIBUTES\n\t    xsltGenericDebug(xsltGenericDebugContext,\n\t\t\"add attribute to list %s\\n\", ncname);\n#endif\n\t    /*\n\t    * OLD behaviour:\n\t    */\n\t    attrItems = xsltAddAttrElemList(attrItems, child);\n#endif\n\t}\n\n#ifdef XSLT_REFACTORED\nnext_child:\n#endif\n\tchild = child->next;\n    }\n\n    /*\n    * Process attribue \"use-attribute-sets\".\n    */\n    /* TODO check recursion */\n    value = xmlGetNsProp(cur, (const xmlChar *)\"use-attribute-sets\",\n\tNULL);\n    if (value != NULL) {\n\tconst xmlChar *curval, *endval;\n\tcurval = value;\n\twhile (*curval != 0) {\n\t    while (IS_BLANK(*curval)) curval++;\n\t    if (*curval == 0)\n\t\tbreak;\n\t    endval = curval;\n\t    while ((*endval != 0) && (!IS_BLANK(*endval))) endval++;\n\t    curval = xmlDictLookup(style->dict, curval, endval - curval);\n\t    if (curval) {\n\t\tconst xmlChar *ncname2 = NULL;\n\t\tconst xmlChar *prefix2 = NULL;\n\t\txsltAttrElemPtr refAttrItems;\n\n#ifdef WITH_XSLT_DEBUG_ATTRIBUTES\n\t\txsltGenericDebug(xsltGenericDebugContext,\n\t\t    \"xsl:attribute-set : %s adds use %s\\n\", ncname, curval);\n#endif\n\t\tncname2 = xsltSplitQName(style->dict, curval, &prefix2);\n\t\trefAttrItems = xsltNewAttrElem(NULL);\n\t\tif (refAttrItems != NULL) {\n\t\t    refAttrItems->set = ncname2;\n\t\t    refAttrItems->ns = prefix2;\n\t\t    attrItems = xsltMergeAttrElemList(style,\n\t\t\tattrItems, refAttrItems);\n\t\t    xsltFreeAttrElem(refAttrItems);\n\t\t}\n\t    }\n\t    curval = endval;\n\t}\n\txmlFree(value);\n\tvalue = NULL;\n    }\n\n    /*\n     * Update the value\n     */\n    /*\n    * TODO: Why is this dummy entry needed.?\n    */\n    if (attrItems == NULL)\n\tattrItems = xsltNewAttrElem(NULL);\n    xmlHashUpdateEntry2(style->attributeSets, ncname, prefix, attrItems, NULL);\n#ifdef WITH_XSLT_DEBUG_ATTRIBUTES\n    xsltGenericDebug(xsltGenericDebugContext,\n\t\"updated attribute list %s\\n\", ncname);\n#endif\n}\n",
+  "seconds": 6.514,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:02+00:00",
+  "sha256": "3e894e09b69c81890ca73c7fdd586e77e3d8c27fc0d0ca5667623b1c8d28419c",
+  "idx": 24076,
+  "pair_id": "24076:24078",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

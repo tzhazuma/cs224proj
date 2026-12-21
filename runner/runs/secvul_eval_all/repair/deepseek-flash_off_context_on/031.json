@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 301,
+  "completion_tokens": 82,
+  "total_tokens": 383,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00011322,
+  "opencode_list_cost": 0.0001887,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    if (bufferInfo.bufferName().isEmpty() || !bufferInfo.acceptsRegularMessages())\\n        return;  // server buffer\\n\",\"new\":\"    if (bufferInfo.bufferName().isEmpty())\\n        return;  // server buffer\\n\\n    if (!bufferInfo.acceptsRegularMessages())\\n        return;\\n\"}]}",
+  "edits": [
+    {
+      "old": "    if (bufferInfo.bufferName().isEmpty() || !bufferInfo.acceptsRegularMessages())\n        return;  // server buffer\n",
+      "new": "    if (bufferInfo.bufferName().isEmpty())\n        return;  // server buffer\n\n    if (!bufferInfo.acceptsRegularMessages())\n        return;\n"
+    }
+  ],
+  "fixed_code": "void CoreUserInputHandler::handleSay(const BufferInfo &bufferInfo, const QString &msg)\n{\n    if (bufferInfo.bufferName().isEmpty())\n        return;  // server buffer\n\n    if (!bufferInfo.acceptsRegularMessages())\n        return;\n\n    QByteArray encMsg = channelEncode(bufferInfo.bufferName(), msg);\n#ifdef HAVE_QCA2\n    putPrivmsg(serverEncode(bufferInfo.bufferName()), encMsg, network()->cipher(bufferInfo.bufferName()));\n#else\n    putPrivmsg(serverEncode(bufferInfo.bufferName()), encMsg);\n#endif\n    emit displayMsg(Message::Plain, bufferInfo.type(), bufferInfo.bufferName(), msg, network()->myNick(), Message::Self);\n}",
+  "seconds": 3.175,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:22+00:00",
+  "sha256": "0c7ae4ff8aceef42e3a5ac570b13aa386db633bfc17c3c0dd29613ef93ebb9c2",
+  "idx": 7565,
+  "pair_id": "7565:7568",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

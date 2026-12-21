@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 548,
+  "completion_tokens": 281,
+  "total_tokens": 829,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00030096,
+  "opencode_list_cost": 0.0005016,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"if (sfvirtual->get_filelen == NULL || sfvirtual->seek == NULL || sfvirtual->tell == NULL)\\n\\t{\\tsf_errno = SFE_BAD_VIRTUAL_IO ;\\n\\t\\tsnprintf (sf_parselog, sizeof (sf_parselog), \\\"Bad vio_get_filelen / vio_seek / vio_tell in SF_VIRTUAL_IO struct.\\\\n\\\") ;\",\"new\":\"if (sfvirtual->get_filelen == NULL || sfvirtual->seek == NULL || sfvirtual->tell == NULL)\\n\\t{\\tsf_errno = SFE_BAD_VIRTUAL_IO ;\\n\\t\\tsnprintf (sf_parselog, sizeof (sf_parselog), \\\"Bad vio_get_filelen / vio_seek / vio_tell in SF_VIRTUAL_IO struct.\\\\n\\\") ;\"},{\"old\":\"\\tpsf->virtual_io = SF_TRUE ;\\n\\tpsf->vio = *sfvirtual ;\\n\\tpsf->vio_user_data = user_data ;\",\"new\":\"\\tpsf->virtual_io = SF_TRUE ;\\n\\tpsf->vio = *sfvirtual ;\\n\\tpsf->vio_user_data = user_data ;\"}]}",
+  "edits": [
+    {
+      "old": "if (sfvirtual->get_filelen == NULL || sfvirtual->seek == NULL || sfvirtual->tell == NULL)\n\t{\tsf_errno = SFE_BAD_VIRTUAL_IO ;\n\t\tsnprintf (sf_parselog, sizeof (sf_parselog), \"Bad vio_get_filelen / vio_seek / vio_tell in SF_VIRTUAL_IO struct.\\n\") ;",
+      "new": "if (sfvirtual->get_filelen == NULL || sfvirtual->seek == NULL || sfvirtual->tell == NULL)\n\t{\tsf_errno = SFE_BAD_VIRTUAL_IO ;\n\t\tsnprintf (sf_parselog, sizeof (sf_parselog), \"Bad vio_get_filelen / vio_seek / vio_tell in SF_VIRTUAL_IO struct.\\n\") ;"
+    },
+    {
+      "old": "\tpsf->virtual_io = SF_TRUE ;\n\tpsf->vio = *sfvirtual ;\n\tpsf->vio_user_data = user_data ;",
+      "new": "\tpsf->virtual_io = SF_TRUE ;\n\tpsf->vio = *sfvirtual ;\n\tpsf->vio_user_data = user_data ;"
+    }
+  ],
+  "fixed_code": "sf_open_virtual\t(SF_VIRTUAL_IO *sfvirtual, int mode, SF_INFO *sfinfo, void *user_data)\n{\tSF_PRIVATE \t*psf ;\n\n\t/* Make sure we have a valid set ot virtual pointers. */\n\tif (sfvirtual->get_filelen == NULL || sfvirtual->seek == NULL || sfvirtual->tell == NULL)\n\t{\tsf_errno = SFE_BAD_VIRTUAL_IO ;\n\t\tsnprintf (sf_parselog, sizeof (sf_parselog), \"Bad vio_get_filelen / vio_seek / vio_tell in SF_VIRTUAL_IO struct.\\n\") ;\n\t\treturn NULL ;\n\t\t} ;\n\n\tif ((mode == SFM_READ || mode == SFM_RDWR) && sfvirtual->read == NULL)\n\t{\tsf_errno = SFE_BAD_VIRTUAL_IO ;\n\t\tsnprintf (sf_parselog, sizeof (sf_parselog), \"Bad vio_read in SF_VIRTUAL_IO struct.\\n\") ;\n\t\treturn NULL ;\n\t\t} ;\n\n\tif ((mode == SFM_WRITE || mode == SFM_RDWR) && sfvirtual->write == NULL)\n\t{\tsf_errno = SFE_BAD_VIRTUAL_IO ;\n\t\tsnprintf (sf_parselog, sizeof (sf_parselog), \"Bad vio_write in SF_VIRTUAL_IO struct.\\n\") ;\n\t\treturn NULL ;\n\t\t} ;\n\n\tif ((psf = calloc (1, sizeof (SF_PRIVATE))) == NULL)\n\t{\tsf_errno = SFE_MALLOC_FAILED ;\n\t\treturn\tNULL ;\n\t\t} ;\n\n\tpsf_init_files (psf) ;\n\n\tpsf->virtual_io = SF_TRUE ;\n\tpsf->vio = *sfvirtual ;\n\tpsf->vio_user_data = user_data ;\n\n\tpsf->file.mode = mode ;\n\n\treturn psf_open_file (psf, sfinfo) ;\n} /* sf_open_virtual */",
+  "seconds": 3.756,
+  "attempts": 1,
+  "utc": "2026-12-15T07:39:07+00:00",
+  "sha256": "b3ca3d1d022f05b5386ef136d34176200c1b697757d43fb66c06aae86cfa80e3",
+  "idx": 8550,
+  "pair_id": "8550:8547",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

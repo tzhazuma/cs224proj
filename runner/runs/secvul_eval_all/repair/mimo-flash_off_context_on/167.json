@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 285,
+  "completion_tokens": 210,
+  "total_tokens": 495,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.87e-05,
+  "opencode_list_cost": 9.87e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tisr = dp_catalog_aux_get_irq(aux->catalog);\\n\\n\\tif (!aux->cmd_busy)\\n\\t\\treturn;\\n\\n\\tif (aux->native)\\n\\t\\tdp_aux_native_handler(aux, isr);\\n\\telse\\n\\t\\tdp_aux_i2c_handler(aux, isr);\\n\\n\\tcomplete(&aux->comp);\",\"new\":\"\\tisr = dp_catalog_aux_get_irq(aux->catalog);\\n\\n\\tif (isr & DP_AUX_IRQ_DEFERRED) {\\n\\t\\tdp_catalog_aux_set_irq_mask(aux->catalog,\\n\\t\\t\\tDP_AUX_IRQ_DEFERRED, false);\\n\\t}\\n\\n\\tif (!aux->cmd_busy)\\n\\t\\treturn;\\n\\n\\tif (aux->native)\\n\\t\\tdp_aux_native_handler(aux, isr);\\n\\telse\\n\\t\\tdp_aux_i2c_handler(aux, isr);\\n\\n\\tcomplete(&aux->comp);\"}]}",
+  "edits": [
+    {
+      "old": "\tisr = dp_catalog_aux_get_irq(aux->catalog);\n\n\tif (!aux->cmd_busy)\n\t\treturn;\n\n\tif (aux->native)\n\t\tdp_aux_native_handler(aux, isr);\n\telse\n\t\tdp_aux_i2c_handler(aux, isr);\n\n\tcomplete(&aux->comp);",
+      "new": "\tisr = dp_catalog_aux_get_irq(aux->catalog);\n\n\tif (isr & DP_AUX_IRQ_DEFERRED) {\n\t\tdp_catalog_aux_set_irq_mask(aux->catalog,\n\t\t\tDP_AUX_IRQ_DEFERRED, false);\n\t}\n\n\tif (!aux->cmd_busy)\n\t\treturn;\n\n\tif (aux->native)\n\t\tdp_aux_native_handler(aux, isr);\n\telse\n\t\tdp_aux_i2c_handler(aux, isr);\n\n\tcomplete(&aux->comp);"
+    }
+  ],
+  "fixed_code": "void dp_aux_isr(struct drm_dp_aux *dp_aux)\n{\n\tu32 isr;\n\tstruct dp_aux_private *aux;\n\n\tif (!dp_aux) {\n\t\tDRM_ERROR(\"invalid input\\n\");\n\t\treturn;\n\t}\n\n\taux = container_of(dp_aux, struct dp_aux_private, dp_aux);\n\n\tisr = dp_catalog_aux_get_irq(aux->catalog);\n\n\tif (isr & DP_AUX_IRQ_DEFERRED) {\n\t\tdp_catalog_aux_set_irq_mask(aux->catalog,\n\t\t\tDP_AUX_IRQ_DEFERRED, false);\n\t}\n\n\tif (!aux->cmd_busy)\n\t\treturn;\n\n\tif (aux->native)\n\t\tdp_aux_native_handler(aux, isr);\n\telse\n\t\tdp_aux_i2c_handler(aux, isr);\n\n\tcomplete(&aux->comp);\n}\n",
+  "seconds": 18.872,
+  "attempts": 1,
+  "utc": "2026-12-15T07:37:32+00:00",
+  "sha256": "698219ba5c1f19cd69511b8ded30c8930ccfb84b998ffeb96a4345e868c51918",
+  "idx": 875,
+  "pair_id": "875:876",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

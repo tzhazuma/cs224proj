@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 298,
+  "completion_tokens": 70,
+  "total_tokens": 368,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"stats->coremem = jiffies_to_usecs(p->acct_rss_mem1) * PAGE_SIZE / MB;\",\"new\":\"stats->coremem = jiffies_to_usecs(p->acct_rss_mem1) * PAGE_SIZE / (1024 * 1024);\"}]}",
+  "edits": [
+    {
+      "old": "stats->coremem = jiffies_to_usecs(p->acct_rss_mem1) * PAGE_SIZE / MB;",
+      "new": "stats->coremem = jiffies_to_usecs(p->acct_rss_mem1) * PAGE_SIZE / (1024 * 1024);"
+    }
+  ],
+  "fixed_code": "void xacct_add_tsk(struct taskstats *stats, struct task_struct *p)\n{\n\t/* convert pages-jiffies to Mbyte-usec */\n\tstats->coremem = jiffies_to_usecs(p->acct_rss_mem1) * PAGE_SIZE / (1024 * 1024);\n\tstats->virtmem = jiffies_to_usecs(p->acct_vm_mem1) * PAGE_SIZE / MB;\n\tif (p->mm) {\n\t\t/* adjust to KB unit */\n\t\tstats->hiwater_rss   = p->mm->hiwater_rss * PAGE_SIZE / KB;\n\t\tstats->hiwater_vm    = p->mm->hiwater_vm * PAGE_SIZE / KB;\n\t}\n\tstats->read_char\t= p->rchar;\n\tstats->write_char\t= p->wchar;\n\tstats->read_syscalls\t= p->syscr;\n\tstats->write_syscalls\t= p->syscw;\n}",
+  "seconds": 114.365,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:19+00:00",
+  "sha256": "0abbbc8e66216df787ce52ebf0beff482565f7c952318e95f8b2fff36955ca22",
+  "idx": 3538,
+  "pair_id": "3538:3539",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

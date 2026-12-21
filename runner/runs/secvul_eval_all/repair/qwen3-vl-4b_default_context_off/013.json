@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 393,
+  "completion_tokens": 52,
+  "total_tokens": 445,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"if (L->hookmask & LUA_MASKRET) {  /* is return hook on? */\",\"new\":\"if (L->hookmask & LUA_MASKRET) {  /* is return hook active? */\"}]}",
+  "edits": [
+    {
+      "old": "if (L->hookmask & LUA_MASKRET) {  /* is return hook on? */",
+      "new": "if (L->hookmask & LUA_MASKRET) {  /* is return hook active? */"
+    }
+  ],
+  "fixed_code": "static StkId rethook (lua_State *L, CallInfo *ci, StkId firstres, int nres) {\n  ptrdiff_t oldtop = savestack(L, L->top);  /* hook may change top */\n  int delta = 0;\n  if (isLuacode(ci)) {\n    Proto *p = clLvalue(s2v(ci->func))->p;\n    if (p->is_vararg)\n      delta = ci->u.l.nextraargs + p->numparams + 1;\n    if (L->top < ci->top)\n      L->top = ci->top;  /* correct top to run hook */\n  }\n  if (L->hookmask & LUA_MASKRET) {  /* is return hook active? */\n    int ftransfer;\n    ci->func += delta;  /* if vararg, back to virtual 'func' */\n    ftransfer = cast(unsigned short, firstres - ci->func);\n    luaD_hook(L, LUA_HOOKRET, -1, ftransfer, nres);  /* call it */\n    ci->func -= delta;\n  }\n  if (isLua(ci->previous))\n    L->oldpc = ci->previous->u.l.savedpc;  /* update 'oldpc' */\n  return restorestack(L, oldtop);\n}",
+  "seconds": 30.311,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:46+00:00",
+  "sha256": "843eb96a108d47fd89fe7f9712ae3e192e6ec8332c83f31379315c9f5098ec96",
+  "idx": 15421,
+  "pair_id": "15421:15420",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

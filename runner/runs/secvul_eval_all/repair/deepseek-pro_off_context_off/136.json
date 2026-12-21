@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 761,
+  "completion_tokens": 75,
+  "total_tokens": 836,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00520608,
+  "opencode_list_cost": 0.00130152,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n  \"old\": \"    pj_scan_get_until_chr(scanner, \\\" \\\\t\\\\r\\\\n\\\", &med->desc.transport);\",\n  \"new\": \"    pj_scan_get_until_ch(scanner, ' ', &med->desc.transport);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "    pj_scan_get_until_chr(scanner, \" \\t\\r\\n\", &med->desc.transport);",
+      "new": "    pj_scan_get_until_ch(scanner, ' ', &med->desc.transport);"
+    }
+  ],
+  "fixed_code": "static void parse_media(pj_scanner *scanner, pjmedia_sdp_media *med,\n\t\t\tvolatile parse_context *ctx)\n{\n    pj_str_t str;\n\n    ctx->last_error = PJMEDIA_SDP_EINMEDIA;\n\n    /* check the equal sign */\n    if (*(scanner->curptr+1) != '=') {\n\ton_scanner_error(scanner);\n\treturn;\n    }\n\n    /* m= */\n    pj_scan_advance_n(scanner, 2, SKIP_WS);\n\n    /* type */\n    pj_scan_get_until_ch(scanner, ' ', &med->desc.media);\n    pj_scan_get_char(scanner);\n\n    /* port */\n    pj_scan_get(scanner, &cs_token, &str);\n    med->desc.port = (unsigned short)pj_strtoul(&str);\n    if (*scanner->curptr == '/') {\n\t/* port count */\n\tpj_scan_get_char(scanner);\n\tpj_scan_get(scanner, &cs_token, &str);\n\tmed->desc.port_count = pj_strtoul(&str);\n\n    } else {\n\tmed->desc.port_count = 0;\n    }\n\n    if (pj_scan_get_char(scanner) != ' ') {\n\tPJ_THROW(SYNTAX_ERROR);\n    }\n\n    /* transport */\n    pj_scan_get_until_ch(scanner, ' ', &med->desc.transport);\n\n    /* format list */\n    med->desc.fmt_count = 0;\n    while (*scanner->curptr == ' ') {\n\tpj_str_t fmt;\n\n\tpj_scan_get_char(scanner);\n\n\t/* Check again for the end of the line */\n\tif ((*scanner->curptr == '\\r') || (*scanner->curptr == '\\n'))\n\t\tbreak;\n\n\tpj_scan_get(scanner, &cs_token, &fmt);\n\tif (med->desc.fmt_count < PJMEDIA_MAX_SDP_FMT)\n\t    med->desc.fmt[med->desc.fmt_count++] = fmt;\n\telse\n\t    PJ_PERROR(2,(THIS_FILE, PJ_ETOOMANY, \n\t\t         \"Error adding SDP media format %.*s, \"\n\t\t\t \"format is ignored\",\n\t\t\t (int)fmt.slen, fmt.ptr));\n    }\n\n    /* We've got what we're looking for, skip anything until newline */\n    pj_scan_skip_line(scanner);\n}",
+  "seconds": 3.364,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:29+00:00",
+  "sha256": "85d5026a79fd2a16d4db954905f63338c71870d3057feb1afb4a119b867ec7ed",
+  "idx": 15922,
+  "pair_id": "15922:15928",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

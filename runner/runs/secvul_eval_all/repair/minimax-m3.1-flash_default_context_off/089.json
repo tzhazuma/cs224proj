@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 733,
+  "completion_tokens": 1872,
+  "total_tokens": 2605,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1545,
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\tif (registration) {\\n\\t\\t\\tiop.flags = IOPORT_F_INOUT;\\n\\t\\t\\tiop.handler = pci_emul_io_handler;\\n\\t\\t\\tiop.arg = dev;\\n\\t\\t\\terror = register_inout(&iop);\\n\\t\\t} else\\n\\t\\t\\terror = unregister_inout(&iop);\",\"new\":\"\\t\\tiop.flags = IOPORT_F_INOUT;\\n\\t\\tiop.handler = pci_emul_io_handler;\\n\\t\\tiop.arg = dev;\\n\\t\\tif (registration) {\\n\\t\\t\\terror = register_inout(&iop);\\n\\t\\t} else\\n\\t\\t\\terror = unregister_inout(&iop);\"},{\"old\":\"\\t\\tif (registration) {\\n\\t\\t\\tmr.flags = MEM_F_RW;\\n\\t\\t\\tmr.handler = pci_emul_mem_handler;\\n\\t\\t\\tmr.arg1 = dev;\\n\\t\\t\\tmr.arg2 = idx;\\n\\t\\t\\terror = register_mem(&mr);\\n\\t\\t} else\\n\\t\\t\\terror = unregister_mem(&mr);\",\"new\":\"\\t\\tmr.flags = MEM_F_RW;\\n\\t\\tmr.handler = pci_emul_mem_handler;\\n\\t\\tmr.arg1 = dev;\\n\\t\\tmr.arg2 = idx;\\n\\t\\tif (registration) {\\n\\t\\t\\terror = register_mem(&mr);\\n\\t\\t} else\\n\\t\\t\\terror = unregister_mem(&mr);\"}]}",
+  "edits": [
+    {
+      "old": "\t\tif (registration) {\n\t\t\tiop.flags = IOPORT_F_INOUT;\n\t\t\tiop.handler = pci_emul_io_handler;\n\t\t\tiop.arg = dev;\n\t\t\terror = register_inout(&iop);\n\t\t} else\n\t\t\terror = unregister_inout(&iop);",
+      "new": "\t\tiop.flags = IOPORT_F_INOUT;\n\t\tiop.handler = pci_emul_io_handler;\n\t\tiop.arg = dev;\n\t\tif (registration) {\n\t\t\terror = register_inout(&iop);\n\t\t} else\n\t\t\terror = unregister_inout(&iop);"
+    },
+    {
+      "old": "\t\tif (registration) {\n\t\t\tmr.flags = MEM_F_RW;\n\t\t\tmr.handler = pci_emul_mem_handler;\n\t\t\tmr.arg1 = dev;\n\t\t\tmr.arg2 = idx;\n\t\t\terror = register_mem(&mr);\n\t\t} else\n\t\t\terror = unregister_mem(&mr);",
+      "new": "\t\tmr.flags = MEM_F_RW;\n\t\tmr.handler = pci_emul_mem_handler;\n\t\tmr.arg1 = dev;\n\t\tmr.arg2 = idx;\n\t\tif (registration) {\n\t\t\terror = register_mem(&mr);\n\t\t} else\n\t\t\terror = unregister_mem(&mr);"
+    }
+  ],
+  "fixed_code": "modify_bar_registration(struct pci_vdev *dev, int idx, int registration)\n{\n\tint error;\n\tstruct inout_port iop;\n\tstruct mem_range mr;\n\n\tif (is_pci_gvt(dev)) {\n\t\t/* GVT device is the only one who traps the pci bar access and\n\t\t * intercepts the corresponding contents in kernel. It needs\n\t\t * register pci resource only, but no need to register the\n\t\t * region.\n\t\t *\n\t\t * FIXME: This is a short term solution. This patch will be\n\t\t * obsoleted with the migration of using OVMF to do bar\n\t\t * addressing and generate ACPI PCI resource from using\n\t\t * acrn-dm.\n\t\t */\n\t\tprintf(\"modify_bar_registration: bypass for pci-gvt\\n\");\n\t\treturn;\n\t}\n\tswitch (dev->bar[idx].type) {\n\tcase PCIBAR_IO:\n\t\tbzero(&iop, sizeof(struct inout_port));\n\t\tiop.name = dev->name;\n\t\tiop.port = dev->bar[idx].addr;\n\t\tiop.size = dev->bar[idx].size;\n\t\tiop.flags = IOPORT_F_INOUT;\n\t\tiop.handler = pci_emul_io_handler;\n\t\tiop.arg = dev;\n\t\tif (registration) {\n\t\t\terror = register_inout(&iop);\n\t\t} else\n\t\t\terror = unregister_inout(&iop);\n\t\tbreak;\n\tcase PCIBAR_MEM32:\n\tcase PCIBAR_MEM64:\n\t\tbzero(&mr, sizeof(struct mem_range));\n\t\tmr.name = dev->name;\n\t\tmr.base = dev->bar[idx].addr;\n\t\tmr.size = dev->bar[idx].size;\n\t\tmr.flags = MEM_F_RW;\n\t\tmr.handler = pci_emul_mem_handler;\n\t\tmr.arg1 = dev;\n\t\tmr.arg2 = idx;\n\t\tif (registration) {\n\t\t\terror = register_mem(&mr);\n\t\t} else\n\t\t\terror = unregister_mem(&mr);\n\t\tbreak;\n\tdefault:\n\t\terror = EINVAL;\n\t\tbreak;\n\t}\n\tassert(error == 0);\n}",
+  "seconds": 44.943,
+  "attempts": 1,
+  "utc": "2026-12-15T07:42:02+00:00",
+  "sha256": "8fbff66dd23b36311bee6b6637eb4edb8ca9da7e2475d2f19d35cc18af06151f",
+  "idx": 15009,
+  "pair_id": "15009:15033",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 1351,
+  "completion_tokens": 96,
+  "total_tokens": 1447,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0003123,
+  "opencode_list_cost": 0.0005205,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\tif ((fault & VM_FAULT_RETRY) && fatal_signal_pending(current))\\n\\t\\treturn 0;\",\"new\":\"\\tif ((fault & VM_FAULT_RETRY) && fatal_signal_pending(current)) {\\n\\t\\tif (!user_mode(regs))\\n\\t\\t\\tgoto no_context;\\n\\t\\treturn 0;\\n\\t}\"}]}",
+  "edits": [
+    {
+      "old": "\tif ((fault & VM_FAULT_RETRY) && fatal_signal_pending(current))\n\t\treturn 0;",
+      "new": "\tif ((fault & VM_FAULT_RETRY) && fatal_signal_pending(current)) {\n\t\tif (!user_mode(regs))\n\t\t\tgoto no_context;\n\t\treturn 0;\n\t}"
+    }
+  ],
+  "fixed_code": "static int __kprobes do_page_fault(unsigned long addr, unsigned int esr,\n\t\t\t\t   struct pt_regs *regs)\n{\n\tstruct task_struct *tsk;\n\tstruct mm_struct *mm;\n\tint fault, sig, code;\n\tunsigned long vm_flags = VM_READ | VM_WRITE;\n\tunsigned int mm_flags = FAULT_FLAG_ALLOW_RETRY | FAULT_FLAG_KILLABLE;\n\n\ttsk = current;\n\tmm  = tsk->mm;\n\n\t/* Enable interrupts if they were enabled in the parent context. */\n\tif (interrupts_enabled(regs))\n\t\tlocal_irq_enable();\n\n\t/*\n\t * If we're in an interrupt or have no user context, we must not take\n\t * the fault.\n\t */\n\tif (in_atomic() || !mm)\n\t\tgoto no_context;\n\n\tif (user_mode(regs))\n\t\tmm_flags |= FAULT_FLAG_USER;\n\n\tif (esr & ESR_LNX_EXEC) {\n\t\tvm_flags = VM_EXEC;\n\t} else if ((esr & ESR_EL1_WRITE) && !(esr & ESR_EL1_CM)) {\n\t\tvm_flags = VM_WRITE;\n\t\tmm_flags |= FAULT_FLAG_WRITE;\n\t}\n\n\t/*\n\t * As per x86, we may deadlock here. However, since the kernel only\n\t * validly references user space from well defined areas of the code,\n\t * we can bug out early if this is from code which shouldn't.\n\t */\n\tif (!down_read_trylock(&mm->mmap_sem)) {\n\t\tif (!user_mode(regs) && !search_exception_tables(regs->pc))\n\t\t\tgoto no_context;\nretry:\n\t\tdown_read(&mm->mmap_sem);\n\t} else {\n\t\t/*\n\t\t * The above down_read_trylock() might have succeeded in which\n\t\t * case, we'll have missed the might_sleep() from down_read().\n\t\t */\n\t\tmight_sleep();\n#ifdef CONFIG_DEBUG_VM\n\t\tif (!user_mode(regs) && !search_exception_tables(regs->pc))\n\t\t\tgoto no_context;\n#endif\n\t}\n\n\tfault = __do_page_fault(mm, addr, mm_flags, vm_flags, tsk);\n\n\t/*\n\t * If we need to retry but a fatal signal is pending, handle the\n\t * signal first. We do not need to release the mmap_sem because it\n\t * would already be released in __lock_page_or_retry in mm/filemap.c.\n\t */\n\tif ((fault & VM_FAULT_RETRY) && fatal_signal_pending(current)) {\n\t\tif (!user_mode(regs))\n\t\t\tgoto no_context;\n\t\treturn 0;\n\t}\n\n\t/*\n\t * Major/minor page fault accounting is only done on the initial\n\t * attempt. If we go through a retry, it is extremely likely that the\n\t * page will be found in page cache at that point.\n\t */\n\n\tperf_sw_event(PERF_COUNT_SW_PAGE_FAULTS, 1, regs, addr);\n\tif (mm_flags & FAULT_FLAG_ALLOW_RETRY) {\n\t\tif (fault & VM_FAULT_MAJOR) {\n\t\t\ttsk->maj_flt++;\n\t\t\tperf_sw_event(PERF_COUNT_SW_PAGE_FAULTS_MAJ, 1, regs,\n\t\t\t\t      addr);\n\t\t} else {\n\t\t\ttsk->min_flt++;\n\t\t\tperf_sw_event(PERF_COUNT_SW_PAGE_FAULTS_MIN, 1, regs,\n\t\t\t\t      addr);\n\t\t}\n\t\tif (fault & VM_FAULT_RETRY) {\n\t\t\t/*\n\t\t\t * Clear FAULT_FLAG_ALLOW_RETRY to avoid any risk of\n\t\t\t * starvation.\n\t\t\t */\n\t\t\tmm_flags &= ~FAULT_FLAG_ALLOW_RETRY;\n\t\t\tgoto retry;\n\t\t}\n\t}\n\n\tup_read(&mm->mmap_sem);\n\n\t/*\n\t * Handle the \"normal\" case first - VM_FAULT_MAJOR / VM_FAULT_MINOR\n\t */\n\tif (likely(!(fault & (VM_FAULT_ERROR | VM_FAULT_BADMAP |\n\t\t\t      VM_FAULT_BADACCESS))))\n\t\treturn 0;\n\n\t/*\n\t * If we are in kernel mode at this point, we have no context to\n\t * handle this fault with.\n\t */\n\tif (!user_mode(regs))\n\t\tgoto no_context;\n\n\tif (fault & VM_FAULT_OOM) {\n\t\t/*\n\t\t * We ran out of memory, call the OOM killer, and return to\n\t\t * userspace (which will retry the fault, or kill us if we got\n\t\t * oom-killed).\n\t\t */\n\t\tpagefault_out_of_memory();\n\t\treturn 0;\n\t}\n\n\tif (fault & VM_FAULT_SIGBUS) {\n\t\t/*\n\t\t * We had some memory, but were unable to successfully fix up\n\t\t * this page fault.\n\t\t */\n\t\tsig = SIGBUS;\n\t\tcode = BUS_ADRERR;\n\t} else {\n\t\t/*\n\t\t * Something tried to access memory that isn't in our memory\n\t\t * map.\n\t\t */\n\t\tsig = SIGSEGV;\n\t\tcode = fault == VM_FAULT_BADACCESS ?\n\t\t\tSEGV_ACCERR : SEGV_MAPERR;\n\t}\n\n\t__do_user_fault(tsk, addr, esr, sig, code, regs);\n\treturn 0;\n\nno_context:\n\t__do_kernel_fault(mm, addr, esr, regs);\n\treturn 0;\n}",
+  "seconds": 4.305,
+  "attempts": 1,
+  "utc": "2026-12-15T07:26:47+00:00",
+  "sha256": "6c399399acbc3b7560026211bf930f8158f5cbeaa88074e9807c2ca393cf2957",
+  "idx": 4597,
+  "pair_id": "4597:4598",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 588,
+  "completion_tokens": 83,
+  "total_tokens": 671,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010556,
+  "opencode_list_cost": 0.00010556,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"static void *etm_setup_aux(int event_cpu, void **pages,\\n\\t\\t\\t   int nr_pages, bool overwrite)\\n{\\n\\tint cpu;\",\"new\":\"static void *etm_setup_aux(int event_cpu, void **pages,\\n\\t\\t\\t   int nr_pages, bool overwrite)\\n{\\n\\tint cpu = event_cpu;\"}]}",
+  "edits": [
+    {
+      "old": "static void *etm_setup_aux(int event_cpu, void **pages,\n\t\t\t   int nr_pages, bool overwrite)\n{\n\tint cpu;",
+      "new": "static void *etm_setup_aux(int event_cpu, void **pages,\n\t\t\t   int nr_pages, bool overwrite)\n{\n\tint cpu = event_cpu;"
+    }
+  ],
+  "fixed_code": "static void *etm_setup_aux(int event_cpu, void **pages,\n\t\t\t   int nr_pages, bool overwrite)\n{\n\tint cpu = event_cpu;\n\tcpumask_t *mask;\n\tstruct coresight_device *sink;\n\tstruct etm_event_data *event_data = NULL;\n\n\tevent_data = alloc_event_data(event_cpu);\n\tif (!event_data)\n\t\treturn NULL;\n\n\t/*\n\t * In theory nothing prevent tracers in a trace session from being\n\t * associated with different sinks, nor having a sink per tracer.  But\n\t * until we have HW with this kind of topology we need to assume tracers\n\t * in a trace session are using the same sink.  Therefore go through\n\t * the coresight bus and pick the first enabled sink.\n\t *\n\t * When operated from sysFS users are responsible to enable the sink\n\t * while from perf, the perf tools will do it based on the choice made\n\t * on the cmd line.  As such the \"enable_sink\" flag in sysFS is reset.\n\t */\n\tsink = coresight_get_enabled_sink(true);\n\tif (!sink)\n\t\tgoto err;\n\n\tINIT_WORK(&event_data->work, free_event_data);\n\n\tmask = &event_data->mask;\n\n\t/* Setup the path for each CPU in a trace session */\n\tfor_each_cpu(cpu, mask) {\n\t\tstruct coresight_device *csdev;\n\n\t\tcsdev = per_cpu(csdev_src, cpu);\n\t\tif (!csdev)\n\t\t\tgoto err;\n\n\t\t/*\n\t\t * Building a path doesn't enable it, it simply builds a\n\t\t * list of devices from source to sink that can be\n\t\t * referenced later when the path is actually needed.\n\t\t */\n\t\tevent_data->path[cpu] = coresight_build_path(csdev, sink);\n\t\tif (IS_ERR(event_data->path[cpu]))\n\t\t\tgoto err;\n\t}\n\n\tif (!sink_ops(sink)->alloc_buffer)\n\t\tgoto err;\n\n\t/* Get the AUX specific data from the sink buffer */\n\tevent_data->snk_config =\n\t\t\tsink_ops(sink)->alloc_buffer(sink, cpu, pages,\n\t\t\t\t\t\t     nr_pages, overwrite);\n\tif (!event_data->snk_config)\n\t\tgoto err;\n\nout:\n\treturn event_data;\n\nerr:\n\tetm_free_aux(event_data);\n\tevent_data = NULL;\n\tgoto out;\n}\n",
+  "seconds": 4.823,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:47+00:00",
+  "sha256": "bc364153de5b855f5b9374c844572d2f981cd894c4262ddb4291b25746703c74",
+  "idx": 758,
+  "pair_id": "758:759",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

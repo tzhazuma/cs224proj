@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 620,
+  "completion_tokens": 52,
+  "total_tokens": 672,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00010136,
+  "opencode_list_cost": 0.00010136,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    if(watch_fencing && st->state == stonith_disconnected) {\",\"new\":\"    if(watch_fencing && st != NULL && st->state == stonith_disconnected) {\"}]}",
+  "edits": [
+    {
+      "old": "    if(watch_fencing && st->state == stonith_disconnected) {",
+      "new": "    if(watch_fencing && st != NULL && st->state == stonith_disconnected) {"
+    }
+  ],
+  "fixed_code": "cib_connect(gboolean full)\n{\n    int rc = pcmk_ok;\n    static gboolean need_pass = TRUE;\n\n    CRM_CHECK(cib != NULL, return -EINVAL);\n\n    if (getenv(\"CIB_passwd\") != NULL) {\n        need_pass = FALSE;\n    }\n\n    if(watch_fencing && st == NULL) {\n        st = stonith_api_new();\n    }\n    \n    if(watch_fencing && st != NULL && st->state == stonith_disconnected) {\n        crm_trace(\"Connecting to stonith\");\n        rc = st->cmds->connect(st, crm_system_name, NULL);\n        if(rc == pcmk_ok) {\n            crm_trace(\"Setting up stonith callbacks\");\n            st->cmds->register_notification(st, T_STONITH_NOTIFY_FENCE, mon_st_callback);\n        }\n    }\n    \n    if (cib->state != cib_connected_query && cib->state != cib_connected_command) {\n        crm_trace(\"Connecting to the CIB\");\n        if (as_console && need_pass && cib->variant == cib_remote) {\n            need_pass = FALSE;\n            print_as(\"Password:\");\n        }\n\n        rc = cib->cmds->signon(cib, crm_system_name, cib_query);\n\n        if (rc != pcmk_ok) {\n            return rc;\n        }\n\n        current_cib = get_cib_copy(cib);\n        mon_refresh_display(NULL);\n\n        if (full) {\n            if (rc == pcmk_ok) {\n                rc = cib->cmds->set_connection_dnotify(cib, mon_cib_connection_destroy);\n                if (rc == -EPROTONOSUPPORT) {\n                    print_as(\"Notification setup failed, won't be able to reconnect after failure\");\n                    if (as_console) {\n                        sleep(2);\n                    }\n                    rc = pcmk_ok;\n                }\n\n            }\n\n            if (rc == pcmk_ok) {\n                cib->cmds->del_notify_callback(cib, T_CIB_DIFF_NOTIFY, crm_diff_update);\n                rc = cib->cmds->add_notify_callback(cib, T_CIB_DIFF_NOTIFY, crm_diff_update);\n            }\n\n            if (rc != pcmk_ok) {\n                print_as(\"Notification setup failed, could not monitor CIB actions\");\n                if (as_console) {\n                    sleep(2);\n                }\n                clean_up(-rc);\n            }\n        }\n    }\n    return rc;\n}",
+  "seconds": 7.003,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:02+00:00",
+  "sha256": "ad81e4d89639073865dbc05ae899629b7f697d804cfb63982703e5694dcd8ab8",
+  "idx": 6917,
+  "pair_id": "6917:6918",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

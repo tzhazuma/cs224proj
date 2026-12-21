@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 238,
+  "completion_tokens": 237,
+  "total_tokens": 475,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 9.09e-05,
+  "opencode_list_cost": 9.09e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"static int rtnl_fill_link_ifmap(struct sk_buff *skb, struct net_device *dev)\",\"new\":\"static int rtnl_fill_link_ifmap(struct sk_buff *skb, struct net_device *dev,\\n\\t\\t\\t\\t  const struct rtnl_link_ifmap *map)\"},{\"old\":\"{\\n\\tstruct rtnl_link_ifmap map = {\\n\\t\\t.mem_start   = dev->mem_start,\\n\\t\\t.mem_end     = dev->mem_end,\\n\\t\\t.base_addr   = dev->base_addr,\\n\\t\\t.irq         = dev->irq,\\n\\t\\t.dma         = dev->dma,\\n\\t\\t.port        = dev->if_port,\\n\\t};\\n\\tif (nla_put(skb, IFLA_MAP, sizeof(map), &map))\\n\\t\\treturn -EMSGSIZE;\\n\\n\\treturn 0;\\n}\",\"new\":\"{\\n\\tif (nla_put(skb, IFLA_MAP, sizeof(*map), map))\\n\\t\\treturn -EMSGSIZE;\\n\\n\\treturn 0;\\n}\"}]}",
+  "edits": [
+    {
+      "old": "static int rtnl_fill_link_ifmap(struct sk_buff *skb, struct net_device *dev)",
+      "new": "static int rtnl_fill_link_ifmap(struct sk_buff *skb, struct net_device *dev,\n\t\t\t\t  const struct rtnl_link_ifmap *map)"
+    },
+    {
+      "old": "{\n\tstruct rtnl_link_ifmap map = {\n\t\t.mem_start   = dev->mem_start,\n\t\t.mem_end     = dev->mem_end,\n\t\t.base_addr   = dev->base_addr,\n\t\t.irq         = dev->irq,\n\t\t.dma         = dev->dma,\n\t\t.port        = dev->if_port,\n\t};\n\tif (nla_put(skb, IFLA_MAP, sizeof(map), &map))\n\t\treturn -EMSGSIZE;\n\n\treturn 0;\n}",
+      "new": "{\n\tif (nla_put(skb, IFLA_MAP, sizeof(*map), map))\n\t\treturn -EMSGSIZE;\n\n\treturn 0;\n}"
+    }
+  ],
+  "fixed_code": "static int rtnl_fill_link_ifmap(struct sk_buff *skb, struct net_device *dev,\n\t\t\t\t  const struct rtnl_link_ifmap *map)\n{\n\tif (nla_put(skb, IFLA_MAP, sizeof(*map), map))\n\t\treturn -EMSGSIZE;\n\n\treturn 0;\n}",
+  "seconds": 8.026,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:35+00:00",
+  "sha256": "601d74edc6c6259b4cee53a31ae02e7ba87c3821a4f095560fbfa572c3b80640",
+  "idx": 5236,
+  "pair_id": "5236:5237",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

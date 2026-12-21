@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 382,
+  "completion_tokens": 138,
+  "total_tokens": 520,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00420288,
+  "opencode_list_cost": 0.00105072,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"   if (last_resource_id_ ==\\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))\\n    return 0;\\n\\n  PP_Resource new_id = MakeTypedId(++last_resource_id_, PP_ID_TYPE_RESOURCE);\", \"new\":\"  if (last_resource_id_ ==\\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))\\n    return 0;\\n\\n  PP_Resource new_id = MakeTypedId(++last_resource_id_, PP_ID_TYPE_RESOURCE);\"}]}",
+  "edits": [
+    {
+      "old": "   if (last_resource_id_ ==\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))\n    return 0;\n\n  PP_Resource new_id = MakeTypedId(++last_resource_id_, PP_ID_TYPE_RESOURCE);",
+      "new": "  if (last_resource_id_ ==\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))\n    return 0;\n\n  PP_Resource new_id = MakeTypedId(++last_resource_id_, PP_ID_TYPE_RESOURCE);"
+    }
+  ],
+  "fixed_code": " PP_Resource ResourceTracker::AddResource(Resource* resource) {\n  if (last_resource_id_ ==\n      (std::numeric_limits<PP_Resource>::max() >> kPPIdTypeBits))\n    return 0;\n\n  PP_Resource new_id = MakeTypedId(++last_resource_id_, PP_ID_TYPE_RESOURCE);\n  live_resources_.insert(std::make_pair(new_id, std::make_pair(resource, 1)));\n\n   PP_Instance pp_instance = resource->instance()->pp_instance();\n   DCHECK(instance_map_.find(pp_instance) != instance_map_.end());\n  instance_map_[pp_instance]->resources.insert(new_id);\n   return new_id;\n }\n",
+  "seconds": 3.46,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:33+00:00",
+  "sha256": "035a2289630328c48ee8ceec28076a81bf8df1708883354489126972fd5c8b86",
+  "idx": 20677,
+  "pair_id": "20677:20681",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

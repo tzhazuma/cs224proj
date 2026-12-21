@@ -1,0 +1,40 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 607,
+  "completion_tokens": 2368,
+  "total_tokens": 2975,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 2194,
+  "content_preview": "{\"edits\":[{\"old\":\" static void set_roi_map(const vpx_codec_enc_cfg_t *cfg,\\n                         vpx_codec_ctx_t *codec) {\\n   unsigned int i;\",\"new\":\"static void set_roi_map(const vpx_codec_enc_cfg_t *cfg,\\n                         vpx_codec_ctx_t *codec) {\\n  unsigned int i;\"},{\"old\":\" for (i = 0; i < roi.rows * roi.cols; ++i)\",\"new\":\"  for (i = 0; i < roi.rows * roi.cols; ++i)\"},{\"old\":\" if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))\",\"new\":\"  if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))\"}]}",
+  "edits": [
+    {
+      "old": " static void set_roi_map(const vpx_codec_enc_cfg_t *cfg,\n                         vpx_codec_ctx_t *codec) {\n   unsigned int i;",
+      "new": "static void set_roi_map(const vpx_codec_enc_cfg_t *cfg,\n                         vpx_codec_ctx_t *codec) {\n  unsigned int i;"
+    },
+    {
+      "old": " for (i = 0; i < roi.rows * roi.cols; ++i)",
+      "new": "  for (i = 0; i < roi.rows * roi.cols; ++i)"
+    },
+    {
+      "old": " if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))",
+      "new": "  if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))"
+    }
+  ],
+  "fixed_code": "static void set_roi_map(const vpx_codec_enc_cfg_t *cfg,\n                         vpx_codec_ctx_t *codec) {\n  unsigned int i;\n  vpx_roi_map_t roi = {0};\n \n   roi.rows = (cfg->g_h + 15) / 16;\n   roi.cols = (cfg->g_w + 15) / 16;\n\n  roi.delta_q[0] = 0;\n  roi.delta_q[1] = -2;\n  roi.delta_q[2] = -4;\n  roi.delta_q[3] = -6;\n\n  roi.delta_lf[0] = 0;\n  roi.delta_lf[1] = 1;\n  roi.delta_lf[2] = 2;\n  roi.delta_lf[3] = 3;\n\n  roi.static_threshold[0] = 1500;\n  roi.static_threshold[1] = 1000;\n  roi.static_threshold[2] = 500;\n  roi.static_threshold[3] = 0;\n\n  roi.roi_map = (uint8_t *)malloc(roi.rows * roi.cols);\n  for (i = 0; i < roi.rows * roi.cols; ++i)\n    roi.roi_map[i] = i % 4;\n\n  if (vpx_codec_control(codec, VP8E_SET_ROI_MAP, &roi))\n    die_codec(codec, \"Failed to set ROI map\");\n\n  free(roi.roi_map);\n}\n",
+  "seconds": 16.538,
+  "attempts": 1,
+  "utc": "2026-12-15T07:43:06+00:00",
+  "sha256": "3166427af83f4dd1946682713c162039632e21e84407ca8bb9fc280215b4a88c",
+  "idx": 25248,
+  "pair_id": "25248:25253",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

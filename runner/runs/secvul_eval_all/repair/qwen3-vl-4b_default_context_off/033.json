@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 611,
+  "completion_tokens": 68,
+  "total_tokens": 679,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \"RARPPM_SEE2_CONTEXT* psee2c=makeEscFreq2(Model,i);\",\n      \"new\": \"RARPPM_SEE2_CONTEXT* psee2c = makeEscFreq2(Model, i);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "RARPPM_SEE2_CONTEXT* psee2c=makeEscFreq2(Model,i);",
+      "new": "RARPPM_SEE2_CONTEXT* psee2c = makeEscFreq2(Model, i);"
+    }
+  ],
+  "fixed_code": "inline bool RARPPM_CONTEXT::decodeSymbol2(ModelPPM *Model)\n{\n  int count, HiCnt, i=NumStats-Model->NumMasked;\n  RARPPM_SEE2_CONTEXT* psee2c = makeEscFreq2(Model, i);\n  RARPPM_STATE* ps[256], ** pps=ps, * p=U.Stats-1;\n  HiCnt=0;\n  do \n  {\n    do \n    { \n      p++; \n    } while (Model->CharMask[p->Symbol] == Model->EscCount);\n    HiCnt += p->Freq;\n\n    // We do not reuse PPMd coder in unstable state, so we do not really need\n    // this check and added it for extra safety. See CVE-2017-17969 for details.\n    if (pps>=ps+ASIZE(ps))\n      return false;\n\n    *pps++ = p;\n  } while ( --i );\n  Model->Coder.SubRange.scale += HiCnt;\n  count=Model->Coder.GetCurrentCount();\n  if (count>=(int)Model->Coder.SubRange.scale)\n    return(false);\n  p=*(pps=ps);\n  if (count < HiCnt) \n  {\n    HiCnt=0;\n    while ((HiCnt += p->Freq) <= count) \n    {\n      pps++;\n      if (pps>=ps+ASIZE(ps)) // Extra safety check.\n        return false;\n      p=*pps;\n    }\n    Model->Coder.SubRange.LowCount = (Model->Coder.SubRange.HighCount=HiCnt)-p->Freq;\n    psee2c->update();\n    update2(Model,p);\n  }\n  else\n  {\n    Model->Coder.SubRange.LowCount=HiCnt;\n    Model->Coder.SubRange.HighCount=Model->Coder.SubRange.scale;\n    i=NumStats-Model->NumMasked;\n    pps--;\n    do \n    { \n      pps++;\n      if (pps>=ps+ASIZE(ps)) // Extra safety check.\n        return false;\n      Model->CharMask[(*pps)->Symbol]=Model->EscCount; \n    } while ( --i );\n    psee2c->Summ += Model->Coder.SubRange.scale;\n    Model->NumMasked = NumStats;\n  }\n  return true;\n}",
+  "seconds": 15.571,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:58+00:00",
+  "sha256": "4ee19e462e236f17113c0b3c57de1c407a25a24136238b33d8115d8d849dd66a",
+  "idx": 18396,
+  "pair_id": "18396:18397",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

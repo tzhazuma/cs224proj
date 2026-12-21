@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 331,
+  "completion_tokens": 30,
+  "total_tokens": 361,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\"edits\":[{\"old\":\"emac_clks_teardown(adpt);\",\"new\":\"emac_clks_teardown(adpt);\"}]}",
+  "edits": [
+    {
+      "old": "emac_clks_teardown(adpt);",
+      "new": "emac_clks_teardown(adpt);"
+    }
+  ],
+  "fixed_code": "static int emac_remove(struct platform_device *pdev)\n{\n\tstruct net_device *netdev = dev_get_drvdata(&pdev->dev);\n\tstruct emac_adapter *adpt = netdev_priv(netdev);\n\n\tunregister_netdev(netdev);\n\tnetif_napi_del(&adpt->rx_q.napi);\n\n\temac_clks_teardown(adpt);\n\n\tput_device(&adpt->phydev->mdio.dev);\n\tmdiobus_unregister(adpt->mii_bus);\n\n\tif (adpt->phy.digital)\n\t\tiounmap(adpt->phy.digital);\n\tiounmap(adpt->phy.base);\n\n\tfree_netdev(netdev);\n\n\treturn 0;\n}\n",
+  "seconds": 126.336,
+  "attempts": 1,
+  "utc": "2026-12-15T07:46:59+00:00",
+  "sha256": "98e2a987f9996ab77329a96ae3eb4935e8bf7fcc391d7b4a6bfae7d9c2db304d",
+  "idx": 1002,
+  "pair_id": "1002:1003",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,34 @@
+{
+  "status": "invalid",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 3703,
+  "completion_tokens": 304,
+  "total_tokens": 4007,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00059476,
+  "opencode_list_cost": 0.00059476,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\tcase WASM_OP_F32CONST:\\n\\t\\t{\\n\\t\\t\\tut32 val = 0;\\n\\t\\t\\tsize_t n = read_u32_leb128 (buf + 1, buf + buf_len, &val);\\n\\t\\t\\tif (!(n > 0 && n < buf_len)) goto err;\\n\\t\\t\\tlong double d =  (long double)val;\\n\\t\\t\\tsnprintf (op->txt, R_ASM_BUFSIZE, \\\"%s %\\\" LDBLFMT, opdef->txt, d);\\n\\t\\t\\top->len += n;\\n\\t\\t}\\n\\t\\tbreak;\",\"new\":\"\\t\\tcase WASM_OP_F32CONST:\\n\\t\\t{\\n\\t\\t\\tut32 val = 0;\\n\\t\\t\\tif (!(buf_len > 4)) goto err;\\n\\t\\t\\tmemcpy (&val, buf + 1, 4);\\n\\t\\t\\tfloat f;\\n\\t\\t\\tmemcpy (&f, &val, 4);\\n\\t\\t\\tlong double d =  (long double)f;\\n\\t\\t\\tsnprintf (op->txt, R_ASM_BUFSIZE, \\\"%s %\\\" LDBLFMT, opdef->txt, d);\\n\\t\\t\\top->len += 5;\\n\\t\\t}\\n\\t\\tbreak;\"}]}",
+  "edits": [
+    {
+      "old": "\t\tcase WASM_OP_F32CONST:\n\t\t{\n\t\t\tut32 val = 0;\n\t\t\tsize_t n = read_u32_leb128 (buf + 1, buf + buf_len, &val);\n\t\t\tif (!(n > 0 && n < buf_len)) goto err;\n\t\t\tlong double d =  (long double)val;\n\t\t\tsnprintf (op->txt, R_ASM_BUFSIZE, \"%s %\" LDBLFMT, opdef->txt, d);\n\t\t\top->len += n;\n\t\t}\n\t\tbreak;",
+      "new": "\t\tcase WASM_OP_F32CONST:\n\t\t{\n\t\t\tut32 val = 0;\n\t\t\tif (!(buf_len > 4)) goto err;\n\t\t\tmemcpy (&val, buf + 1, 4);\n\t\t\tfloat f;\n\t\t\tmemcpy (&f, &val, 4);\n\t\t\tlong double d =  (long double)f;\n\t\t\tsnprintf (op->txt, R_ASM_BUFSIZE, \"%s %\" LDBLFMT, opdef->txt, d);\n\t\t\top->len += 5;\n\t\t}\n\t\tbreak;"
+    }
+  ],
+  "seconds": 9.353,
+  "attempts": 1,
+  "utc": "2026-12-15T07:31:42+00:00",
+  "sha256": "fa578dadf6fa30ad9318b9c1123ce6354089706f58e9bebbf6bacc625d3aec1f",
+  "idx": 20011,
+  "pair_id": "20011:20012",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

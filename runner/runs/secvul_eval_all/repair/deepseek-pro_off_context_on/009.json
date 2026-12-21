@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 515,
+  "completion_tokens": 66,
+  "total_tokens": 581,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00376464,
+  "opencode_list_cost": 0.00094116,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"  else if (!strncmp(s, \\\"data:image/jpeg;\\\", 16))\",\n    \"new\": \"  else if (!strncmp(s, \\\"data:image/jpg;\\\", 15))\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "  else if (!strncmp(s, \"data:image/jpeg;\", 16))",
+      "new": "  else if (!strncmp(s, \"data:image/jpg;\", 15))"
+    }
+  ],
+  "fixed_code": "file_extension(const char *s)\t/* I - Filename or URL */\n{\n  const char\t*extension;\t/* Pointer to directory separator */\n  static char\tbuf[1024];\t/* Buffer for files with targets */\n\n\n  if (s == NULL)\n    return (NULL);\n  else if (!strncmp(s, \"data:image/bmp;\", 15))\n    return (\"bmp\");\n  else if (!strncmp(s, \"data:image/gif;\", 15))\n    return (\"gif\");\n  else if (!strncmp(s, \"data:image/jpg;\", 15))\n    return (\"jpg\");\n  else if (!strncmp(s, \"data:image/png;\", 15))\n    return (\"png\");\n  else if ((extension = strrchr(s, '/')) != NULL)\n    extension ++;\n  else if ((extension = strrchr(s, '\\\\')) != NULL)\n    extension ++;\n  else\n    extension = s;\n\n  if ((extension = strrchr(extension, '.')) == NULL)\n    return (\"\");\n  else\n    extension ++;\n\n  if (strchr(extension, '#') == NULL)\n    return (extension);\n\n  strlcpy(buf, extension, sizeof(buf));\n\n  *(char *)strchr(buf, '#') = '\\0';\n\n  return (buf);\n}",
+  "seconds": 2.35,
+  "attempts": 1,
+  "utc": "2026-12-15T07:25:39+00:00",
+  "sha256": "333db9ba5bc879175c6e271669c3b9973cdb8784fb8faabb086d8252221c96eb",
+  "idx": 17204,
+  "pair_id": "17204:17205",
+  "split": "dev",
+  "context_available": false,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": false
+}

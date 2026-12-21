@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 499,
+  "completion_tokens": 651,
+  "total_tokens": 1150,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 525,
+  "content_preview": "{\"edits\":[{\"old\":\"value=(unsigned int) ((buffer[3] << 24) | (buffer[2] << 16) |\",\"new\":\"value=(unsigned int) (((unsigned int)buffer[3] << 24) | (buffer[2] << 16) |\"},{\"old\":\"value=(unsigned int) ((buffer[0] << 24) | (buffer[1] << 16) |\",\"new\":\"value=(unsigned int) (((unsigned int)buffer[0] << 24) | (buffer[1] << 16) |\"}]}",
+  "edits": [
+    {
+      "old": "value=(unsigned int) ((buffer[3] << 24) | (buffer[2] << 16) |",
+      "new": "value=(unsigned int) (((unsigned int)buffer[3] << 24) | (buffer[2] << 16) |"
+    },
+    {
+      "old": "value=(unsigned int) ((buffer[0] << 24) | (buffer[1] << 16) |",
+      "new": "value=(unsigned int) (((unsigned int)buffer[0] << 24) | (buffer[1] << 16) |"
+    }
+  ],
+  "fixed_code": "static inline signed int ReadPropertySignedLong(const EndianType endian,\n  const unsigned char *buffer)\n{\n  union\n  {\n    unsigned int\n      unsigned_value;\n\n    signed int\n      signed_value;\n  } quantum;\n\n  unsigned int\n    value;\n \n   if (endian == LSBEndian)\n     {\n      value=(unsigned int) (((unsigned int)buffer[3] << 24) | (buffer[2] << 16) |\n        (buffer[1] << 8 ) | (buffer[0]));\n      quantum.unsigned_value=(value & 0xffffffff);\n       return(quantum.signed_value);\n     }\n  value=(unsigned int) (((unsigned int)buffer[0] << 24) | (buffer[1] << 16) |\n    (buffer[2] << 8) | buffer[3]);\n  quantum.unsigned_value=(value & 0xffffffff);\n   return(quantum.signed_value);\n }\n",
+  "seconds": 6.356,
+  "attempts": 1,
+  "utc": "2026-12-15T07:47:14+00:00",
+  "sha256": "d6bf1a0a082689e14755fcd5c6d7e5712f04831dd8beb13265b76bcf79387be2",
+  "idx": 20264,
+  "pair_id": "20264:20271",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

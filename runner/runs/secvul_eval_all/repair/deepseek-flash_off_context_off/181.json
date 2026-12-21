@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 767,
+  "completion_tokens": 188,
+  "total_tokens": 955,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00027342,
+  "opencode_list_cost": 0.0004557,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t// don't miss the zero terminator\\n\\tif (*query == NULL) {\\n\\t\\tfor (i = 0; i < element_counter; i++) {\\n\\t\\t\\tfree(elements[i]);\\n\\t\\t}\\n\\t\\tfree(elements);\\n\\t\\treturn 0;\\n\\t}\",\"new\":\"\\t// don't miss the zero terminator\\n\\tlength++;\\n\\n\\tif (*query == NULL) {\\n\\t\\t*query = safe_calloc(length);\\n\\t\\tif (*query == NULL) {\\n\\t\\t\\tfor (i = 0; i < element_counter; i++) {\\n\\t\\t\\t\\tfree(elements[i]);\\n\\t\\t\\t}\\n\\t\\t\\tfree(elements);\\n\\t\\t\\treturn 0;\\n\\t\\t}\\n\\t}\"}]}",
+  "edits": [
+    {
+      "old": "\t// don't miss the zero terminator\n\tif (*query == NULL) {\n\t\tfor (i = 0; i < element_counter; i++) {\n\t\t\tfree(elements[i]);\n\t\t}\n\t\tfree(elements);\n\t\treturn 0;\n\t}",
+      "new": "\t// don't miss the zero terminator\n\tlength++;\n\n\tif (*query == NULL) {\n\t\t*query = safe_calloc(length);\n\t\tif (*query == NULL) {\n\t\t\tfor (i = 0; i < element_counter; i++) {\n\t\t\t\tfree(elements[i]);\n\t\t\t}\n\t\t\tfree(elements);\n\t\t\treturn 0;\n\t\t}\n\t}"
+    }
+  ],
+  "fixed_code": "static int get_query(struct MHD_Connection *connection, char **query, const char *separator)\n{\n\tint element_counter;\n\tchar **elements;\n\tchar *query_str;\n\tstruct collect_query collect_query;\n\tint i;\n\tint j;\n\tint length = 0;\n\n\tdebug(LOG_DEBUG, \" Getting query, separator is [%s].\", separator);\n\n\telement_counter = MHD_get_connection_values(connection, MHD_GET_ARGUMENT_KIND, counter_iterator, NULL);\n\tif (element_counter < 0) {\n\t\t*query = safe_strdup(\"\");\n\t\treturn MHD_NO;\n\t}\n\telements = calloc(element_counter, sizeof(char *));\n\tif (elements == NULL) {\n\t\treturn MHD_NO;\n\t}\n\tcollect_query.i = 0;\n\tcollect_query.elements = elements;\n\n\t// Collect the arguments of the query string from MHD\n\tMHD_get_connection_values(connection, MHD_GET_ARGUMENT_KIND, collect_query_string, &collect_query);\n\n\tfor (i = 0; i < element_counter; i++) {\n\t\tif (!elements[i])\n\t\t\tcontinue;\n\t\tlength += strlen(elements[i]);\n\n\t\tif (i > 0) // q=foo&o=bar the '&' need also some space\n\t\t\tlength++;\n\t}\n\n\t// don't miss the zero terminator\n\tlength++;\n\n\tif (*query == NULL) {\n\t\t*query = safe_calloc(length);\n\t\tif (*query == NULL) {\n\t\t\tfor (i = 0; i < element_counter; i++) {\n\t\t\t\tfree(elements[i]);\n\t\t\t}\n\t\t\tfree(elements);\n\t\t\treturn 0;\n\t\t}\n\t}\n\n\tquery_str = safe_calloc(QUERYMAXLEN);\n\n\tfor (i = 0, j = 0; i < element_counter; i++) {\n\t\tif (!elements[i]) {\n\t\t\tcontinue;\n\t\t}\n\n\t\tdebug(LOG_DEBUG, \" element [%d] is [%s]\", i, elements[i]);\n\n\t\tstrncpy(*query + j, elements[i], length - j);\n\t\tif (i == 0) {\n\t\t\t// query_str is empty when i = 0 so safe to copy a single char into it\n\t\t\tstrcpy(query_str, \"?\");\n\t\t} else {\n\t\t\tif (QUERYMAXLEN - strlen(query_str) > length - j + 1) {\n\t\t\t\tstrncat(query_str, separator, QUERYMAXLEN - strlen(query_str));\n\t\t\t}\n\t\t}\n\n\t\t// note: query string will be truncated if too long\n\t\tif (QUERYMAXLEN - strlen(query_str) > length - j) {\n\t\t\tstrncat(query_str, *query, QUERYMAXLEN - strlen(query_str));\n\t\t} else {\n\t\t\tdebug(LOG_WARNING, \" Query string exceeds the maximum of %d bytes so has been truncated.\", QUERYMAXLEN/2);\n\t\t}\n\n\t\tfree(elements[i]);\n\t}\n\n\tdebug(LOG_DEBUG, \" query is [%s]\", query_str);\n\tstrncpy(*query, query_str, QUERYMAXLEN);\n\tfree(query_str);\n\tfree(elements);\n\treturn 0;\n}",
+  "seconds": 3.74,
+  "attempts": 1,
+  "utc": "2026-12-15T07:38:03+00:00",
+  "sha256": "0ca9d832c31db41c9de807a2a722dfa1fd9e892aacc3108cc87a034bc8af9533",
+  "idx": 18759,
+  "pair_id": "18759:18756",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

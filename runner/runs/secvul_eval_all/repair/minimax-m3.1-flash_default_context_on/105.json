@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 878,
+  "completion_tokens": 2111,
+  "total_tokens": 2989,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1981,
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\twhile (get_unaligned_le32(iterator->_arg) &\\n\\t\\t\\t\\t\\t(1 << IEEE80211_RADIOTAP_EXT)) {\\n\\t\\t\\titerator->_arg += sizeof(uint32_t);\",\"new\":\"\\t\\twhile (iterator->_bitmap_shifter &\\n\\t\\t\\t\\t\\t(1 << IEEE80211_RADIOTAP_EXT)) {\\n\\t\\t\\titerator->_bitmap_shifter =\\n\\t\\t\\t\\tget_unaligned_le32(iterator->_arg);\\n\\t\\t\\titerator->_arg += sizeof(uint32_t);\"}]}",
+  "edits": [
+    {
+      "old": "\t\twhile (get_unaligned_le32(iterator->_arg) &\n\t\t\t\t\t(1 << IEEE80211_RADIOTAP_EXT)) {\n\t\t\titerator->_arg += sizeof(uint32_t);",
+      "new": "\t\twhile (iterator->_bitmap_shifter &\n\t\t\t\t\t(1 << IEEE80211_RADIOTAP_EXT)) {\n\t\t\titerator->_bitmap_shifter =\n\t\t\t\tget_unaligned_le32(iterator->_arg);\n\t\t\titerator->_arg += sizeof(uint32_t);"
+    }
+  ],
+  "fixed_code": "int ieee80211_radiotap_iterator_init(\n\tstruct ieee80211_radiotap_iterator *iterator,\n\tstruct ieee80211_radiotap_header *radiotap_header,\n\tint max_length, const struct ieee80211_radiotap_vendor_namespaces *vns)\n{\n\t/* Linux only supports version 0 radiotap format */\n\tif (radiotap_header->it_version)\n\t\treturn -EINVAL;\n\n\t/* sanity check for allowed length and radiotap length field */\n\tif (max_length < get_unaligned_le16(&radiotap_header->it_len))\n\t\treturn -EINVAL;\n\n\titerator->_rtheader = radiotap_header;\n\titerator->_max_length = get_unaligned_le16(&radiotap_header->it_len);\n\titerator->_arg_index = 0;\n\titerator->_bitmap_shifter = get_unaligned_le32(&radiotap_header->it_present);\n\titerator->_arg = (uint8_t *)radiotap_header + sizeof(*radiotap_header);\n\titerator->_reset_on_ext = 0;\n\titerator->_next_bitmap = &radiotap_header->it_present;\n\titerator->_next_bitmap++;\n\titerator->_vns = vns;\n\titerator->current_namespace = &radiotap_ns;\n\titerator->is_radiotap_ns = 1;\n\n\t/* find payload start allowing for extended bitmap(s) */\n\n\tif (iterator->_bitmap_shifter & (1<<IEEE80211_RADIOTAP_EXT)) {\n\t\twhile (iterator->_bitmap_shifter &\n\t\t\t\t\t(1 << IEEE80211_RADIOTAP_EXT)) {\n\t\t\titerator->_bitmap_shifter =\n\t\t\t\tget_unaligned_le32(iterator->_arg);\n\t\t\titerator->_arg += sizeof(uint32_t);\n\n\t\t\t/*\n\t\t\t * check for insanity where the present bitmaps\n\t\t\t * keep claiming to extend up to or even beyond the\n\t\t\t * stated radiotap header length\n\t\t\t */\n\n\t\t\tif ((unsigned long)iterator->_arg -\n\t\t\t    (unsigned long)iterator->_rtheader >\n\t\t\t    (unsigned long)iterator->_max_length)\n\t\t\t\treturn -EINVAL;\n\t\t}\n\n\t\titerator->_arg += sizeof(uint32_t);\n\n\t\t/*\n\t\t * no need to check again for blowing past stated radiotap\n\t\t * header length, because ieee80211_radiotap_iterator_next\n\t\t * checks it before it is dereferenced\n\t\t */\n\t}\n\n\titerator->this_arg = iterator->_arg;\n\n\t/* we are all initialized happily */\n\n\treturn 0;\n}\n",
+  "seconds": 12.059,
+  "attempts": 1,
+  "utc": "2026-12-15T07:43:28+00:00",
+  "sha256": "e693f36f0444fd3001156dfcf2d1796e59c2097c54d967813210290b4a6c8553",
+  "idx": 294,
+  "pair_id": "294:295",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

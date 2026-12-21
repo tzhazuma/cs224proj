@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 198,
+  "completion_tokens": 136,
+  "total_tokens": 334,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 6.58e-05,
+  "opencode_list_cost": 6.58e-05,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"    raise_notice(\\\"crypt(): No salt parameter was specified.\\\"\\n      \\\" You must use a randomly generated salt and a strong\\\"\\n      \\\" hash function to produce a secure hash.\\\");\\n  }\\n  return String(string_crypt(input.c_str(), salt), AttachString);\",\"new\":\"    raise_notice(\\\"crypt(): No salt parameter was specified.\\\"\\n      \\\" You must use a randomly generated salt and a strong\\\"\\n      \\\" hash function to produce a secure hash.\\\");\\n    return String();\\n  }\\n  return String(string_crypt(input.c_str(), salt), AttachString);\"}]}",
+  "edits": [
+    {
+      "old": "    raise_notice(\"crypt(): No salt parameter was specified.\"\n      \" You must use a randomly generated salt and a strong\"\n      \" hash function to produce a secure hash.\");\n  }\n  return String(string_crypt(input.c_str(), salt), AttachString);",
+      "new": "    raise_notice(\"crypt(): No salt parameter was specified.\"\n      \" You must use a randomly generated salt and a strong\"\n      \" hash function to produce a secure hash.\");\n    return String();\n  }\n  return String(string_crypt(input.c_str(), salt), AttachString);"
+    }
+  ],
+  "fixed_code": "String StringUtil::Crypt(const String& input, const char *salt /* = \"\" */) {\n  if (salt && salt[0] == '\\0') {\n    raise_notice(\"crypt(): No salt parameter was specified.\"\n      \" You must use a randomly generated salt and a strong\"\n      \" hash function to produce a secure hash.\");\n    return String();\n  }\n  return String(string_crypt(input.c_str(), salt), AttachString);\n}",
+  "seconds": 4.013,
+  "attempts": 1,
+  "utc": "2026-12-15T07:30:36+00:00",
+  "sha256": "100d0a183a44ece4d34da4c21c3a1d42accff717b7f8cb7054dbf2998ece5e83",
+  "idx": 7919,
+  "pair_id": "7919:7920",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

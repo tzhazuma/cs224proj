@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 625,
+  "completion_tokens": 2779,
+  "total_tokens": 3404,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 2484,
+  "content_preview": "{\"edits\":[{\"old\":\"  int n;\\n\\n  do {\\n    fd_set fds;\\n    struct timeval tv;\\n    struct timeval* tvp = &tv;\\n\\n    if (timeoutms != -1) {\\n      tv.tv_sec = timeoutms / 1000;\\n      tv.tv_usec = (timeoutms % 1000) * 1000;\\n    } else {\",\"new\":\"  int n;\\n  struct timeval start;\\n  gettimeofday(&start, NULL);\\n\\n  do {\\n    fd_set fds;\\n    struct timeval tv;\\n    struct timeval* tvp = &tv;\\n\\n    if (timeoutms != -1) {\\n      struct timeval now;\\n      gettimeofday(&now, NULL);\\n      long elapsedms = (now.tv_sec - start.tv_sec) * 1000 +\\n                       (now.tv_usec - start.tv_usec) / 1000;\\n      long remainingms = timeoutms - elapsedms;\\n      if (remainingms <= 0) {\\n        n = 0;\\n        break;\\n      }\\n      tv.tv_sec = remainingms / 1000;\\n      tv.tv_usec = (remainingms % 1000) * 1000;\\n    } else {\"}]}",
+  "edits": [
+    {
+      "old": "  int n;\n\n  do {\n    fd_set fds;\n    struct timeval tv;\n    struct timeval* tvp = &tv;\n\n    if (timeoutms != -1) {\n      tv.tv_sec = timeoutms / 1000;\n      tv.tv_usec = (timeoutms % 1000) * 1000;\n    } else {",
+      "new": "  int n;\n  struct timeval start;\n  gettimeofday(&start, NULL);\n\n  do {\n    fd_set fds;\n    struct timeval tv;\n    struct timeval* tvp = &tv;\n\n    if (timeoutms != -1) {\n      struct timeval now;\n      gettimeofday(&now, NULL);\n      long elapsedms = (now.tv_sec - start.tv_sec) * 1000 +\n                       (now.tv_usec - start.tv_usec) / 1000;\n      long remainingms = timeoutms - elapsedms;\n      if (remainingms <= 0) {\n        n = 0;\n        break;\n      }\n      tv.tv_sec = remainingms / 1000;\n      tv.tv_usec = (remainingms % 1000) * 1000;\n    } else {"
+    }
+  ],
+  "fixed_code": "int FdOutStream::writeWithTimeout(const void* data, int length, int timeoutms)\n{\n  int n;\n  struct timeval start;\n  gettimeofday(&start, NULL);\n\n  do {\n    fd_set fds;\n    struct timeval tv;\n    struct timeval* tvp = &tv;\n\n    if (timeoutms != -1) {\n      struct timeval now;\n      gettimeofday(&now, NULL);\n      long elapsedms = (now.tv_sec - start.tv_sec) * 1000 +\n                       (now.tv_usec - start.tv_usec) / 1000;\n      long remainingms = timeoutms - elapsedms;\n      if (remainingms <= 0) {\n        n = 0;\n        break;\n      }\n      tv.tv_sec = remainingms / 1000;\n      tv.tv_usec = (remainingms % 1000) * 1000;\n    } else {\n      tvp = NULL;\n    }\n\n    FD_ZERO(&fds);\n    FD_SET(fd, &fds);\n    n = select(fd+1, 0, &fds, 0, tvp);\n  } while (n < 0 && errno == EINTR);\n\n  if (n < 0)\n    throw SystemException(\"select\", errno);\n\n  if (n == 0)\n    return 0;\n\n  do {\n    // select only guarantees that you can write SO_SNDLOWAT without\n    // blocking, which is normally 1. Use MSG_DONTWAIT to avoid\n    // blocking, when possible.\n#ifndef MSG_DONTWAIT\n    n = ::send(fd, (const char*)data, length, 0);\n#else\n    n = ::send(fd, (const char*)data, length, MSG_DONTWAIT);\n#endif\n  } while (n < 0 && (errno == EINTR));\n\n  if (n < 0)\n    throw SystemException(\"write\", errno);\n\n  gettimeofday(&lastWrite, NULL);\n\n  return n;\n}",
+  "seconds": 25.182,
+  "attempts": 1,
+  "utc": "2026-12-15T07:46:14+00:00",
+  "sha256": "1b5f4c6d2bfd688b501711380b0f8d211ad2743898eae28171a94c51e70951e3",
+  "idx": 14809,
+  "pair_id": "14809:14814",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 1741,
+  "completion_tokens": 112,
+  "total_tokens": 1853,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.01096656,
+  "opencode_list_cost": 0.00274164,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"\\t/* Make sure we at least have chunk headers worth of data left. */\\n\\tif (skb->len < sizeof(struct sctp_chunkhdr))\\n\\t\\tgoto discard_it;\",\n    \"new\": \"\\t/* Make sure we at least have chunk headers worth of data left. */\\n\\tif (skb->len < sizeof(struct sctp_chunkhdr))\\n\\t\\tgoto discard_it;\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "\t/* Make sure we at least have chunk headers worth of data left. */\n\tif (skb->len < sizeof(struct sctp_chunkhdr))\n\t\tgoto discard_it;",
+      "new": "\t/* Make sure we at least have chunk headers worth of data left. */\n\tif (skb->len < sizeof(struct sctp_chunkhdr))\n\t\tgoto discard_it;"
+    }
+  ],
+  "fixed_code": "int sctp_rcv(struct sk_buff *skb)\n{\n\tstruct sock *sk;\n\tstruct sctp_association *asoc;\n\tstruct sctp_endpoint *ep = NULL;\n\tstruct sctp_ep_common *rcvr;\n\tstruct sctp_transport *transport = NULL;\n\tstruct sctp_chunk *chunk;\n\tstruct sctphdr *sh;\n\tunion sctp_addr src;\n\tunion sctp_addr dest;\n\tint family;\n\tstruct sctp_af *af;\n\n\tif (skb->pkt_type!=PACKET_HOST)\n\t\tgoto discard_it;\n\n\tSCTP_INC_STATS_BH(SCTP_MIB_INSCTPPACKS);\n\n\tif (skb_linearize(skb))\n\t\tgoto discard_it;\n\n\tsh = sctp_hdr(skb);\n\n\t/* Pull up the IP and SCTP headers. */\n\t__skb_pull(skb, skb_transport_offset(skb));\n\tif (skb->len < sizeof(struct sctphdr))\n\t\tgoto discard_it;\n\tif (!skb_csum_unnecessary(skb) && sctp_rcv_checksum(skb) < 0)\n\t\tgoto discard_it;\n\n\tskb_pull(skb, sizeof(struct sctphdr));\n\n\t/* Make sure we at least have chunk headers worth of data left. */\n\tif (skb->len < sizeof(struct sctp_chunkhdr))\n\t\tgoto discard_it;\n\n\tfamily = ipver2af(ip_hdr(skb)->version);\n\taf = sctp_get_af_specific(family);\n\tif (unlikely(!af))\n\t\tgoto discard_it;\n\n\t/* Initialize local addresses for lookups. */\n\taf->from_skb(&src, skb, 1);\n\taf->from_skb(&dest, skb, 0);\n\n\t/* If the packet is to or from a non-unicast address,\n\t * silently discard the packet.\n\t *\n\t * This is not clearly defined in the RFC except in section\n\t * 8.4 - OOTB handling.  However, based on the book \"Stream Control\n\t * Transmission Protocol\" 2.1, \"It is important to note that the\n\t * IP address of an SCTP transport address must be a routable\n\t * unicast address.  In other words, IP multicast addresses and\n\t * IP broadcast addresses cannot be used in an SCTP transport\n\t * address.\"\n\t */\n\tif (!af->addr_valid(&src, NULL, skb) ||\n\t    !af->addr_valid(&dest, NULL, skb))\n\t\tgoto discard_it;\n\n\tasoc = __sctp_rcv_lookup(skb, &src, &dest, &transport);\n\n\tif (!asoc)\n\t\tep = __sctp_rcv_lookup_endpoint(&dest);\n\n\t/* Retrieve the common input handling substructure. */\n\trcvr = asoc ? &asoc->base : &ep->base;\n\tsk = rcvr->sk;\n\n\t/*\n\t * If a frame arrives on an interface and the receiving socket is\n\t * bound to another interface, via SO_BINDTODEVICE, treat it as OOTB\n\t */\n\tif (sk->sk_bound_dev_if && (sk->sk_bound_dev_if != af->skb_iif(skb)))\n\t{\n\t\tif (asoc) {\n\t\t\tsctp_association_put(asoc);\n\t\t\tasoc = NULL;\n\t\t} else {\n\t\t\tsctp_endpoint_put(ep);\n\t\t\tep = NULL;\n\t\t}\n\t\tsk = sctp_get_ctl_sock();\n\t\tep = sctp_sk(sk)->ep;\n\t\tsctp_endpoint_hold(ep);\n\t\trcvr = &ep->base;\n\t}\n\n\t/*\n\t * RFC 2960, 8.4 - Handle \"Out of the blue\" Packets.\n\t * An SCTP packet is called an \"out of the blue\" (OOTB)\n\t * packet if it is correctly formed, i.e., passed the\n\t * receiver's checksum check, but the receiver is not\n\t * able to identify the association to which this\n\t * packet belongs.\n\t */\n\tif (!asoc) {\n\t\tif (sctp_rcv_ootb(skb)) {\n\t\t\tSCTP_INC_STATS_BH(SCTP_MIB_OUTOFBLUES);\n\t\t\tgoto discard_release;\n\t\t}\n\t}\n\n\tif (!xfrm_policy_check(sk, XFRM_POLICY_IN, skb, family))\n\t\tgoto discard_release;\n\tnf_reset(skb);\n\n\tif (sk_filter(sk, skb))\n\t\tgoto discard_release;\n\n\t/* Create an SCTP packet structure. */\n\tchunk = sctp_chunkify(skb, asoc, sk);\n\tif (!chunk)\n\t\tgoto discard_release;\n\tSCTP_INPUT_CB(skb)->chunk = chunk;\n\n\t/* Remember what endpoint is to handle this packet. */\n\tchunk->rcvr = rcvr;\n\n\t/* Remember the SCTP header. */\n\tchunk->sctp_hdr = sh;\n\n\t/* Set the source and destination addresses of the incoming chunk.  */\n\tsctp_init_addrs(chunk, &src, &dest);\n\n\t/* Remember where we came from.  */\n\tchunk->transport = transport;\n\n\t/* Acquire access to the sock lock. Note: We are safe from other\n\t * bottom halves on this lock, but a user may be in the lock too,\n\t * so check if it is busy.\n\t */\n\tsctp_bh_lock_sock(sk);\n\n\tif (sock_owned_by_user(sk)) {\n\t\tSCTP_INC_STATS_BH(SCTP_MIB_IN_PKT_BACKLOG);\n\t\tsctp_add_backlog(sk, skb);\n\t} else {\n\t\tSCTP_INC_STATS_BH(SCTP_MIB_IN_PKT_SOFTIRQ);\n\t\tsctp_inq_push(&chunk->rcvr->inqueue, chunk);\n\t}\n\n\tsctp_bh_unlock_sock(sk);\n\n\t/* Release the asoc/ep ref we took in the lookup calls. */\n\tif (asoc)\n\t\tsctp_association_put(asoc);\n\telse\n\t\tsctp_endpoint_put(ep);\n\n\treturn 0;\n\ndiscard_it:\n\tSCTP_INC_STATS_BH(SCTP_MIB_IN_PKT_DISCARDS);\n\tkfree_skb(skb);\n\treturn 0;\n\ndiscard_release:\n\t/* Release the asoc/ep ref we took in the lookup calls. */\n\tif (asoc)\n\t\tsctp_association_put(asoc);\n\telse\n\t\tsctp_endpoint_put(ep);\n\n\tgoto discard_it;\n}\n",
+  "seconds": 14.493,
+  "attempts": 1,
+  "utc": "2026-12-15T07:32:01+00:00",
+  "sha256": "3cbf0ad818de6c2b91051029b8b7597031b06d49a37e7922b9765e6e56f342ab",
+  "idx": 1085,
+  "pair_id": "1085:1086",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 668,
+  "completion_tokens": 935,
+  "total_tokens": 1603,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 895,
+  "content_preview": "{\"edits\":[{\"old\":\"    char *pw_epasswd = auth->data;\",\"new\":\"    char *pw_epasswd = pw->pw_passwd;\"}]}",
+  "edits": [
+    {
+      "old": "    char *pw_epasswd = auth->data;",
+      "new": "    char *pw_epasswd = pw->pw_passwd;"
+    }
+  ],
+  "fixed_code": "sudo_passwd_verify(const struct sudoers_context *ctx, struct passwd *pw,\n    const char *pass, sudo_auth *auth, struct sudo_conv_callback *callback)\n{\n    char des_pass[9], *epass;\n    char *pw_epasswd = pw->pw_passwd;\n    size_t pw_len;\n    int matched = 0;\n    debug_decl(sudo_passwd_verify, SUDOERS_DEBUG_AUTH);\n\n    /* An empty plain-text password must match an empty encrypted password. */\n    if (pass[0] == '\\0')\n\tdebug_return_int(pw_epasswd[0] ? AUTH_FAILURE : AUTH_SUCCESS);\n\n    /*\n     * Truncate to 8 chars if standard DES since not all crypt()'s do this.\n     */\n    pw_len = strlen(pw_epasswd);\n    if (pw_len == DESLEN || HAS_AGEINFO(pw_epasswd, pw_len)) {\n\tstrlcpy(des_pass, pass, sizeof(des_pass));\n\tpass = des_pass;\n    }\n\n    /*\n     * Normal UN*X password check.\n     * HP-UX may add aging info (separated by a ',') at the end so\n     * only compare the first DESLEN characters in that case.\n     */\n    epass = (char *) crypt(pass, pw_epasswd);\n    if (epass != NULL) {\n\tif (HAS_AGEINFO(pw_epasswd, pw_len) && strlen(epass) == DESLEN)\n\t    matched = !strncmp(pw_epasswd, epass, DESLEN);\n\telse\n\t    matched = !strcmp(pw_epasswd, epass);\n    }\n\n    explicit_bzero(des_pass, sizeof(des_pass));\n\n    debug_return_int(matched ? AUTH_SUCCESS : AUTH_FAILURE);\n}",
+  "seconds": 10.367,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:53+00:00",
+  "sha256": "b11e74f7ac9642934da8d488d92d2edb8fe2437b6a1652000c0b2233b1fe2fc7",
+  "idx": 18310,
+  "pair_id": "18310:18311",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

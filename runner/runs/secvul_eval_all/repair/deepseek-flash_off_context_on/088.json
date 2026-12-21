@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4.1-flash",
+  "prompt_tokens": 687,
+  "completion_tokens": 94,
+  "total_tokens": 781,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00019134,
+  "opencode_list_cost": 0.0003189,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\tif (IS_ERR(disk->queue)) {\\n\\t\\t\\tdisk->queue = NULL;\\n\\t\\t\\tcontinue;\\n\\t\\t}\",\"new\":\"\\t\\tif (IS_ERR(disk->queue)) {\\n\\t\\t\\tdisk->queue = NULL;\\n\\t\\t\\tput_disk(disk);\\n\\t\\t\\tcontinue;\\n\\t\\t}\"}]}",
+  "edits": [
+    {
+      "old": "\t\tif (IS_ERR(disk->queue)) {\n\t\t\tdisk->queue = NULL;\n\t\t\tcontinue;\n\t\t}",
+      "new": "\t\tif (IS_ERR(disk->queue)) {\n\t\t\tdisk->queue = NULL;\n\t\t\tput_disk(disk);\n\t\t\tcontinue;\n\t\t}"
+    }
+  ],
+  "fixed_code": "static void pcd_init_units(void)\n{\n\tstruct pcd_unit *cd;\n\tint unit;\n\n\tpcd_drive_count = 0;\n\tfor (unit = 0, cd = pcd; unit < PCD_UNITS; unit++, cd++) {\n\t\tstruct gendisk *disk = alloc_disk(1);\n\n\t\tif (!disk)\n\t\t\tcontinue;\n\n\t\tdisk->queue = blk_mq_init_sq_queue(&cd->tag_set, &pcd_mq_ops,\n\t\t\t\t\t\t   1, BLK_MQ_F_SHOULD_MERGE);\n\t\tif (IS_ERR(disk->queue)) {\n\t\t\tdisk->queue = NULL;\n\t\t\tput_disk(disk);\n\t\t\tcontinue;\n\t\t}\n\n\t\tINIT_LIST_HEAD(&cd->rq_list);\n\t\tdisk->queue->queuedata = cd;\n\t\tblk_queue_bounce_limit(disk->queue, BLK_BOUNCE_HIGH);\n\t\tcd->disk = disk;\n\t\tcd->pi = &cd->pia;\n\t\tcd->present = 0;\n\t\tcd->last_sense = 0;\n\t\tcd->changed = 1;\n\t\tcd->drive = (*drives[unit])[D_SLV];\n\t\tif ((*drives[unit])[D_PRT])\n\t\t\tpcd_drive_count++;\n\n\t\tcd->name = &cd->info.name[0];\n\t\tsnprintf(cd->name, sizeof(cd->info.name), \"%s%d\", name, unit);\n\t\tcd->info.ops = &pcd_dops;\n\t\tcd->info.handle = cd;\n\t\tcd->info.speed = 0;\n\t\tcd->info.capacity = 1;\n\t\tcd->info.mask = 0;\n\t\tdisk->major = major;\n\t\tdisk->first_minor = unit;\n\t\tstrcpy(disk->disk_name, cd->name);\t/* umm... */\n\t\tdisk->fops = &pcd_bdops;\n\t\tdisk->flags = GENHD_FL_BLOCK_EVENTS_ON_EXCL_WRITE;\n\t}\n}\n",
+  "seconds": 2.56,
+  "attempts": 1,
+  "utc": "2026-12-15T07:32:06+00:00",
+  "sha256": "e2c49585d6b8b789932820b5e6f45d86716cc44aac953a0cf665e6a940238b72",
+  "idx": 2960,
+  "pair_id": "2960:2962",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-flash",
+  "api_model": "deepseek-v4.1-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 434,
+  "completion_tokens": 391,
+  "total_tokens": 825,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 173,
+  "content_preview": "{\"edits\":[{\"old\":\"  do {\\n     HeapObjectHeader* header =\\n         reinterpret_cast<HeapObjectHeader*>(headerAddress);\\n     if (!header->isFree()) {\\n      ASSERT(header->checkHeader());\\n       objectPayloadSize += header->payloadSize();\\n     }\\n     ASSERT(header->size() < blinkPagePayloadSize());\\n    headerAddress += header->size();\\n    ASSERT(headerAddress <= payloadEnd());\\n  } while (headerAddress < payloadEnd());\",\"new\":\"  do {\\n    HeapObjectHeader* header =\\n        reinterpret_cast<HeapObjectHeader*>(headerAddress);\\n    if (!header->isFree()) {\\n      ASSERT(header->checkHeader());\\n      objectPayloadSize += header->payloadSize();\\n    }\\n    ASSERT(header->size() < blinkPagePayloadSize());\\n    headerAddress += header->size();\\n    ASSERT(headerAddress <= payloadEnd());\\n  } while (headerAddress < payloadEnd());\"}]}",
+  "edits": [
+    {
+      "old": "  do {\n     HeapObjectHeader* header =\n         reinterpret_cast<HeapObjectHeader*>(headerAddress);\n     if (!header->isFree()) {\n      ASSERT(header->checkHeader());\n       objectPayloadSize += header->payloadSize();\n     }\n     ASSERT(header->size() < blinkPagePayloadSize());\n    headerAddress += header->size();\n    ASSERT(headerAddress <= payloadEnd());\n  } while (headerAddress < payloadEnd());",
+      "new": "  do {\n    HeapObjectHeader* header =\n        reinterpret_cast<HeapObjectHeader*>(headerAddress);\n    if (!header->isFree()) {\n      ASSERT(header->checkHeader());\n      objectPayloadSize += header->payloadSize();\n    }\n    ASSERT(header->size() < blinkPagePayloadSize());\n    headerAddress += header->size();\n    ASSERT(headerAddress <= payloadEnd());\n  } while (headerAddress < payloadEnd());"
+    }
+  ],
+  "fixed_code": "size_t NormalPage::objectPayloadSizeForTesting() {\n  size_t objectPayloadSize = 0;\n  Address headerAddress = payload();\n  markAsSwept();\n  ASSERT(headerAddress != payloadEnd());\n  do {\n    HeapObjectHeader* header =\n        reinterpret_cast<HeapObjectHeader*>(headerAddress);\n    if (!header->isFree()) {\n      ASSERT(header->checkHeader());\n      objectPayloadSize += header->payloadSize();\n    }\n    ASSERT(header->size() < blinkPagePayloadSize());\n    headerAddress += header->size();\n    ASSERT(headerAddress <= payloadEnd());\n  } while (headerAddress < payloadEnd());\n  return objectPayloadSize;\n}\n",
+  "seconds": 4.562,
+  "attempts": 1,
+  "utc": "2026-12-15T07:47:37+00:00",
+  "sha256": "31bae12ae53a090812891efc3ae3912e54ec3dc6fa05de5b107d10b5c6d5a819",
+  "idx": 23208,
+  "pair_id": "23208:23217",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

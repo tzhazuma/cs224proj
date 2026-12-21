@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 685,
+  "completion_tokens": 1788,
+  "total_tokens": 2473,
+  "prompt_cache_hit_tokens": 293,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1735,
+  "content_preview": "{\"edits\":[{\"old\":\"\\tRBT_REMOVE(pf_state_tree_id, &tree_id, st);\",\"new\":\"\\tRBT_REMOVE(pf_state_tree_id, &pf_state_htbl, st);\"}]}",
+  "edits": [
+    {
+      "old": "\tRBT_REMOVE(pf_state_tree_id, &tree_id, st);",
+      "new": "\tRBT_REMOVE(pf_state_tree_id, &pf_state_htbl, st);"
+    }
+  ],
+  "fixed_code": "pf_remove_state(struct pf_state *st)\n{\n\tPF_ASSERT_LOCKED();\n\n\tif (st->timeout == PFTM_UNLINKED)\n\t\treturn;\n\n\tst->timeout = PFTM_UNLINKED;\n\n\t/* handle load balancing related tasks */\n\tpf_postprocess_addr(st);\n\n\tif (st->src.state == PF_TCPS_PROXY_DST) {\n\t\tpf_send_tcp(st->rule.ptr, st->key[PF_SK_WIRE]->af,\n\t\t    &st->key[PF_SK_WIRE]->addr[1],\n\t\t    &st->key[PF_SK_WIRE]->addr[0],\n\t\t    st->key[PF_SK_WIRE]->port[1],\n\t\t    st->key[PF_SK_WIRE]->port[0],\n\t\t    st->src.seqhi, st->src.seqlo + 1,\n\t\t    TH_RST|TH_ACK, 0, 0, 0, 1, st->tag,\n\t\t    st->key[PF_SK_WIRE]->rdomain);\n\t}\n\tif (st->key[PF_SK_STACK]->proto == IPPROTO_TCP)\n\t\tpf_set_protostate(st, PF_PEER_BOTH, TCPS_CLOSED);\n\n\tRBT_REMOVE(pf_state_tree_id, &pf_state_htbl, st);\n#if NPFLOW > 0\n\tif (st->state_flags & PFSTATE_PFLOW)\n\t\texport_pflow(st);\n#endif\t/* NPFLOW > 0 */\n#if NPFSYNC > 0\n\tpfsync_delete_state(st);\n#endif\t/* NPFSYNC > 0 */\n\tpf_src_tree_remove_state(st);\n\tpf_detach_state(st);\n}",
+  "seconds": 16.703,
+  "attempts": 1,
+  "utc": "2026-12-15T07:46:51+00:00",
+  "sha256": "7c3d53597da5a89a45a90c5c80516cd6ba028ca11edecfc078c3b5a2f4d37874",
+  "idx": 9443,
+  "pair_id": "9443:9450",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

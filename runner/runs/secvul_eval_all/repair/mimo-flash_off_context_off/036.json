@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 441,
+  "completion_tokens": 142,
+  "total_tokens": 583,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0001015,
+  "opencode_list_cost": 0.0001015,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"  for (int i = 0; i < NumDimensions(seq_lengths_tensor); ++i) {\\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\\n  }\",\"new\":\"  TF_LITE_ENSURE(context, NumDimensions(seq_lengths_tensor) == 1);\\n  for (int i = 0; i < SizeOfDimension(seq_lengths_tensor, 0); ++i) {\\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\\n    TF_LITE_ENSURE(context, seq_lengths[i] >= 0);\\n  }\"}]}",
+  "edits": [
+    {
+      "old": "  for (int i = 0; i < NumDimensions(seq_lengths_tensor); ++i) {\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\n  }",
+      "new": "  TF_LITE_ENSURE(context, NumDimensions(seq_lengths_tensor) == 1);\n  for (int i = 0; i < SizeOfDimension(seq_lengths_tensor, 0); ++i) {\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\n    TF_LITE_ENSURE(context, seq_lengths[i] >= 0);\n  }"
+    }
+  ],
+  "fixed_code": "TfLiteStatus ReverseSequenceImpl(TfLiteContext* context, TfLiteNode* node) {\n  const TfLiteTensor* input = GetInput(context, node, kInputTensor);\n  const TfLiteTensor* seq_lengths_tensor =\n      GetInput(context, node, kSeqLengthsTensor);\n  const TS* seq_lengths = GetTensorData<TS>(seq_lengths_tensor);\n\n  auto* params =\n      reinterpret_cast<TfLiteReverseSequenceParams*>(node->builtin_data);\n  int seq_dim = params->seq_dim;\n  int batch_dim = params->batch_dim;\n\n  TF_LITE_ENSURE(context, seq_dim >= 0);\n  TF_LITE_ENSURE(context, batch_dim >= 0);\n  TF_LITE_ENSURE(context, seq_dim != batch_dim);\n  TF_LITE_ENSURE(context, seq_dim < NumDimensions(input));\n  TF_LITE_ENSURE(context, batch_dim < NumDimensions(input));\n  TF_LITE_ENSURE_EQ(context, SizeOfDimension(seq_lengths_tensor, 0),\n                    SizeOfDimension(input, batch_dim));\n  TF_LITE_ENSURE(context, NumDimensions(seq_lengths_tensor) == 1);\n  for (int i = 0; i < SizeOfDimension(seq_lengths_tensor, 0); ++i) {\n    TF_LITE_ENSURE(context, seq_lengths[i] <= SizeOfDimension(input, seq_dim));\n    TF_LITE_ENSURE(context, seq_lengths[i] >= 0);\n  }\n\n  TfLiteTensor* output = GetOutput(context, node, kOutputTensor);\n\n  reference_ops::ReverseSequence<T, TS>(\n      seq_lengths, seq_dim, batch_dim, GetTensorShape(input),\n      GetTensorData<T>(input), GetTensorShape(output),\n      GetTensorData<T>(output));\n\n  return kTfLiteOk;\n}",
+  "seconds": 6.498,
+  "attempts": 1,
+  "utc": "2026-12-15T07:27:53+00:00",
+  "sha256": "de82bc592b4226980e5742900d9e9e2e2e75d5c52d0bf0850dfec6911f237368",
+  "idx": 12972,
+  "pair_id": "12972:12976",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "off",
+  "context_sent": false
+}

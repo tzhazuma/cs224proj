@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 382,
+  "completion_tokens": 242,
+  "total_tokens": 624,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00012124,
+  "opencode_list_cost": 0.00012124,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"        if (t->stamp_path) {\\n                struct stat st;\\n\\n                if (stat(t->stamp_path, &st) >= 0)\\n                        t->last_trigger.realtime = timespec_load(&st.st_atim);\\n                else if (errno == ENOENT)\\n                        /* The timer has never run before,\\n                         * make sure a stamp file exists.\\n                         */\\n                        touch_file(t->stamp_path, true, USEC_INFINITY, UID_INVALID, GID_INVALID, 0);\\n        }\",\"new\":\"        if (t->stamp_path) {\\n                struct stat st;\\n\\n                if (stat(t->stamp_path, &st) >= 0)\\n                        t->last_trigger.realtime = timespec_load(&st.st_atim);\\n                else if (errno == ENOENT) {\\n                        /* The timer has never run before,\\n                         * make sure a stamp file exists.\\n                         */\\n                        touch_file(t->stamp_path, true, USEC_INFINITY, UID_INVALID, ",
+  "edits": [
+    {
+      "old": "        if (t->stamp_path) {\n                struct stat st;\n\n                if (stat(t->stamp_path, &st) >= 0)\n                        t->last_trigger.realtime = timespec_load(&st.st_atim);\n                else if (errno == ENOENT)\n                        /* The timer has never run before,\n                         * make sure a stamp file exists.\n                         */\n                        touch_file(t->stamp_path, true, USEC_INFINITY, UID_INVALID, GID_INVALID, 0);\n        }",
+      "new": "        if (t->stamp_path) {\n                struct stat st;\n\n                if (stat(t->stamp_path, &st) >= 0)\n                        t->last_trigger.realtime = timespec_load(&st.st_atim);\n                else if (errno == ENOENT) {\n                        /* The timer has never run before,\n                         * make sure a stamp file exists.\n                         */\n                        touch_file(t->stamp_path, true, USEC_INFINITY, UID_INVALID, GID_INVALID, MODE_INVALID);\n                }\n        }"
+    }
+  ],
+  "fixed_code": "static int timer_start(Unit *u) {\n        Timer *t = TIMER(u);\n        TimerValue *v;\n\n        assert(t);\n        assert(t->state == TIMER_DEAD || t->state == TIMER_FAILED);\n\n        if (UNIT_TRIGGER(u)->load_state != UNIT_LOADED)\n                return -ENOENT;\n\n        t->last_trigger = DUAL_TIMESTAMP_NULL;\n\n        /* Reenable all timers that depend on unit activation time */\n        LIST_FOREACH(value, v, t->values)\n                if (v->base == TIMER_ACTIVE)\n                        v->disabled = false;\n\n        if (t->stamp_path) {\n                struct stat st;\n\n                if (stat(t->stamp_path, &st) >= 0)\n                        t->last_trigger.realtime = timespec_load(&st.st_atim);\n                else if (errno == ENOENT) {\n                        /* The timer has never run before,\n                         * make sure a stamp file exists.\n                         */\n                        touch_file(t->stamp_path, true, USEC_INFINITY, UID_INVALID, GID_INVALID, MODE_INVALID);\n                }\n        }\n\n        t->result = TIMER_SUCCESS;\n        timer_enter_waiting(t, true);\n        return 1;\n}",
+  "seconds": 16.024,
+  "attempts": 1,
+  "utc": "2026-12-15T07:25:18+00:00",
+  "sha256": "aa591f0fea3508fe1d48dd4af2b2c98561c6289460aadac4609674e6ee1ceea1",
+  "idx": 9221,
+  "pair_id": "9221:9223",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

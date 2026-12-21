@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 340,
+  "completion_tokens": 137,
+  "total_tokens": 477,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00396528,
+  "opencode_list_cost": 0.00099132,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"     x->ptr = GC_MALLOC_ATOMIC(newlen);\\n     x->area_size = newlen;\\n    bcopy((void *)old, (void *)x->ptr, x->length);\\n    GC_free(old);\",\n    \"new\": \"     x->ptr = GC_MALLOC_ATOMIC(newlen);\\n     x->area_size = newlen;\\n    bcopy((void *)old, (void *)x->ptr, x->length + 1);\\n    GC_free(old);\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "     x->ptr = GC_MALLOC_ATOMIC(newlen);\n     x->area_size = newlen;\n    bcopy((void *)old, (void *)x->ptr, x->length);\n    GC_free(old);",
+      "new": "     x->ptr = GC_MALLOC_ATOMIC(newlen);\n     x->area_size = newlen;\n    bcopy((void *)old, (void *)x->ptr, x->length + 1);\n    GC_free(old);"
+    }
+  ],
+  "fixed_code": "Strgrow(Str x)\n {\n     char *old = x->ptr;\n     int newlen;\n    newlen = x->length * 6 / 5;\n    if (newlen == x->length)\n \tnewlen += 2;\n     x->ptr = GC_MALLOC_ATOMIC(newlen);\n     x->area_size = newlen;\n    bcopy((void *)old, (void *)x->ptr, x->length + 1);\n    GC_free(old);\n}\n",
+  "seconds": 3.997,
+  "attempts": 1,
+  "utc": "2026-12-15T07:36:08+00:00",
+  "sha256": "a155f830102b80e6c6abca52241a44c6f190b07c8ece981e58796a4595efe6dd",
+  "idx": 19374,
+  "pair_id": "19374:19375",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

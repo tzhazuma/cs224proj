@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 661,
+  "completion_tokens": 1459,
+  "total_tokens": 2120,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1408,
+  "content_preview": "{\"edits\":[{\"old\":\"    metadata_bytes = g_bytes_new (xa_metadata, strlen (xa_metadata) + 1);\",\"new\":\"    metadata_bytes = g_bytes_new (xa_metadata, strlen (xa_metadata));\"}]}",
+  "edits": [
+    {
+      "old": "    metadata_bytes = g_bytes_new (xa_metadata, strlen (xa_metadata) + 1);",
+      "new": "    metadata_bytes = g_bytes_new (xa_metadata, strlen (xa_metadata));"
+    }
+  ],
+  "fixed_code": "resolve_op_from_commit (FlatpakTransaction *self,\n                        FlatpakTransactionOperation *op,\n                        const char *checksum,\n                        GFile *sideload_path,\n                        GVariant *commit_data)\n{\n  g_autoptr(GBytes) metadata_bytes = NULL;\n  g_autoptr(GVariant) commit_metadata = NULL;\n  const char *xa_metadata = NULL;\n  guint64 download_size = 0;\n  guint64 installed_size = 0;\n\n  commit_metadata = g_variant_get_child_value (commit_data, 0);\n  g_variant_lookup (commit_metadata, \"xa.metadata\", \"&s\", &xa_metadata);\n  if (xa_metadata == NULL)\n    g_message (\"Warning: No xa.metadata in local commit %s ref %s\", checksum, flatpak_decomposed_get_ref (op->ref));\n  else\n    metadata_bytes = g_bytes_new (xa_metadata, strlen (xa_metadata));\n\n  if (g_variant_lookup (commit_metadata, \"xa.download-size\", \"t\", &download_size))\n    op->download_size = GUINT64_FROM_BE (download_size);\n  if (g_variant_lookup (commit_metadata, \"xa.installed-size\", \"t\", &installed_size))\n    op->installed_size = GUINT64_FROM_BE (installed_size);\n\n  g_variant_lookup (commit_metadata, OSTREE_COMMIT_META_KEY_ENDOFLIFE, \"s\", &op->eol);\n  g_variant_lookup (commit_metadata, OSTREE_COMMIT_META_KEY_ENDOFLIFE_REBASE, \"s\", &op->eol_rebase);\n\n  resolve_op_end (self, op, checksum, sideload_path, metadata_bytes);\n}",
+  "seconds": 11.864,
+  "attempts": 1,
+  "utc": "2026-12-15T07:34:54+00:00",
+  "sha256": "c91873dcabc01e3bbe287bc160cb64b6828959e1e3ec317d12ce1e67a7bc97d2",
+  "idx": 14109,
+  "pair_id": "14109:14113",
+  "split": "dev",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

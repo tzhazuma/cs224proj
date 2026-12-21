@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "qwen3-vl-4b-instruct",
+  "prompt_tokens": 985,
+  "completion_tokens": 79,
+  "total_tokens": 1064,
+  "prompt_cache_hit_tokens": null,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": null,
+  "content_preview": "{\n  \"edits\": [\n    {\n      \"old\": \"int IniSection::setSectionProp (const YCPPath&p,const YCPValue&in, int what, int depth)\",\n      \"new\": \"int IniSection::setSectionProp (const YCPPath& p, const YCPValue& in, int what, int depth)\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "int IniSection::setSectionProp (const YCPPath&p,const YCPValue&in, int what, int depth)",
+      "new": "int IniSection::setSectionProp (const YCPPath& p, const YCPValue& in, int what, int depth)"
+    }
+  ],
+  "fixed_code": "int IniSection::setSectionProp (const YCPPath& p, const YCPValue& in, int what, int depth)\n{\n    string k = ip->changeCase (p->component_str (depth));\n    // Find the matching sections.\n    // If we need to recurse, choose one, creating if necessary\n    // Otherwise set properties of all of the leaf sections,\n    //  creating and deleting if the number of them does not match\n\n    pair <IniSectionIdxIterator, IniSectionIdxIterator> r =\n\tisections.equal_range (k);\n    IniSectionIdxIterator xi = r.first, xe = r.second;\n\n    if (depth + 1 < p->length())\n    {\n\t// recurse\n\tIniIterator si;\n\tif (xi == xe)\n\t{\n\t    // not found, need to add it;\n\t    y2debug (\"Write: adding recursively %s to %s\", k.c_str (), p->toString().c_str());\n\n\t    IniSection s (ip, k);\n\t    container.push_back (IniContainerElement (s));\n\t    isections.insert (IniSectionIndex::value_type (k, --container.end ()));\n\n\t    si = --container.end ();\n\t}\n\telse\n\t{\n\t    // there's something, choose last\n\t    si = (--xe)->second;\n\t}\n\treturn si->s ().setSectionProp (p, in, what, depth+1);\n    }\n    else\n    {\n\t// bottom level\n\n\t// make sure we have a list of values\n\tYCPList props;\n\tif (ip->repeatNames ())\n\t{\n\t    props = as_list (in, \"property of section with repeat_names\");\n\t    if (props.isNull())\n\t\treturn -1;\n\t}\n\telse\n\t{\n\t    props->add (in);\n\t}\n\tint pi = 0, pe = props->size ();\n\n\t// Go simultaneously through the found sections\n\t// and the list of parameters, while _either_ lasts\n\t// Fewer sections-> add them, more sections-> delete them\n\n\twhile (pi != pe || xi != xe)\n\t{\n\t    // watch out for validity of iterators!\n\n\t    if (pi == pe)\n\t    {\n\t\t// deleting a section\n\t\tdelSection1 (xi++);\n\t\t// no ++pi\n\t    }\n\t    else\n\t    {\n\t\tYCPValue prop = props->value (pi);\n\t\tIniIterator si;\n\t\tif (xi == xe)\n\t\t{\n\t\t    ///need to add a section ...\n\t\t    y2debug (\"Adding section %s\", p->toString().c_str());\n\t\t    // prepare it to have its property set\n\t\t    // create it\n\t\t    IniSection s (ip, k);\n\t\t    s.dirty = true;\n\t\t    // insert and index\n\t\t    container.push_back (IniContainerElement (s));\n\t\t    isections.insert (IniSectionIndex::value_type (k, --container.end ()));\n\t\t    si = --container.end ();\n\t\t}\n\t\telse\n\t\t{\n\t\t    si = xi->second;\n\t\t}\n\n\t\t// set a section's property\n\t\tIniSection & s = si->s ();\n\t\tif (what == 0) {\n\t\t    YCPString str = as_string (prop, \"section_comment\");\n\t\t    if (str.isNull())\n\t\t\treturn -1;\n\t\t    s.setComment (str->value_cstr());\n\t\t}\n\t\telse if (what == 1) {\n\t\t    YCPInteger i = as_integer (prop, \"section_rewrite\");\n\t\t    if (i.isNull())\n\t\t\treturn -1;\n\t\t    s.setRewriteBy (i->value());\n\t\t}\n\t\telse {\n\t\t    YCPInteger i = as_integer (prop, \"section_type\");\n\t\t    if (i.isNull())\n\t\t\treturn -1;\n\t\t    s.setReadBy (i->value());\n\t\t}\n\n\t\tif (xi != xe)\n\t\t{\n\t\t    ++xi;\n\t\t}\n\t\t++pi;\n\t    }\n\t    // iterators have been advanced already\n\t}\n\treturn 0;\n    }\n}",
+  "seconds": 22.192,
+  "attempts": 1,
+  "utc": "2026-12-15T07:43:50+00:00",
+  "sha256": "d9ef8c4463713f06b1ef6b5b9f38494f7af1369dede267ed04bb1c6fbd64de6e",
+  "idx": 6626,
+  "pair_id": "6626:6624",
+  "split": "test",
+  "context_available": true,
+  "model_key": "qwen3-vl-4b",
+  "api_model": "qwen3-vl-4b-instruct",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

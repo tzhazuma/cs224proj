@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 489,
+  "completion_tokens": 144,
+  "total_tokens": 633,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00486288,
+  "opencode_list_cost": 0.00121572,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"#if __UNIX__\\n\\tint ret, flags;\\n#endif\", \"new\":\"#if __UNIX__\\n\\tint ret, flags;\\n#elif __WINDOWS__\\n\\tu_long blockMode = block ? 0 : 1;\\n#endif\"}, {\"old\":\"#elif __WINDOWS__\\n\\tioctlsocket (s->fd, FIONBIO, (u_long FAR*)&block);\\n#endif\", \"new\":\"#elif __WINDOWS__\\n\\tioctlsocket (s->fd, FIONBIO, &blockMode);\\n#endif\"}]}",
+  "edits": [
+    {
+      "old": "#if __UNIX__\n\tint ret, flags;\n#endif",
+      "new": "#if __UNIX__\n\tint ret, flags;\n#elif __WINDOWS__\n\tu_long blockMode = block ? 0 : 1;\n#endif"
+    },
+    {
+      "old": "#elif __WINDOWS__\n\tioctlsocket (s->fd, FIONBIO, (u_long FAR*)&block);\n#endif",
+      "new": "#elif __WINDOWS__\n\tioctlsocket (s->fd, FIONBIO, &blockMode);\n#endif"
+    }
+  ],
+  "fixed_code": "R_API int r_socket_block_time(RSocket *s, int block, int sec, int usec) {\n#if __UNIX__\n\tint ret, flags;\n#elif __WINDOWS__\n\tu_long blockMode = block ? 0 : 1;\n#endif\n\tif (!s) {\n\t\treturn false;\n\t}\n#if __UNIX__\n\tflags = fcntl (s->fd, F_GETFL, 0);\n\tif (flags < 0) {\n\t\treturn false;\n\t}\n\tret = fcntl (s->fd, F_SETFL, block?\n\t\t\t(flags & ~O_NONBLOCK):\n\t\t\t(flags | O_NONBLOCK));\n\tif (ret < 0) {\n\t\treturn false;\n\t}\n#elif __WINDOWS__\n\tioctlsocket (s->fd, FIONBIO, &blockMode);\n#endif\n\tif (sec > 0 || usec > 0) {\n\t\tstruct timeval tv = {0};\n\t\ttv.tv_sec = sec;\n\t\ttv.tv_usec = usec;\n\t\tif (setsockopt (s->fd, SOL_SOCKET, SO_RCVTIMEO, (char *)&tv, sizeof (tv)) < 0) {\n\t\t\treturn false;\n\t\t}\n\t}\n\treturn true;\n}",
+  "seconds": 4.678,
+  "attempts": 1,
+  "utc": "2026-12-15T07:35:38+00:00",
+  "sha256": "bfa5ec789fc8da281c34bfa5ddfe2569a7002aa3eb3b86ca592d3bcf61546e72",
+  "idx": 10942,
+  "pair_id": "10942:10937",
+  "split": "test",
+  "context_available": false,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": false
+}

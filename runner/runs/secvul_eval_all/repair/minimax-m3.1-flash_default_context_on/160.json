@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 527,
+  "completion_tokens": 1298,
+  "total_tokens": 1825,
+  "prompt_cache_hit_tokens": 128,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1267,
+  "content_preview": "{\"edits\":[{\"old\":\"\\treturn rc ? : copied;\",\"new\":\"\\treturn rc ? rc : copied;\"}]}",
+  "edits": [
+    {
+      "old": "\treturn rc ? : copied;",
+      "new": "\treturn rc ? rc : copied;"
+    }
+  ],
+  "fixed_code": "static int rawsock_recvmsg(struct kiocb *iocb, struct socket *sock,\n\t\t\t   struct msghdr *msg, size_t len, int flags)\n{\n\tint noblock = flags & MSG_DONTWAIT;\n\tstruct sock *sk = sock->sk;\n\tstruct sk_buff *skb;\n\tint copied;\n\tint rc;\n\n\tpr_debug(\"sock=%p sk=%p len=%zu flags=%d\\n\", sock, sk, len, flags);\n\n\tskb = skb_recv_datagram(sk, flags, noblock, &rc);\n\tif (!skb)\n\t\treturn rc;\n\n\tmsg->msg_namelen = 0;\n\n\tcopied = skb->len;\n\tif (len < copied) {\n\t\tmsg->msg_flags |= MSG_TRUNC;\n\t\tcopied = len;\n\t}\n\n\trc = skb_copy_datagram_iovec(skb, 0, msg->msg_iov, copied);\n\n\tskb_free_datagram(sk, skb);\n\n\treturn rc ? rc : copied;\n}\n",
+  "seconds": 7.572,
+  "attempts": 1,
+  "utc": "2026-12-15T07:48:04+00:00",
+  "sha256": "99f0a7ad025b7c7fa41c0596b2aee530f5a343c37494a42b1172c45976ab6aa9",
+  "idx": 802,
+  "pair_id": "802:803",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}

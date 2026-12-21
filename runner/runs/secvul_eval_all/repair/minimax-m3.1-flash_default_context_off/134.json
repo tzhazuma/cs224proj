@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 538,
+  "completion_tokens": 1553,
+  "total_tokens": 2091,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1475,
+  "content_preview": "{\"edits\":[{\"old\":\"\\t\\tnego_process_negotiation_request(nego, s);\\n\",\"new\":\"\\t\\tif (!nego_process_negotiation_request(nego, s))\\n\\t\\t{\\n\\t\\t\\tWLog_ERR(TAG, \\\"Failed to process negotiation request.\\\");\\n\\t\\t\\treturn FALSE;\\n\\t\\t}\\n\"}]}",
+  "edits": [
+    {
+      "old": "\t\tnego_process_negotiation_request(nego, s);\n",
+      "new": "\t\tif (!nego_process_negotiation_request(nego, s))\n\t\t{\n\t\t\tWLog_ERR(TAG, \"Failed to process negotiation request.\");\n\t\t\treturn FALSE;\n\t\t}\n"
+    }
+  ],
+  "fixed_code": "BOOL nego_read_request(rdpNego* nego, wStream* s)\n{\n\tBYTE li;\n\tBYTE type;\n\tUINT16 length;\n\n\tif (!tpkt_read_header(s, &length))\n\t\treturn FALSE;\n\n\tif (!tpdu_read_connection_request(s, &li, length))\n\t\treturn FALSE;\n\n\tif (li != Stream_GetRemainingLength(s) + 6)\n\t{\n\t\tWLog_ERR(TAG, \"Incorrect TPDU length indicator.\");\n\t\treturn FALSE;\n\t}\n\n\tif (!nego_read_request_token_or_cookie(nego, s))\n\t{\n\t\tWLog_ERR(TAG, \"Failed to parse routing token or cookie.\");\n\t\treturn FALSE;\n\t}\n\n\tif (Stream_GetRemainingLength(s) >= 8)\n\t{\n\t\t/* rdpNegData (optional) */\n\t\tStream_Read_UINT8(s, type); /* Type */\n\n\t\tif (type != TYPE_RDP_NEG_REQ)\n\t\t{\n\t\t\tWLog_ERR(TAG, \"Incorrect negotiation request type %\" PRIu8 \"\", type);\n\t\t\treturn FALSE;\n\t\t}\n\n\t\tif (!nego_process_negotiation_request(nego, s))\n\t\t{\n\t\t\tWLog_ERR(TAG, \"Failed to process negotiation request.\");\n\t\t\treturn FALSE;\n\t\t}\n\t}\n\n\treturn tpkt_ensure_stream_consumed(s, length);\n}",
+  "seconds": 15.097,
+  "attempts": 1,
+  "utc": "2026-12-15T07:46:38+00:00",
+  "sha256": "89c08223b87e15f1b526c72ae4cd6e73d4af136442bced08e2cf069811a345dd",
+  "idx": 7325,
+  "pair_id": "7325:7330",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "mimo-v2.6-flash",
+  "prompt_tokens": 601,
+  "completion_tokens": 173,
+  "total_tokens": 774,
+  "prompt_cache_hit_tokens": 64,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.0001238,
+  "opencode_list_cost": 0.0001238,
+  "opencode_billing_source": "go",
+  "content_preview": "{\"edits\":[{\"old\":\"     ps_dec_ip->s_out_buffer.pu1_bufs[0] = pBuf;\\n     ps_dec_ip->s_out_buffer.pu1_bufs[1] = pBuf + sizeY;\\n     ps_dec_ip->s_out_buffer.pu1_bufs[2] = pBuf + sizeY + sizeUV;\",\"new\":\"     ps_dec_ip->s_out_buffer.pu1_bufs[0] = pBuf;\\n     ps_dec_ip->s_out_buffer.pu1_bufs[1] = pBuf + sizeY + (sizeUV >> 1);\\n     ps_dec_ip->s_out_buffer.pu1_bufs[2] = pBuf + sizeY + (sizeUV >> 1) + (sizeUV >> 2);\"}]}",
+  "edits": [
+    {
+      "old": "     ps_dec_ip->s_out_buffer.pu1_bufs[0] = pBuf;\n     ps_dec_ip->s_out_buffer.pu1_bufs[1] = pBuf + sizeY;\n     ps_dec_ip->s_out_buffer.pu1_bufs[2] = pBuf + sizeY + sizeUV;",
+      "new": "     ps_dec_ip->s_out_buffer.pu1_bufs[0] = pBuf;\n     ps_dec_ip->s_out_buffer.pu1_bufs[1] = pBuf + sizeY + (sizeUV >> 1);\n     ps_dec_ip->s_out_buffer.pu1_bufs[2] = pBuf + sizeY + (sizeUV >> 1) + (sizeUV >> 2);"
+    }
+  ],
+  "fixed_code": "void SoftAVC::setDecodeArgs(\n         ivd_video_decode_ip_t *ps_dec_ip,\n         ivd_video_decode_op_t *ps_dec_op,\n         OMX_BUFFERHEADERTYPE *inHeader,\n        OMX_BUFFERHEADERTYPE *outHeader,\n\n         size_t timeStampIx) {\n     size_t sizeY = outputBufferWidth() * outputBufferHeight();\n     size_t sizeUV;\n    uint8_t *pBuf;\n \n     ps_dec_ip->u4_size = sizeof(ivd_video_decode_ip_t);\n     ps_dec_op->u4_size = sizeof(ivd_video_decode_op_t);\n\n    ps_dec_ip->e_cmd = IVD_CMD_VIDEO_DECODE;\n\n /* When in flush and after EOS with zero byte input,\n     * inHeader is set to zero. Hence check for non-null */\n if (inHeader) {\n        ps_dec_ip->u4_ts = timeStampIx;\n        ps_dec_ip->pv_stream_buffer =\n            inHeader->pBuffer + inHeader->nOffset;\n        ps_dec_ip->u4_num_Bytes = inHeader->nFilledLen;\n } else {\n        ps_dec_ip->u4_ts = 0;\n        ps_dec_ip->pv_stream_buffer = NULL;\n\n         ps_dec_ip->u4_num_Bytes = 0;\n     }\n \n    if (outHeader) {\n        pBuf = outHeader->pBuffer;\n    } else {\n        pBuf = mFlushOutBuffer;\n    }\n     sizeUV = sizeY / 4;\n     ps_dec_ip->s_out_buffer.u4_min_out_buf_size[0] = sizeY;\n     ps_dec_ip->s_out_buffer.u4_min_out_buf_size[1] = sizeUV;\n     ps_dec_ip->s_out_buffer.u4_min_out_buf_size[2] = sizeUV;\n \n     ps_dec_ip->s_out_buffer.pu1_bufs[0] = pBuf;\n     ps_dec_ip->s_out_buffer.pu1_bufs[1] = pBuf + sizeY + (sizeUV >> 1);\n     ps_dec_ip->s_out_buffer.pu1_bufs[2] = pBuf + sizeY + (sizeUV >> 1) + (sizeUV >> 2);\n     ps_dec_ip->s_out_buffer.u4_num_bufs = 3;\n    return;\n }\n",
+  "seconds": 4.831,
+  "attempts": 1,
+  "utc": "2026-12-15T07:30:30+00:00",
+  "sha256": "c560ec041900e95194c315bf8ff132bfac1b99053152d61f178c941e1182cedf",
+  "idx": 25161,
+  "pair_id": "25161:25163",
+  "split": "test",
+  "context_available": true,
+  "model_key": "mimo-flash",
+  "api_model": "mimo-v2.6-flash",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

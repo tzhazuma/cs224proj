@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 461,
+  "completion_tokens": 1355,
+  "total_tokens": 1816,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1275,
+  "content_preview": "{\"edits\":[{\"old\":\"char *url_decode_r(char *to, char *url, size_t size) {\\n    char *s = url,\",\"new\":\"char *url_decode_r(char *to, char *url, size_t size) {\\n    if(size == 0)\\n        return to;\\n\\n    char *s = url,\"}]}",
+  "edits": [
+    {
+      "old": "char *url_decode_r(char *to, char *url, size_t size) {\n    char *s = url,",
+      "new": "char *url_decode_r(char *to, char *url, size_t size) {\n    if(size == 0)\n        return to;\n\n    char *s = url,"
+    }
+  ],
+  "fixed_code": "char *url_decode_r(char *to, char *url, size_t size) {\n    if(size == 0)\n        return to;\n\n    char *s = url,           // source\n         *d = to,            // destination\n         *e = &to[size - 1]; // destination end\n\n    while(*s && d < e) {\n        if(unlikely(*s == '%')) {\n            if(likely(s[1] && s[2])) {\n                *d++ = from_hex(s[1]) << 4 | from_hex(s[2]);\n                s += 2;\n            }\n        }\n        else if(unlikely(*s == '+'))\n            *d++ = ' ';\n\n        else\n            *d++ = *s;\n\n        s++;\n    }\n\n    *d = '\\0';\n\n    return to;\n}",
+  "seconds": 11.697,
+  "attempts": 1,
+  "utc": "2026-12-15T07:47:25+00:00",
+  "sha256": "11d20f26e73c70444365b78fe5d03e227dfbfb8a54652b3aa7c2fa509e7e0af3",
+  "idx": 12226,
+  "pair_id": "12226:12227",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

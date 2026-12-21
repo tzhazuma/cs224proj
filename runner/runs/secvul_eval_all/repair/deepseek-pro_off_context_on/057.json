@@ -1,0 +1,35 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "deepseek-v4-pro",
+  "prompt_tokens": 434,
+  "completion_tokens": 94,
+  "total_tokens": 528,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 0,
+  "opencode_allowance": 0.00378048,
+  "opencode_list_cost": 0.00094512,
+  "opencode_billing_source": "go",
+  "content_preview": "{\n  \"edits\": [\n    {\n    \"old\": \"\\tif (A > skb->len - sizeof(struct nlattr))\\n\\t\\treturn 0;\",\n    \"new\": \"\\tif (A > skb->len - sizeof(struct nlattr))\\n\\t\\treturn 0;\\n\\n\\tif (A > skb->len - sizeof(struct nlattr))\\n\\t\\treturn 0;\"\n    }\n  ]\n}",
+  "edits": [
+    {
+      "old": "\tif (A > skb->len - sizeof(struct nlattr))\n\t\treturn 0;",
+      "new": "\tif (A > skb->len - sizeof(struct nlattr))\n\t\treturn 0;\n\n\tif (A > skb->len - sizeof(struct nlattr))\n\t\treturn 0;"
+    }
+  ],
+  "fixed_code": "static u64 __skb_get_nlattr_nest(u64 ctx, u64 A, u64 X, u64 r4, u64 r5)\n{\n\tstruct sk_buff *skb = (struct sk_buff *)(long) ctx;\n\tstruct nlattr *nla;\n\n\tif (skb_is_nonlinear(skb))\n\t\treturn 0;\n\n\tif (A > skb->len - sizeof(struct nlattr))\n\t\treturn 0;\n\n\tif (A > skb->len - sizeof(struct nlattr))\n\t\treturn 0;\n\n\tnla = (struct nlattr *) &skb->data[A];\n\tif (nla->nla_len > A - skb->len)\n\t\treturn 0;\n\n\tnla = nla_find_nested(nla, X);\n\tif (nla)\n\t\treturn (void *) nla - (void *) skb->data;\n\n\treturn 0;\n}\n",
+  "seconds": 3.818,
+  "attempts": 1,
+  "utc": "2026-12-15T07:29:37+00:00",
+  "sha256": "075cb36771fe5a9a919a9d4e1a8a070459f6a963a28d4960dd7f0a713ea3ae89",
+  "idx": 304,
+  "pair_id": "304:306",
+  "split": "test",
+  "context_available": true,
+  "model_key": "deepseek-pro",
+  "api_model": "deepseek-v4-pro",
+  "thinking_mode": "off",
+  "context_mode": "on",
+  "context_sent": true
+}

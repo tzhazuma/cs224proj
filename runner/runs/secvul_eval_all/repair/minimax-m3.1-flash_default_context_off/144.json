@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 483,
+  "completion_tokens": 1259,
+  "total_tokens": 1742,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 801,
+  "content_preview": "{\"edits\":[{\"old\":\"static void a2dp_open_ctrl_path(struct a2dp_stream_common *common)\\n{\\n int i;\\n\\n /* retry logic to catch any timing variations on control channel */\\n for (i = 0; i < CTRL_CHAN_RETRY_COUNT; i++)\\n {\\n /* connect control channel if not already connected */\\n if ((common->ctrl_fd = skt_connect(A2DP_CTRL_PATH, common->buffer_sz)) > 0)\\n {\\n /* success, now check if stack is ready */\\n if (check_a2dp_ready(common) == 0)\\n\\n                 break;\\n \\n             ERROR(\\\"error : a2dp not ready, wait 250 ms and retry\\\");\\n            usleep(250000);\\n             skt_disconnect(common->ctrl_fd);\\n             common->ctrl_fd = AUDIO_SKT_DISCONNECTED;\\n         }\\n \\n         /* ctrl channel not ready, wait a bit */\\n        usleep(250000);\\n     }\\n }\",\"new\":\"static void a2dp_open_ctrl_path(struct a2dp_stream_common *common)\\n{\\n    int i;\\n\\n    /* retry logic to catch any timing variations on control channel */\\n    for (i = 0; i < CTRL_CHAN_RETRY_COUNT; i++)\\n    {\\n ",
+  "edits": [
+    {
+      "old": "static void a2dp_open_ctrl_path(struct a2dp_stream_common *common)\n{\n int i;\n\n /* retry logic to catch any timing variations on control channel */\n for (i = 0; i < CTRL_CHAN_RETRY_COUNT; i++)\n {\n /* connect control channel if not already connected */\n if ((common->ctrl_fd = skt_connect(A2DP_CTRL_PATH, common->buffer_sz)) > 0)\n {\n /* success, now check if stack is ready */\n if (check_a2dp_ready(common) == 0)\n\n                 break;\n \n             ERROR(\"error : a2dp not ready, wait 250 ms and retry\");\n            usleep(250000);\n             skt_disconnect(common->ctrl_fd);\n             common->ctrl_fd = AUDIO_SKT_DISCONNECTED;\n         }\n \n         /* ctrl channel not ready, wait a bit */\n        usleep(250000);\n     }\n }",
+      "new": "static void a2dp_open_ctrl_path(struct a2dp_stream_common *common)\n{\n    int i;\n\n    /* retry logic to catch any timing variations on control channel */\n    for (i = 0; i < CTRL_CHAN_RETRY_COUNT; i++)\n    {\n        /* connect control channel if not already connected */\n        if ((common->ctrl_fd = skt_connect(A2DP_CTRL_PATH, common->buffer_sz)) > 0)\n        {\n            /* success, now check if stack is ready */\n            if (check_a2dp_ready(common) == 0)\n                break;\n\n            ERROR(\"error : a2dp not ready, wait 250 ms and retry\");\n            usleep(250000);\n            skt_disconnect(common->ctrl_fd);\n            common->ctrl_fd = AUDIO_SKT_DISCONNECTED;\n        }\n\n        /* ctrl channel not ready, wait a bit */\n        usleep(250000);\n    }\n}"
+    }
+  ],
+  "fixed_code": "static void a2dp_open_ctrl_path(struct a2dp_stream_common *common)\n{\n    int i;\n\n    /* retry logic to catch any timing variations on control channel */\n    for (i = 0; i < CTRL_CHAN_RETRY_COUNT; i++)\n    {\n        /* connect control channel if not already connected */\n        if ((common->ctrl_fd = skt_connect(A2DP_CTRL_PATH, common->buffer_sz)) > 0)\n        {\n            /* success, now check if stack is ready */\n            if (check_a2dp_ready(common) == 0)\n                break;\n\n            ERROR(\"error : a2dp not ready, wait 250 ms and retry\");\n            usleep(250000);\n            skt_disconnect(common->ctrl_fd);\n            common->ctrl_fd = AUDIO_SKT_DISCONNECTED;\n        }\n\n        /* ctrl channel not ready, wait a bit */\n        usleep(250000);\n    }\n}\n",
+  "seconds": 8.076,
+  "attempts": 1,
+  "utc": "2026-12-15T07:47:00+00:00",
+  "sha256": "9a17e9d015be01674612378cabdae4a34813432f437a3e9483728cd1c0e0ac54",
+  "idx": 24273,
+  "pair_id": "24273:24281",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "off",
+  "context_sent": false
+}

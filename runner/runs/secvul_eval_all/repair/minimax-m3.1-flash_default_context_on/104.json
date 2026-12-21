@@ -1,0 +1,32 @@
+{
+  "status": "ok",
+  "pred": null,
+  "model_returned": "MiniMax-M3.1-Flash",
+  "prompt_tokens": 749,
+  "completion_tokens": 1208,
+  "total_tokens": 1957,
+  "prompt_cache_hit_tokens": 256,
+  "prompt_cache_miss_tokens": null,
+  "reasoning_tokens": 1098,
+  "content_preview": "{\"edits\":[{\"old\":\"\\t/* ipc_addid() locks msq upon success. */\\n\\tid = ipc_addid(&msg_ids(ns), &msq->q_perm, ns->msg_ctlmni);\",\"new\":\"\\t/* ipc_addid() locks msq upon success. */\\n\\trcu_read_lock();\\n\\tid = ipc_addid(&msg_ids(ns), &msq->q_perm, ns->msg_ctlmni);\"}]}",
+  "edits": [
+    {
+      "old": "\t/* ipc_addid() locks msq upon success. */\n\tid = ipc_addid(&msg_ids(ns), &msq->q_perm, ns->msg_ctlmni);",
+      "new": "\t/* ipc_addid() locks msq upon success. */\n\trcu_read_lock();\n\tid = ipc_addid(&msg_ids(ns), &msq->q_perm, ns->msg_ctlmni);"
+    }
+  ],
+  "fixed_code": "static int newque(struct ipc_namespace *ns, struct ipc_params *params)\n{\n\tstruct msg_queue *msq;\n\tint id, retval;\n\tkey_t key = params->key;\n\tint msgflg = params->flg;\n\n\tmsq = ipc_rcu_alloc(sizeof(*msq));\n\tif (!msq)\n\t\treturn -ENOMEM;\n\n\tmsq->q_perm.mode = msgflg & S_IRWXUGO;\n\tmsq->q_perm.key = key;\n\n\tmsq->q_perm.security = NULL;\n\tretval = security_msg_queue_alloc(msq);\n\tif (retval) {\n\t\tipc_rcu_putref(msq, ipc_rcu_free);\n\t\treturn retval;\n\t}\n\n\t/* ipc_addid() locks msq upon success. */\n\trcu_read_lock();\n\tid = ipc_addid(&msg_ids(ns), &msq->q_perm, ns->msg_ctlmni);\n\tif (id < 0) {\n\t\tipc_rcu_putref(msq, msg_rcu_free);\n\t\treturn id;\n\t}\n\n\tmsq->q_stime = msq->q_rtime = 0;\n\tmsq->q_ctime = get_seconds();\n\tmsq->q_cbytes = msq->q_qnum = 0;\n\tmsq->q_qbytes = ns->msg_ctlmnb;\n\tmsq->q_lspid = msq->q_lrpid = 0;\n\tINIT_LIST_HEAD(&msq->q_messages);\n\tINIT_LIST_HEAD(&msq->q_receivers);\n\tINIT_LIST_HEAD(&msq->q_senders);\n\n\tipc_unlock_object(&msq->q_perm);\n\trcu_read_unlock();\n\n\treturn msq->q_perm.id;\n}\n",
+  "seconds": 10.597,
+  "attempts": 1,
+  "utc": "2026-12-15T07:43:16+00:00",
+  "sha256": "1405271e037a7b4d245869fc869425d840dca9d98f094dc3b616bc03b2db48ab",
+  "idx": 1106,
+  "pair_id": "1106:1107",
+  "split": "test",
+  "context_available": true,
+  "model_key": "minimax-m3.1-flash",
+  "api_model": "MiniMax-M3.1-Flash",
+  "thinking_mode": "default",
+  "context_mode": "on",
+  "context_sent": true
+}
