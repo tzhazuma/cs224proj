@@ -11,6 +11,7 @@ all: pdf
 figures:
 	$(PYTHON) figures/make_figures.py
 pdf:
+	$(PYTHON) final_tables.py
 	latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=$(OUTDIR) main.tex
 	@if [ "$(OUTDIR)" = build ]; then cp build/main.pdf main.pdf; fi
 check:

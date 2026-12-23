@@ -1,0 +1,30 @@
+\subsection{L4-D: learning the inputs to a fixed rule}\label{sec:facts}
+\textbf{From code to questions.}
+Generative L4 must discover sites, name objects and emit well-formed relations. L4-D fixes the candidate sites before querying the model. A Tree-sitter pass identifies statements and candidate allocation, reallocation and release sites. A reallocation plays both roles because it can release its input and return a new block. From the numbered listing, we construct binary questions about individual sites and site pairs using five predicates.
+
+\begin{description}
+\item[\code{heap(a)}] Does allocation site $a$ obtain heap memory? This distinguishes a heap block from a stack buffer.
+\item[\code{exec\_any(s)}] Can statement $s$ execute in at least one run?
+\item[\code{exec\_all(s)}] Does $s$ execute in every run?
+\item[\code{rel(f,a)}] Does release $f$ free a block from $a$ in any observed run?
+\item[\code{realloc\_safe(r)}] If call $r$ fails, does the program still release the old block?
+\end{description}
+For the two execution questions, we replace the target statement with \code{\_\_TARGET\_\_();} and preserve its line number. The classifier can inspect the guard without seeing whether the target is a release. The other questions retain the statement. Each answer is positive when its Yes probability reaches the selected threshold.
+
+\textbf{From answers to a verdict.}
+Let $H$ contain positive heap sites and all reallocation sites. Write $E_\exists$ and $E_\forall$ for the predicted execution sets. Omitting the program identifier, the rules compute
+\begin{align*}
+F &= \{a\mid \exists f\in E_\forall : \mathrm{rel}(f,a)\},\\
+L_1 &= (H\cap E_\exists)\setminus F,\\
+L_2 &= \{r\in E_\exists\mid \mathrm{realloc}(r)\land\neg\mathrm{safe}(r)\}.
+\end{align*}
+A unit leaks if either set of suspect sites is nonempty. In Fig.~\ref{fig:guard}, the allocation belongs to $H\cap E_\exists$. With \code{limit=4}, the only candidate release fails the every-run test and cannot put the allocation in $F$. With \code{limit=5}, the release executes and the relation to the allocation becomes decisive. The rule cannot express a release that always occurs \emph{conditional on} allocation. We quantify this limitation in Sec.~\ref{sec:rq3}.
+
+\textbf{Supervision.}
+For each fold, we fit the model using execution labels from the other two \Deb{} folds. We reserve traces from the held-out fold for error analysis. Eight executions with fixed time seeds supply coverage labels via gcov. The labels approximate existential and universal execution over these eight runs. Address traces link releases to allocations. For unexecuted allocation sites, the allocator name distinguishes stack from heap. We inject failures at individual reallocation calls to check the fate of the input block. Unobservable relation and failure labels are omitted from fitting. At inference time, the classifier receives only the numbered source and the question.
+
+\textbf{Training and controls.}
+We compare the frozen Qwen Yes/No read-out with the same architecture fine-tuned on these facts (FT L4-D). We use the rank-16 adapters and binary head above. We cap samples within each question-type and answer cell, yielding about 14,000 questions per fold, and use weighted cross-entropy to balance cells. We train on two folds at a time using two RTX 3090s and select checkpoints by program macro-F1 on development data after applying the rules. All folds selected step 219. The thresholds for folds 0, 1 and 2 were 0.818, 0.5 and 0.5. We also run the same rules with Intern-Decision and Jev.
+
+\textbf{Removing redundant questions.}
+The rules read \code{exec\_any} only for allocations and reallocations, and \code{exec\_all} only for releases and reallocations. A post hoc optimization drops unused questions before inference. On \Dead{}, this pruning cuts the median number of questions per unit from 13 to 6. Replaying stored answers changes no verdict on any layer, though fresh inference can still vary with numerical execution.

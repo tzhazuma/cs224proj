@@ -1,0 +1,25 @@
+\section{RQ4: What Counts as Evidence of Repair?}\label{sec:external}
+\subsection{Executable programs}
+An earlier experiment used 70 leaking Juliet test units. We required a leak on the original run, successful compilation of the patch, a clean LSan rerun and preservation of the checked standard-output data lines. Only 58 original programs produced observable leaks. Seven needed reallocation failure and five retained a global reference. DeepSeek passed on 58/58 observable units at the first attempt. MiMo passed on 57/58 initially and 58/58 after retries. The harness lacked failure injection and checked only part of the behavior. It provides no repair verdict for the remaining 12 units.
+
+\subsection{Isolated functions from real projects}
+SecVulEval~\cite{ahmed2026secvuleval} contains functions associated with diverse CVE fixes. We use the test split of 160 functions for detection and 180 vulnerable/fixed pairs for repair. Appendix~\ref{app:pilot} describes an earlier pilot. The following experiments use different prompts and include multiple weakness types. They cannot estimate the transfer accuracy of our Juliet classifier.
+
+\textbf{Detection.} With the function alone, DeepSeek Flash, DeepSeek Pro, MiMo Flash, MiniMax M3.1 Flash and Qwen3-VL-4B obtain macro-F1 of 0.218, 0.204, 0.337, 0.409 and 0.201, respectively. The test set contains 128 vulnerable and 32 fixed functions. Always predicting vulnerable would score 0.444. We exclude context-assisted detection from the main comparison because the availability of metadata can reveal the label. In the Flash run the system supplied context for 126/128 vulnerable functions and 0/32 fixed functions.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{SecVulEval repair test counts. S denotes strict reference matches. J includes those matches and additional candidates accepted by the judging procedure. Context columns are exploratory. Qwen completed a partial sample.}\label{tab:repair}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+& & \multicolumn{2}{c}{Code alone} & \multicolumn{2}{c}{With context}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Generator & Pairs & S & J & S & J\\\midrule
+\tabrows{tables/repair_rows}
+\bottomrule\end{tabular}
+\end{table}
+
+\textbf{Repair.} We selected test cases by pair identifier, excluding 20 development pairs from each complete experimental condition. The generator sees the vulnerable function. The evaluator compares proposed edits with the reference fix. It automatically accepts matches to the reference text or, where layout permits, its token sequence. It rejects unchanged or missing submissions and routes unresolved edits to a model judge. We count judgments of equivalence or a valid alternative as accepted. For DeepSeek Flash without added context, the screen accepts 9 of 180 cases, including the 3 strict matches (Table~\ref{tab:repair}).
+
+A separate DeepSeek-V4.1-Flash agent with structural checks and retries obtains 10 strict matches and 53 accepted candidates out of 180 (27 equivalent, including strict matches, and 26 alternatives). One judge error remains in the denominator. The agent changes several settings together, so these counts cannot isolate the value of retries.
+
+\textbf{Limits of judging.} Across the archived runs, including older experiments and development examples, 1,255 of 3,102 records were handled automatically. Four judges completed 1,846 reviews (GPT-6 Luna 796, GPT-6.1 Sol 252, MiniMax 681, MiMo 117). The remaining record is the error above. MiniMax evaluated its own output in 84 test cases across the two context settings. Judge assignments were uneven, and the isolated functions lacked a common executable harness. A judge could credit a plausible alternative while overlooking a regression. Consequently, these counts capture agreement with a reference-based screen and cannot establish functional correctness or a causal benefit from context.

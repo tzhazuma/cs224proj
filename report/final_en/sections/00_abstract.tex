@@ -1,18 +1,3 @@
-% 00_abstract -- front lane. Numbers: \res macros (generated/numbers.tex).
 \begin{abstract}
-Juliet is the standard synthetic test suite for memory-leak (\cwe) detectors, but its templates reveal the label.
-On the original \cwe{} units, the rule ``\code{static void} $\Rightarrow$ good'' reaches macro-F1 \res{x}{probe_static_void_original},
-and ``no \code{free}/\code{delete} $\Rightarrow$ leak'' reaches \res{grep-original}{macro},
-above Clang SA (\res{clang_sa-original}{macro}), CodeQL and Infer.
-We rebuild all 1,658 \cwe{} groups into a debiased benchmark of 3,316 compiled, sanitizer-checked units with a flow-variant split.
-We add a stress layer with never-executed frees and a placebo layer with never-executed prints.
-On it we compare four static analyzers, LineVul, two LLMs with four prompting strategies, two decision models, and a LoRA decision model fine-tuned on Juliet.
-On the debiased layer, the best learned detectors reach \res{jev_L1-layer1}{macro}--\res{deepseek_L2-layer1}{macro}.
-Dead frees separate the detectors.
-Clang SA and Infer do not change.
-The grep rule falls to \res{grep-layer3}{macro}.
-Our fine-tuned model drops from \res{lora_L1-layer1}{macro} to \res{lora_L1-layer3}{macro} because it treats any \code{free} as a fix.
-Small LLMs and Intern-Decision instead raise false alarms.
-Letting the LLM extract facts and a Datalog rule decide loses the least among prompting strategies.
-The placebo layer moves every detector much less, so the drops come from the dead frees and not from the edit itself.
+On our original view of the Juliet C/C++ memory-leak benchmark, a detector that checks only for the presence of a release statement achieved a macro-F1 of 0.935. We investigated whether local language models can approach the accuracy of hosted models when release counts no longer distinguish leaking from safe programs. We rebuilt 1,658 program pairs, removed template cues, and constructed \Dead{} by matching release counts within each pair. Across 2,656 evaluation units, the macro-F1 of Qwen3.5-4B fine-tuned on program labels fell from 0.984 after template removal to 0.372 on \Dead{}. We developed FT L4-D, which predicts allocation, execution and release facts and applies Datalog rules to detect leaks. On \Dead{}, fine-tuning on facts improved macro-F1 from 0.752 to 0.826. FT L4-D fell short of our target of 0.843, set 0.020 below direct DeepSeek Flash (0.863), but reduced median latency from 895 to 472\,ms. Clang Static Analyzer achieved 0.855 in 19\,ms. In a diagnostic experiment, replacing FT L4-D's predictions of whether releases execute on every run with measured coverage raised its macro-F1 to 0.957. This result identifies release reachability as a major source of error on guarded programs.
 \end{abstract}

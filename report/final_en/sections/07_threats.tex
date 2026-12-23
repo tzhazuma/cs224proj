@@ -1,28 +1,8 @@
-% 07_threats -- front lane. Limitations per OUTLINE.md §7.
-\section{Threats to Validity}
-\label{sec:threats}
+\section{Threats to Validity}\label{sec:threats}
+\textbf{What the benchmark measures.} Juliet's compact programs isolate individual mechanisms. We hold out flow variants, but families recur across folds. Because the guards in \Dead{} draw from a small set of comparisons, a tool can resolve them all without handling arbitrary infeasible paths. Other lexical cues remain. Juliet's public availability also creates a risk of pretraining overlap. We cannot determine whether any checkpoint saw specific units, and neither renaming identifiers nor altering guards rules out template recall.
 
-\noindent\textbf{Construct validity.}
-Juliet is synthetic: its leaks are small, local and labeled by construction, so our scores do not transfer to real code.
-Our leak definition counts memory still held by a global at exit and leaks on \code{realloc} failure.
-A tool that follows the narrower ``unreachable at exit'' notion (e.g.\ plain LSan) is penalized on these 176 bad units by design, which is why dynamic tools are a reference and not ranked. % src: data/build/verify_report.md (68 global + 108 realloc_fail)
-\Dead{} tests one specific skill, ignoring frees behind always-false guards over file-local constants.
-A detector that resolves such guards is not necessarily path-sensitive in general, and one that fails may still handle other infeasible paths.
-The guards were designed against our own probes; a learner could still find another residual cue, although the BoW AUROC is \res{x}{probe_bow_auroc_layer3} on \Dead{} and stems from intrinsic G2B cues (\S\ref{sec:dead}).
+\textbf{Execution evidence.} Our definition includes allocations reachable from globals at exit and leaks caused by failed reallocations. Other tools may intentionally use narrower definitions. The enhanced reference targets known discrepancies and has access to execution. Its perfect agreement is specific to this suite. Finite runs can miss feasible paths. Measured labels and the rules also approximate relationships between events, as the 24 conditional-release cases show.
 
-\noindent\textbf{Internal validity.}
-Dev AUROC of the LoRA model was saturated, so checkpoint selection fell back to dev loss and was weak.
-Thresholds tuned on dev are descriptive: a secondary threshold shows how much a detector depends on calibration, not a deployable setting.
-Single runs carry noise even at temperature 0: Qwen gives the same verdict in all three runs on \res{x}{rep_Qwen_L1}--\res{x}{rep_Qwen_L2} of the repeat units, so differences of a few units are not meaningful (Table~\ref{tab:repeat}).
-CodeQL's 50-unit batching shared unrenamed Juliet helpers across units and produced 4 extra false alarms (\S\ref{sec:errors}).
-LLM services can change behind a model name; we record model identifiers, prompt hashes and dates for every run.
+\textbf{Selection and uncertainty.} We designed L4-D after observing the unit classifier's weakness on \Dead{}. Holding out variants protects against training on their labels, but the benchmark influenced method design. A new stress test would provide a stronger independent check. The family bootstrap captures variation across families. It does not capture training-seed variation or all dependencies across shared flow templates. The per-unit McNemar tests in the appendix are descriptive given these dependencies.
 
-\noindent\textbf{External validity and contamination.}
-Juliet has been public for more than a decade~\cite{boland2012juliet} and is likely in the training data of every LLM we test.
-Renaming identifiers, removing comments and the \Dead{} rewrite reduce verbatim recall, but a model may still recognize the templates.
-That DeepSeek and Jev score higher on \Deb{} than on \Orig{} (Table~\ref{tab:orig}) suggests that recalled labels do not drive the results.
-Our models are one API model, one 4B open model and two decision models.
-
-\noindent\textbf{Coverage.}
-Because of the \yen10 budget, DeepSeek is evaluated on \Dead, \Plac{} and \Orig{} only on \code{nested25} (\res{x}{n_nested25} units) in the paired comparisons, not on all 2,656 eval units.
-\code{nested25} is stratified by flow category and mechanism, but its confidence intervals are wider.
+\textbf{Reproducibility.} During latency measurement, the pruned FT L4-D system disagreed with its stored verdicts on 2 of 300 units. The corresponding counts were 13 for direct DeepSeek and 3 for Jev L3. A fixed prompt and temperature do not guarantee identical responses. Latency depends on the service, network, kernels and hardware. Training and evaluation used GPU servers, so our timing results do not describe a CPU-only laptop. The SecVulEval experiments additionally depend on judge assignment, metadata availability and incomplete coverage.

@@ -4,9 +4,7 @@
 \section{Approaches and Setup}
 \label{sec:methods}
 
-Table~\ref{tab:methods} lists every detector.
-All of them see the same \Deb{} unit text and answer one question: does the executed unit leak heap memory?
-Everything that could be tuned (checker mapping, prompts, examples, thresholds, training checkpoints) was fixed on dev before any eval run.
+Table~\ref{tab:methods} summarizes the detector families. Each receives the same underlying program for a given layer. Static tools see translation units, models see a listing, and dynamic references run the program. We use \Deb{} for development and report the full \Dead{} comparison separately from earlier subset experiments.
 
 \input{tables/front_methods}
 
@@ -16,29 +14,29 @@ Each analyzer runs on the source files of a unit.
 A unit is a leak iff the analyzer reports at least one mapped finding in the unit's own files.
 We chose the mapping on the dev units only; for every tool the union of its leak checkers had the best dev macro-F1 among rule subsets. % src: juliet_full/static/README.md (verdict mapping decisions)
 Table~\ref{tab:methods} lists the mapped checkers.
-Two settings mattered.
-Clang needs \code{-analyzer-opt-analyze-headers}: without it, the path-sensitive engine skipped every function in an included source file, and dev recall on flows 51--84 was 0.
-Infer gets each source file as its own compilation entry for the same reason. % src: static/README.md (dev_v1; per_file 0.710 -> 0.784)
+Two configuration choices affected coverage of programs spanning multiple files.
+In our Clang setup, omitting \code{-analyzer-opt-analyze-headers} caused the path-sensitive engine to skip functions in included source files. Development recall on flows 51--84 fell to 0.
+For Infer, we supplied a separate compilation entry for each source file. % src: static/README.md (dev_v1; per_file 0.710 -> 0.784)
 CodeQL builds one database per batch of 50 units.
 Each unit's \code{sym\_N} names are renamed per unit at compile time, and no batch holds both units of a group.
 A tool error or timeout is an invalid prediction.
 
 ASan/LSan and Valgrind use the settings of \S\ref{sec:verify}.
-The \emph{dynamic-enhanced} reference covers the cases plain LSan misses by running every unit 24 times: three configurations (plain; \code{use\_globals=0}, so memory held only by a global at exit counts; the first \code{realloc} returns \code{NULL}) times eight fixed values of \code{time()}, which cover all branch combinations of variant~12. % src: juliet_full/data/README.md (dynamic_enhanced)
+The \emph{dynamic-enhanced} reference runs each unit 24 times. We use eight fixed \code{time()} values to cover all variant~12 branch combinations under each of three configurations. The first runs plain LSan. The second sets \code{use\_globals=0} to count memory held only by globals at exit. The third forces the first \code{realloc} call to return \code{NULL}. % src: juliet_full/data/README.md (dynamic_enhanced)
 A unit is a leak if any run reports one.
 On all good units of \Deb, \Dead{} and \Plac{} it raises no alarm.
 
 \subsection{Prompting strategies L1--L4}
 \label{sec:m-strategies}
 DeepSeek and Qwen receive identical prompts (Appendix~\ref{app:prompts}).
-The system prompt states the task and our leak definition from \S\ref{sec:background}.
+For L1--L3 the system prompt states the task and our leak definition from \S\ref{sec:background}.
 It also describes the Juliet support code (print helpers, \code{ALLOCA}).
 L1--L3 ask for one compact JSON object, \code{\{"label": ..., "confidence": ...\}}; the API runs use JSON mode.
 \begin{itemize}
 \item \textbf{L1} (direct) shows the unit in a code fence.
 \item \textbf{L2} (few-shot) adds four dev units with their verdicts, two bad and two good, one per dev flow category, selected by a deterministic rule (shortest unit per slot). Both units of these four groups are excluded from every run.
 \item \textbf{L3} (evidence) adds the Clang SA warnings of the frozen \code{full\_v2} run, with line numbers relative to the shown unit, or a sentence saying that there are none.
-\item \textbf{L4} (neuro-symbolic) asks the model only for facts, not for a verdict. The schema has ten relations: \code{alloc}, \code{realloc}, \code{free}, \code{assign}, \code{pass}, \code{retval}, \code{ret}, \code{call}, \code{global} and \code{dead}. Every fact carries the line of its statement, and facts whose line does not contain the statement are dropped. A Datalog program for Souffl\'e~\cite{jordan2016souffle} (\code{leak.dl}, Appendix~\ref{app:datalog}) computes the functions reachable from \code{main} and a flow-insensitive, Andersen-style points-to relation. It then derives \code{leak(o, never\_freed)} for an allocated object that no live \code{free} reaches, and \code{leak(o, realloc\_fail)} for \code{p = realloc(p, ...)}. Facts on lines marked \code{dead} are ignored. The unit is a leak iff a leak is derived.
+\item \textbf{L4} (neuro-symbolic) prompts the model solely for structured program facts across ten relations (\code{alloc}, \code{realloc}, \code{free}, \code{assign}, \code{pass}, \code{retval}, \code{ret}, \code{call}, \code{global} and \code{dead}). Except for \code{global}, facts cite source lines. The parser checks line bounds and selected keywords and names. Whether a statement is unreachable remains a model prediction. The rules trust each accepted \code{dead} fact. A Datalog program for Souffl\'e~\cite{jordan2016souffle} (\code{leak.dl}, Appendix~\ref{app:datalog}) computes the functions reachable from \code{main} and a flow-insensitive, Andersen-style points-to relation. It then derives \code{leak(o, never\_freed)} for an allocated object that no live \code{free} reaches, and \code{leak(o, realloc\_fail)} for \code{p = realloc(p, ...)}. Facts on lines marked \code{dead} are ignored. The unit is a leak iff a leak is derived.
 \end{itemize}
 Prompt files are hashed, and an eval run refuses to start unless the hash equals the frozen value.
 Decoding uses temperature 0 with thinking disabled; a run stops if a reasoning trace appears.
@@ -47,9 +45,7 @@ An output that cannot be parsed, an API error, or a timeout is counted as wrong,
 \noindent\textbf{Models.}
 DeepSeek-V4.1-Flash~\cite{deepseek2026v4} is called through its official API~\cite{deepseekdocs}.
 Qwen3.5-4B~\cite{qwen35card} runs locally on vLLM~\cite{kwon2023vllm} (BF16, one RTX 3090).
-The API budget was a hard cap of \yen10 for DeepSeek (the ledger stops at \yen9.5) and \$4 for Jev. % src: juliet_full/llm/README.md (Budget: DeepSeek CNY 9.5, Jev USD 4.0)
-DeepSeek runs only in off-peak hours, which are half price.
-Under this budget, DeepSeek covers all eval units on \Deb{} with L1--L4. On \Dead{} it covers \code{api\_subset} with L1--L3 and \code{nested25} with L4; on \Plac{} (L1, L3) and \Orig{} (L1) it covers \code{nested25}. % src: juliet_full/llm/results/deepseek_flash/*/ (line counts)
+DeepSeek covers all 2,656 evaluation units with L1--L4 on both \Deb{} and \Dead{}. We retain the earlier matched 664-unit runs for cross-layer comparisons involving \Orig{} and \Plac{}.
 
 \subsection{Decision models}
 \label{sec:m-decision}
@@ -80,6 +76,9 @@ The six jobs (two inputs $\times$ three folds) took \res{x}{ft_hours_total} GPU 
 
 \noindent\textbf{LineVul}~\cite{fu2022linevul} uses the public Big-Vul checkpoint zero-shot, with inputs truncated to 512 tokens and threshold 0.5.
 
+\noindent\textbf{VulnLLM-R-7B}~\cite{nie2025vulnllmr} receives a shuffled list of four candidate CWEs, including \cwe{}. We count any positive judgment, even with a different weakness type. The LineVul and VulnLLM-R results measure transfer to our task under these input and scoring conventions.
+
+\input{sections/04_facts}
 \subsection{Runner, metrics and measurement}
 \label{sec:m-metrics}
 Every method writes one JSON line per unit in a common schema (unit, method, strategy, model, layer, prediction, score, latency, status), read by a single scorer.
@@ -87,18 +86,16 @@ Paid calls go to an append-only cost ledger with per-run caps, and DeepSeek runs
 
 \noindent\textbf{Metrics.}
 The positive class is \emph{leak}.
-We report its precision, recall and F1, and macro-F1 over both classes as the headline, end to end with invalid outputs counted wrong.
+Our primary metric is macro-F1, the unweighted mean of the F1 scores for leaking and safe units. We also report precision, recall and F1 for the leak class. We count invalid outputs as errors.
 For confidence intervals we use a percentile bootstrap that resamples the 42 families with replacement (2,000 iterations)~\cite{efron1979}, because units of one family share code.
 Paired comparisons use McNemar's test~\cite{mcnemar1947} on per-unit correctness, exact binomial when there are at most 25 discordant pairs.
 We apply a Holm correction~\cite{holm1979} across the planned comparisons.
 For score-based methods we also report AUROC.
-Robustness is the change from \Deb{} to \Dead{} and \Plac{} on the same units: \emph{lost} leaks (bad units detected on \Deb{} but missed on \Dead) and \emph{gained} false alarms (good units that were correct on \Deb{} but are flagged on \Dead).
+We measure robustness as the change from \Deb{} to \Dead{} and \Plac{} on matched units, counting \emph{lost} leaks (bad units detected on \Deb{} and missed on \Dead{}) and \emph{gained} false alarms (good units cleared on \Deb{} and flagged on \Dead{}).
 
 \noindent\textbf{Latency and cost.}
 Latency is wall-clock time per unit at concurrency~1 on the 300-unit \code{latency300} subset, with median and p90.
-It includes the analyzers' own compilation; CodeQL is reported per unit (first 20 units) and amortized over batches of 50.
-Latency runs hold a host-wide lock and start only when the host is quiet (1-minute load below 2.5).
-Cost is the API charge from the ledger in CNY for DeepSeek and USD for Jev; local models are reported in GPU time.
+We time one program at a time. L3 adds the separately measured per-unit Clang time to model latency. L4 includes rule evaluation. Local L4-D includes parsing, question construction, communication with the GPU server, sequential scoring and rule evaluation. We measure quality on the stored full runs and speed in a separate replay. We report API charges at the rates billed and local costs under explicit rental and electricity assumptions.
 
 \noindent\textbf{Hardware.}
 Clients, static and dynamic tools run on a Dell OptiPlex 5000 (Intel i5-12500, 12 threads, 31\,GB RAM). % src: lscpu / free -g on dell
